@@ -1,0 +1,818 @@
+/*
+  kyaa.world landing. Figma RR1aBVl8q36TG1u21OY5Ff, V4 R7 (PC 93:441, phone 93:591). DESIGN.md 8-2 (E1-E7).
+  Colour, space, radius, border and type tokens carry the Figma variable code-syntax names, 1:1 (test/figma-tokens.json).
+  --kwc-* are the fixed sizes of Figma components. Raw values appear only in token definitions.
+  Values in :root are the 1440 frame; the 1023px block holds the 390 frame.
+*/
+:root {
+  --kw-font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+
+  --color-surface: #ffffff;
+  --color-error: #b42318;
+  --kw-bg-page: #fff7ec;
+  --kw-bg-ink: #29252e;
+  --kw-bg-pill: #ffe66e;
+  --kw-bg-service-pink: #ffdbeb;
+  --kw-bg-service-butter: #fff1ad;
+  --kw-bg-service-lavender: #ddd3ff;
+  --kw-bg-service-mint: #d9f2e9;
+  --kw-tint-pink: #ffe3ee;
+  --kw-tint-lavender: #ece5ff;
+  --kw-tint-butter: #fff1b8;
+  --kw-tint-mint: #dcf3e8;
+  --kw-border-ink: #29252e;
+  --kw-text-ink: #29252e;
+  --kw-text-ink-muted: #62535d;
+  --kw-text-on-accent: #ffffff;
+  --kw-text-on-media: #ffffff;
+  --kw-text-on-media-muted: #ffffffcc;
+  --kw-hero-scrim-0: #29252e00;
+  --kw-hero-scrim-52: #29252e85;
+  --kw-hero-scrim-74: #29252ebd;
+  --kw-hero-scrim-94: #29252ef0;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-pill: 999px;
+  --radius-card: 16px;
+  --radius-media: 12px;
+  --kw-radius-panel: 24px;
+  --kw-radius-hero: 32px;
+  --kw-border-strong: 2px;
+
+  --kw-display-size: 72px;
+  --kw-display-leading: 80px;
+  --kw-title-size: 48px;
+  --kw-title-leading: 56px;
+  --kw-number-size: 48px;
+  --kw-number-leading: 48px;
+  --kw-heading-size: 28px;
+  --kw-heading-leading: 36px;
+  --kw-lead-size: 20px;
+  --kw-lead-leading: 30px;
+  --kw-item-size: 20px;
+  --kw-item-leading: 28px;
+  --kw-label-lg-size: 16px;
+  --kw-label-lg-leading: 24px;
+  --fan-body-size: 16px;
+  --fan-body-leading: 24px;
+  --fan-action-label-size: 14px;
+  --kw-label-leading: 20px;
+  --fan-metadata-size: 13px;
+  --fan-metadata-leading: 18px;
+  /* Letter spacing and weights of the Figma text styles. */
+  --kw-track-display: -0.03em;
+  --kw-track-title: -0.02em;
+  --kw-track-heading: -0.01em;
+  --kw-track-number: -0.02em;
+  --kw-weight-bold: 700;
+
+  --kw-page-margin: 80px;
+  --kw-nav-height: 72px;
+  --kw-hero-height: 708px;
+  --kw-hero-pad: 40px;
+  --kw-card-pad: 24px;
+  --kw-panel-pad: 32px;
+  --kw-section-gap: 48px;
+  --kw-section-head-gap: 32px;
+
+  --kwc-page-max: 1440px;
+  --kwc-hero-frame-width: 1280px;
+  --kwc-hit: 44px;
+  --kwc-button: 48px;
+  --kwc-icon: 24px;
+  --kwc-glyph: 20px;
+  --kwc-dot: 8px;
+  --kwc-logo-width: 58px;
+  --kwc-logo-height: 28px;
+  --kwc-footer-logo-width: 58px;
+  --kwc-footer-logo-height: 28px;
+  --kwc-badge-size: 12px;
+  --kwc-badge-logo-giwa: 16px;
+  --kwc-badge-logo-gasok: 12px;
+  /* Everything of the first screen under the picture: 8 above it, 16 to the badges, the 30 high badge, its 4 shadow, 8 below. */
+  --kwc-hero-under: 66px;
+  --kwc-hero-min: 564px;
+  --kwc-pulse-duration: 1s;
+  --kwc-hero-lead-max: 640px;
+  --kwc-wave-lead-max: 760px;
+  --kwc-tile-height: 176px;
+  --kwc-service-height: 160px;
+  --kwc-service-name: 96px;
+  --kwc-service-name-narrow: 84px;
+  --kwc-stem: 20px;
+  --kwc-drop: 32px;
+  --kwc-panel-height: 272px;
+  --kwc-gallery-height: 600px;
+  --kwc-mosaic-column: 146px;
+  --kwc-mosaic-gap: 16px;
+  --kwc-card-text: 124px;
+  --kwc-card-width: 326px;
+  --kwc-controls-inset: 16px;
+  --kwc-panel-column-gap: 64px;
+  --kwc-panel-controls-room: 176px;
+  --kwc-hero-third: calc((100% - 2px) / 3);
+  --kwc-hero-middle: calc((100% - 2px) / 3 + 1px);
+  --kwc-bleed: calc(-1 * var(--kw-page-margin));
+  --kwc-footer-side: max(var(--kw-page-margin), calc((100% - var(--kwc-page-max)) / 2 + var(--kw-page-margin)));
+  --kwc-social-bleed: -12px;
+  --kwc-logo-bleed: -8px;
+  --kwc-roll-duration: 1s;
+  --kwc-roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kwc-flow-cycle: 4.8s;
+  --kwc-flow-dot: 16px;
+  --kwc-flow-dot-offset: -9px;
+  --kwc-flow-ring: 6px;
+  --kwc-giwa-width: 134px;
+  --kwc-giwa-height: 32px;
+  --z-arrow: 2;
+  --z-nav: 10;
+  --z-skip: 20;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --kw-page-margin: 16px;
+    --kw-nav-height: 56px;
+    --kw-hero-height: 640px;
+    --kw-radius-hero: 24px;
+    --kw-title-size: 32px;
+    --kw-title-leading: 40px;
+    --kw-number-size: 32px;
+    --kw-number-leading: 32px;
+    --kw-heading-size: 22px;
+    --kw-heading-leading: 28px;
+    --kw-lead-size: 18px;
+    --kw-lead-leading: 28px;
+    --kw-item-size: 18px;
+    --kw-item-leading: 26px;
+    --kw-card-pad: 16px;
+    --kw-panel-pad: 20px;
+    --kw-section-head-gap: 16px;
+    --kwc-logo-width: 50px;
+    --kwc-logo-height: 24px;
+    --kwc-hero-lead-max: 326px;
+    --kwc-tile-height: 112px;
+    --kwc-service-height: 48px;
+    --kwc-stem: 24px;
+    --kwc-panel-height: 348px;
+    --kwc-gallery-height: 584px;
+    --kwc-mosaic-column: 108px;
+    --kwc-mosaic-gap: 8px;
+    --kwc-card-text: 168px;
+    --kwc-controls-inset: 12px;
+    --kwc-badge-logo-giwa: 12px;
+    --kwc-giwa-width: 101px;
+    --kwc-giwa-height: 24px;
+    --kwc-badge-logo-gasok: 8px;
+    --kwc-hero-under: 58px;
+    --kwc-hero-min: min-content;
+  }
+}
+
+/* PC type and boxes about 20% smaller than the Figma frame (CEO feedback 12/30, DESIGN.md 8-2 E9). */
+@media (min-width: 1024px) {
+  :root {
+    --kw-display-size: 58px;
+    --kw-display-leading: 64px;
+    --kw-title-size: 38px;
+    --kw-title-leading: 46px;
+    --kw-number-size: 40px;
+    --kw-number-leading: 40px;
+    --kw-panel-pad: 28px;
+    --kwc-tile-height: 140px;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-padding-top: var(--kw-nav-height); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--kw-bg-page);
+  color: var(--kw-text-ink);
+  font-family: var(--kw-font-family);
+  font-size: var(--fan-body-size);
+  line-height: var(--fan-body-leading);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: var(--space-4); top: var(--space-2); transform: translateY(-200%); z-index: var(--z-skip); display: inline-flex; align-items: center; min-height: var(--kwc-hit); padding: 0 var(--space-5); border-radius: var(--radius-pill); background: var(--kw-bg-ink); color: var(--kw-text-on-accent); font-size: var(--fan-action-label-size); font-weight: var(--kw-weight-bold); }
+.skip-link:focus { transform: none; }
+a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid var(--kw-border-ink); outline-offset: var(--kw-border-strong); }
+.br-m { display: none; }
+
+/* Figma parts: v3/Button, v3/Pill, v4/Round button */
+.btn, .pill, .round { border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-pill); background: var(--color-surface); font-weight: var(--kw-weight-bold); white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--kwc-button); padding: var(--space-3) var(--space-5); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
+.btn--ink { background: var(--kw-bg-ink); color: var(--kw-text-on-accent); }
+.btn--light { padding-inline: var(--space-6); font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); color: var(--kw-text-ink); }
+.pill { display: inline-flex; align-items: center; min-height: var(--kwc-hit); padding: var(--space-2) var(--space-4); font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); }
+.round { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--kwc-hit); height: var(--kwc-hit); padding: 0; }
+.round img { width: var(--kwc-glyph); height: var(--kwc-glyph); }
+.btn:active, .pill:active, .round:active { transform: scale(0.97); }
+
+/* Top nav */
+.nav { position: sticky; top: 0; z-index: var(--z-nav); background: var(--kw-bg-page); }
+.nav__inner { max-width: var(--kwc-page-max); margin: 0 auto; height: var(--kw-nav-height); padding: 0 var(--kw-page-margin); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.nav__brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--kwc-hit); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); }
+.nav__logo { width: var(--kwc-logo-width); height: var(--kwc-logo-height); }
+.nav__links { display: flex; gap: var(--space-8); }
+.nav__links a { display: inline-flex; align-items: center; min-height: var(--kwc-hit); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
+.nav__links a:hover, .nav__links a[aria-current="true"] { color: var(--kw-text-ink); }
+.nav__actions { display: flex; align-items: center; gap: var(--space-2); }
+.nav__menu { display: none; align-items: center; justify-content: center; width: var(--kwc-hit); height: var(--kwc-hit); padding: 0; border: 0; border-radius: var(--radius-pill); background: none; }
+
+/* Hero */
+.hero { max-width: var(--kwc-page-max); margin: 0 auto; padding: var(--space-2) var(--kw-page-margin) 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.hero__frame { position: relative; overflow: hidden; width: 100%; height: min(var(--kw-hero-height), calc(100svh - var(--kw-nav-height) - var(--kwc-hero-under))); min-height: var(--kwc-hero-min); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: var(--space-6) var(--kw-hero-pad) var(--space-12); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-hero); background: var(--kw-bg-ink); }
+.hero__media { position: absolute; inset: 0; overflow: hidden; }
+/* Three 426x780 cuts in a 708 high frame with 1px seams; the outer two keep their top, the middle and right are lifted. */
+.hero__panel { position: absolute; top: -10.17%; width: var(--kwc-hero-third); height: 110.17%; }
+.hero__panel--fan { left: 0; top: 0; }
+.hero__panel--idol { left: var(--kwc-hero-middle); }
+.hero__panel--pair { right: 0; }
+.hero__panel img, .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A video covers its poster only once it has a frame to show. */
+.hero__video { opacity: 0; }
+.hero__video[data-playing="true"] { opacity: 1; }
+.hero__scrim { position: absolute; inset: 0; background-image: linear-gradient(180deg, var(--kw-hero-scrim-0) 28%, var(--kw-hero-scrim-52) 50%, var(--kw-hero-scrim-74) 68%, var(--kw-hero-scrim-94) 100%); }
+.hero__copy { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-6); width: 100%; text-align: center; color: var(--kw-text-on-media); }
+.hero__text { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.hero__title { font-size: var(--kw-display-size); line-height: var(--kw-display-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-display); }
+.hero__lead { max-width: var(--kwc-hero-lead-max); font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); }
+.hero .btn:focus-visible { outline-color: var(--kw-text-on-media); }
+/* No visible pause button (TG 203885): a tap on the picture pauses, and the keyboard reaches this one. */
+.hero__frame[data-motion="on"] { cursor: pointer; }
+.hero__pause { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 1; }
+.hero__pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
+
+/* Two-part badges: the words | the partner's logo, on a hard ink shadow. */
+.partners { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-4); }
+.partner { display: flex; overflow: hidden; border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: var(--space-1) var(--space-1) 0 var(--kw-border-ink); font-size: var(--kwc-badge-size); line-height: var(--fan-metadata-leading); font-weight: var(--kw-weight-bold); }
+.partner__name, .partner__logo { display: flex; align-items: center; padding: var(--space-1) var(--space-3); }
+.partner__name { border-right: var(--kw-border-strong) solid var(--kw-border-ink); }
+.partner--giwa .partner__name { background: var(--kw-bg-pill); }
+.partner__logo img { width: auto; height: var(--kwc-badge-logo-gasok); }
+.partner--giwa img { height: var(--kwc-badge-logo-giwa); }
+/* The second set heads the stats screen, from 1280 only (below). */
+.partners--stats { display: none; }
+
+/* Sections */
+.body { max-width: var(--kwc-page-max); margin: 0 auto; padding: var(--space-8) var(--kw-page-margin) var(--kw-section-gap); display: flex; flex-direction: column; gap: var(--kw-section-gap); }
+.section { display: flex; flex-direction: column; gap: var(--kw-section-head-gap); min-width: 0; }
+.section__head { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.section__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-title); }
+.section__lead { font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); color: var(--kw-text-ink-muted); }
+.ecosystem > .section__title { text-align: center; }
+/* Stops the diagram's repeating motion: on the title line on PC, under the diagram on the phone frame. */
+.ecosystem { position: relative; }
+.flow-pause { align-self: center; }
+@media (min-width: 1024px) { .flow-pause { position: absolute; top: 0; right: 0; } }
+
+/* Stats. On PC it has a screen to itself: centred in the height under the header, so the ecosystem starts below it. */
+@media (min-width: 1024px) {
+  .stats-screen { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--kw-nav-height)); }
+  /* Six tiles from 1280: the narrower sides keep every name on one line. */
+  .stats .stat { padding-inline: calc(var(--space-2) - var(--kw-border-strong)); }
+  .stats .stat__label { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+}
+.stats { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--kw-panel-pad); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); background: var(--color-surface); }
+.stats__head { display: flex; align-items: center; gap: var(--space-3); }
+.stats__head .section__title { flex: none; }
+.stats__head .live { margin-left: auto; }
+.live { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.live__block::before { content: "·"; content: "·" / ""; margin-right: var(--space-2); }
+/* Under 1280 the block number has a line of its own, clear of the dot, and its place is kept; beside the words nothing moves without it. */
+@media (max-width: 1279px) {
+  .live { display: grid; grid-template-columns: auto auto; }
+  .live__block { grid-column: 2; }
+  .live__block::before { content: none; }
+  .live__block[data-empty] { visibility: hidden; }
+}
+@media (min-width: 1280px) { .live__block[data-empty] { display: none; } }
+.live__dot { width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
+.stats[data-state="live"] .live__dot { background: var(--color-error); animation: live-pulse var(--kwc-pulse-duration) ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: 0.35; transform: scale(1.4); } }
+.stats[data-state="live"][data-paused] .live__dot { background: var(--kw-text-ink-muted); animation: none; }
+@media (prefers-reduced-motion: reduce) { .stats[data-state="live"] .live__dot { animation: none; } }
+.stats__tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
+.stat { position: relative; height: 100%; border: var(--kw-border-strong) solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: var(--kwc-tile-height); padding: calc(var(--kw-card-pad) - var(--kw-border-strong)) calc(var(--space-4) - var(--kw-border-strong)); border-radius: var(--radius-card); text-align: center; }
+.stat--pink { background: var(--kw-tint-pink); }
+.stat--lavender { background: var(--kw-tint-lavender); }
+.stat--butter { background: var(--kw-tint-butter); }
+.stat--mint { background: var(--kw-tint-mint); }
+.stat__value { font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-number); font-variant-numeric: tabular-nums; }
+.stat__visual { display: block; }
+.stat__visual[data-missing] { font-size: var(--kw-label-lg-size); letter-spacing: normal; }
+/* The whole tile opens its explorer page: the ↗ is always there, hover, focus and press add the ink border. */
+.stat:hover, .stat:focus-visible, .stat:active { border-color: var(--kw-border-ink); }
+.stat::after { content: "↗"; content: "↗" / ""; position: absolute; top: var(--space-3); right: var(--space-3); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
+.stat__label { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
+/* A number that really changed: only its changed digits roll once from the old value to the new one. */
+.roll { display: inline-block; position: relative; clip-path: inset(0); }
+.roll::before { content: attr(data-prev); position: absolute; inset: 0; opacity: 0; animation: roll-out var(--kwc-roll-duration) var(--kwc-roll-ease); }
+.roll__now { display: inline-block; animation: roll-in var(--kwc-roll-duration) var(--kwc-roll-ease); }
+@keyframes roll-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-100%); } }
+@keyframes roll-in { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .roll::before, .roll__now { animation: none; } }
+
+/* Ecosystem diagram */
+.layers { display: flex; flex-direction: column; align-items: center; }
+.layer { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-6) var(--space-4); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); background: var(--color-surface); text-align: center; }
+.layer--root { padding-inline: var(--space-12); }
+.layer--proof, .layer--base { align-self: stretch; }
+.layer__name { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-heading); }
+.layer__detail { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); color: var(--kw-text-ink-muted); }
+.layer--base { position: relative; margin-top: var(--kwc-drop); padding-block: var(--space-4); border-color: var(--kw-bg-ink); border-width: 0; background: var(--kw-bg-ink); color: var(--kw-text-on-media); }
+.layer--base .layer__detail { color: var(--kw-text-on-media-muted); }
+.layer--proof { position: relative; }
+/* Connectors: a stem from the protocol, one bar across the five services, lines down to Proof and GIWA. */
+.layer--root + .services { margin-top: var(--kwc-stem); }
+.layer--root { position: relative; }
+.layer--root::after, .layer--base::before { content: ""; position: absolute; top: 100%; left: calc(50% - var(--kw-border-strong) / 2); width: var(--kw-border-strong); height: var(--kwc-stem); background: var(--kw-border-ink); }
+.layer--root::after { top: calc(100% + var(--kw-border-strong)); }
+.layer--base::before { top: auto; bottom: 100%; height: var(--kwc-drop); }
+/* Arrows: down from the protocol to Proof of Fandom, and up from GIWA into it. They stand still above the light dot. */
+.layer--root::before, .layer--proof::before, .layer--base::after { content: ""; position: absolute; left: calc(50% - var(--space-1)); width: var(--space-2); height: var(--space-2); border-right: var(--kw-border-strong) solid var(--kw-border-ink); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); transform: rotate(45deg); z-index: var(--z-arrow); }
+.layer--root::before { top: calc(100% + var(--space-1)); }
+.layer--proof::before { bottom: calc(100% + var(--space-2)); }
+.layer--base::after { bottom: calc(100% + var(--space-2)); transform: rotate(225deg); }
+/* Flow (DESIGN.md 8-2 E8): one light dot runs from the protocol to Proof of Fandom and one comes up from GIWA; each
+   box lights as the dot reaches it. It repeats every cycle while the diagram is on screen. Only transform and opacity
+   move. Without motion the dots and rings stay invisible and the arrows carry the direction. */
+.giwa { position: relative; width: var(--kwc-giwa-width); height: var(--kwc-giwa-height); margin-bottom: var(--space-1); }
+.giwa__shape { position: absolute; inset: 0; overflow: hidden; -webkit-mask: url(/assets/logo-giwa.svg) center / 100% 100% no-repeat; mask: url(/assets/logo-giwa.svg) center / 100% 100% no-repeat; }
+.giwa__shape::before { content: ""; position: absolute; inset: 0; background: var(--kw-bg-pill); }
+.run { position: absolute; z-index: 1; pointer-events: none; }
+.run i { position: absolute; inset: 0; opacity: 0; }
+.run i::before { content: ""; position: absolute; width: var(--kwc-flow-dot); height: var(--kwc-flow-dot); margin: var(--kwc-flow-dot-offset); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: 50%; background: var(--kw-bg-pill); box-shadow: 0 0 var(--space-2) var(--kw-bg-pill); }
+.run--down, .run--up { width: 0; }
+.run--left, .run--right { height: 0; top: calc(var(--kw-border-strong) / 2); width: calc(200% + var(--space-5) * 2); }
+.run--down i::before { top: 0; left: 0; }
+.run--up i::before { top: 100%; left: 0; }
+.run--left i::before { top: 0; left: 100%; }
+.run--right i::before { top: 0; left: 0; }
+.run--left { right: 50%; }
+.run--right { left: 50%; }
+.run--root { left: 50%; top: calc(100% + var(--kw-border-strong)); height: var(--kwc-stem); }
+.run--in { left: 50%; top: 0; height: var(--kwc-stem); }
+.run--out { left: 50%; bottom: 0; height: var(--kwc-drop); }
+.run--base { left: 50%; bottom: 100%; height: var(--kwc-drop); }
+.run--last { display: none; }
+.ring, .service::after { position: absolute; inset: calc(-1 * var(--kw-border-strong)); opacity: 0; pointer-events: none; }
+.ring { border-radius: var(--kw-radius-panel); box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink); }
+.service::after { content: ""; border-radius: var(--radius-card); box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 var(--space-2) 0 var(--space-1) var(--kw-border-ink); }
+/* One time line: protocol 0s, bus .5s, cards in .9s, cards 1.3s, GIWA 1.8s, into Proof 2.1s, Proof 2.7s. */
+.node {
+  --at: 1.3s;
+}
+.layer--proof .ring { --at: 2.7s; }
+.layer--base .ring { --at: 1.8s; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-flowing .run i { animation: var(--way) var(--kwc-flow-cycle) linear infinite; animation-delay: var(--at, 0s); }
+  .is-flowing .ring, .is-flowing .service::after { animation: lit var(--kwc-flow-cycle) ease-out infinite; animation-delay: var(--at, 0s); }
+  /* The lit ring would cover the keyboard's focus outline. */
+  .is-flowing .service:focus-visible::after { animation: none; }
+  .is-flowing .service { animation: rise var(--kwc-flow-cycle) ease-out infinite; animation-delay: var(--at); }
+  .is-flowing .giwa__shape::before { opacity: 0.78; }
+  .is-flowing .giwa__shape::after { content: ""; position: absolute; top: -50%; bottom: -50%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, var(--kw-bg-pill) 20%, var(--color-surface) 40% 65%, var(--kw-bg-pill) 85%, transparent); transform: translateX(-130%) skewX(-20deg); animation: sweep var(--kwc-flow-cycle) ease-in-out infinite; }
+}
+.run--down {
+  --way: to-down;
+}
+.run--up { --way: to-up; }
+.run--left { --way: to-left; }
+.run--right { --way: to-right; }
+.run--root { --at: 0s; }
+.run--left, .run--right { --at: .5s; }
+.run--in { --at: .9s; }
+.run--out, .run--base, .run--last { --at: 2.1s; }
+/* A segment takes 12.5% of the cycle (0.6s). */
+@keyframes to-down { 0% { transform: none; opacity: 1; } 12.5% { transform: translateY(100%); opacity: 1; } 13.5%, 100% { transform: translateY(100%); opacity: 0; } }
+@keyframes to-up { 0% { transform: none; opacity: 1; } 12.5% { transform: translateY(-100%); opacity: 1; } 13.5%, 100% { transform: translateY(-100%); opacity: 0; } }
+@keyframes to-left { 0% { transform: none; opacity: 1; } 12.5% { transform: translateX(-100%); opacity: 1; } 13.5%, 100% { transform: translateX(-100%); opacity: 0; } }
+@keyframes to-right { 0% { transform: none; opacity: 1; } 12.5% { transform: translateX(100%); opacity: 1; } 13.5%, 100% { transform: translateX(100%); opacity: 0; } }
+@keyframes lit { 0% { opacity: 0; } 5%, 13% { opacity: 1; } 24%, 100% { opacity: 0; } }
+@keyframes rise { 0% { transform: none; } 5%, 13% { transform: translateY(calc(-1 * var(--space-1))); } 24%, 100% { transform: none; } }
+@keyframes sweep { 0% { transform: translateX(-130%) skewX(-20deg); } 33.333%, 100% { transform: translateX(330%) skewX(-20deg); } }
+.services { align-self: stretch; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5); }
+.node { position: relative; display: flex; flex-direction: column; padding: var(--kwc-stem) 0 var(--kwc-drop); }
+.node::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--space-5) / 2); right: calc(-1 * var(--space-5) / 2); height: var(--kw-border-strong); background: var(--kw-border-ink); }
+.node:first-child::before { left: 50%; }
+.node:last-child::before { right: 50%; }
+.node::after { content: ""; position: absolute; inset: 0; margin: 0 auto; width: var(--kw-border-strong); background: var(--kw-border-ink); }
+.service { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; justify-content: space-between; align-items: stretch; gap: var(--space-3); width: 100%; min-height: var(--kwc-service-height); padding: var(--space-5); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-card); text-align: left; }
+.service--community, .panel--community { background: var(--kw-bg-service-pink); }
+.service--spot, .panel--spot { background: var(--kw-bg-service-butter); }
+.service--engage, .panel--engage { background: var(--kw-bg-service-lavender); }
+.service--collectibles, .panel--collectibles { background: var(--kw-bg-service-mint); }
+.service--connect, .panel--connect { background: var(--color-surface); }
+.service__head { display: flex; justify-content: space-between; }
+.service__head img, .service__chevron { width: var(--kwc-icon); height: var(--kwc-icon); }
+.service__chevron { background: url(/assets/icon-chevron-down.svg) center / contain no-repeat; }
+.service[aria-expanded="true"] .service__chevron { background-image: url(/assets/icon-chevron-up.svg); }
+.service__text { display: flex; flex-direction: column; gap: var(--space-1); word-break: keep-all; }
+.service__name { font-size: var(--kw-item-size); line-height: var(--kw-item-leading); font-weight: var(--kw-weight-bold); }
+.service__line { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); color: var(--kw-text-ink-muted); }
+/* An opened service takes the place of the two lower layers. */
+.layers[data-open] .node { padding-bottom: 0; }
+.layers[data-open] .node::after { height: var(--kwc-stem); }
+.layers[data-open] .layer--proof, .layers[data-open] .layer--base, .layers[data-open] .run--out, .layers[data-open] .run--last { display: none; }
+.panels { position: relative; align-self: stretch; margin-top: var(--kwc-stem); }
+.panels__strip { display: block; }
+.panel { display: flex; gap: var(--kwc-panel-column-gap); min-height: var(--kwc-panel-height); padding: var(--space-8); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); word-break: keep-all; overflow-wrap: break-word; }
+.panel__copy, .panel__detail { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; }
+.panel__copy { gap: var(--space-4); }
+.panel__detail { gap: var(--space-2); }
+.panel__names { display: flex; flex-direction: column; gap: var(--space-1); font-weight: var(--kw-weight-bold); }
+.panel__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
+.panel__kind { font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); color: var(--kw-text-ink-muted); }
+.panel__about { display: flex; flex-direction: column; gap: var(--space-2); }
+.panel__sub { font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); font-weight: var(--kw-weight-bold); }
+.panel__features { display: flex; flex-direction: column; gap: var(--space-2); padding-right: var(--kwc-panel-controls-room); }
+.panel__features li { display: flex; align-items: baseline; gap: var(--space-3); }
+.panel__features li::before { content: ""; flex: none; width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink); }
+.panel__link { padding-top: var(--space-2); }
+.controls { display: flex; gap: var(--space-2); }
+.controls__count { display: flex; align-items: center; height: var(--kwc-hit); padding: 0 var(--space-4); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-pill); background: var(--color-surface); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); white-space: nowrap; }
+.panels > .controls { position: absolute; top: var(--space-8); right: var(--space-8); }
+
+/* Creators: the mosaic keeps its column widths and scrolls sideways when they do not fit. */
+.gallery { overflow-x: auto; scrollbar-width: none; }
+.mosaic { display: flex; gap: var(--kwc-mosaic-gap); width: max-content; margin: 0 auto; }
+.mosaic--narrow { display: none; }
+.mosaic__column { display: flex; flex-direction: column; gap: var(--kwc-mosaic-gap); width: var(--kwc-mosaic-column); }
+.mosaic__link { display: block; border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-media); overflow: hidden; background: var(--color-surface); }
+.mosaic__link:focus-visible { outline-offset: calc(-2 * var(--kw-border-strong)); }
+.mosaic__link img { width: 100%; object-fit: cover; }
+
+/* KYAA WAVE */
+.wave__tagline { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-heading); }
+.wave__lead { max-width: var(--kwc-wave-lead-max); }
+.wave__strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.card { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.card__photo { display: block; aspect-ratio: 630 / 420; overflow: hidden; border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); }
+.card__photo img { width: 100%; height: 100%; object-fit: cover; }
+.card__media { position: relative; }
+.card__photo--strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.shot { flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
+.shot:focus-visible { outline-offset: calc(-2 * var(--kw-border-strong)); }
+.card__media .controls { position: absolute; right: var(--kwc-controls-inset); bottom: var(--kwc-controls-inset); }
+.card__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-height: var(--kwc-card-text); }
+.card__copy { display: flex; flex-direction: column; gap: var(--space-2); }
+.card__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-heading); }
+.card__body { color: var(--kw-text-ink-muted); }
+
+/* Footer */
+.footer { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--kwc-footer-side); border-top: var(--kw-border-strong) solid var(--kw-border-ink); }
+.footer__top { display: flex; align-items: flex-start; gap: var(--space-6); }
+.company { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--space-1); font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--kw-text-ink-muted); }
+.nav__links a { position: relative; }
+/* The tap area reaches 44px without moving anything. */
+.nav__links a::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--space-1)); }
+.company__logo { display: flex; align-items: center; height: var(--kwc-hit); margin-block: var(--kwc-logo-bleed); }
+.company__logo img { width: var(--kwc-footer-logo-width); height: var(--kwc-footer-logo-height); }
+.company__name { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink); }
+/* The 20px glyphs, not their 44px tap areas, sit on the page margins. */
+.social__list { display: flex; gap: var(--space-1); margin-right: var(--kwc-social-bleed); }
+.social__link { display: flex; align-items: center; justify-content: center; width: var(--kwc-hit); height: var(--kwc-hit); border-radius: var(--radius-pill); }
+.social__link img { width: var(--kwc-glyph); height: var(--kwc-glyph); }
+.footer__bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
+.footer__links { display: flex; gap: var(--space-6); }
+.footer__link { display: inline-flex; align-items: center; height: var(--kwc-hit); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
+.footer__link:hover { color: var(--kw-text-ink); }
+.footer__copyright { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--kw-text-ink-muted); }
+
+/* From 1280 wide every section is one screen under the header, centred in it (DESIGN.md 8-2 E10). The badges leave the
+   first screen and head the stats. A window too low for a section shrinks the diagram, the mosaic and the photos. */
+@media (min-width: 1280px) {
+  :root {
+    --kwc-screen: calc(100svh - var(--kw-nav-height));
+    --kwc-screen-pad: 16px;
+    /* The frame plus 8 above and below it. */
+    --kwc-hero-under: 16px;
+    /* The frame's 600, less where it does not fit under the 88 of heading. The column follows: 44 is the borders and
+       gaps of the longest column, .2554 its width for each px of its pictures (146 at 600). */
+    --kwc-mosaic-height: min(var(--kwc-gallery-height), calc(var(--kwc-screen) - 2 * var(--kwc-screen-pad) - var(--kw-section-head-gap) - 88px));
+    --kwc-mosaic-column: calc((var(--kwc-mosaic-height) - 44px) * 0.2554 + 4px);
+    /* Two 3:2 photos side by side as wide as the height left under 166 of heading, 16 of gap and 124 of card text. */
+    --kwc-wave-fit: calc((var(--kwc-screen) - 2 * var(--kwc-screen-pad) - var(--kw-section-head-gap) - 306px) * 3 + var(--space-5));
+  }
+  .hero { min-height: var(--kwc-screen); justify-content: center; padding-block: var(--space-2); }
+  .hero > .partners { display: none; }
+  .partners--stats { display: flex; }
+  .body { padding-top: 0; gap: 0; }
+  .stats-screen { gap: var(--space-6); }
+  .stats-screen, .section { min-height: var(--kwc-screen); padding-block: var(--kwc-screen-pad); }
+  .section { justify-content: center; }
+  /* The motion button stays on the title line, wherever the centred title lands. */
+  .ecosystem { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .ecosystem > .section__title, .ecosystem > .flow-pause { grid-area: 1 / 1; }
+  .ecosystem > .flow-pause { position: static; justify-self: end; align-self: center; }
+  /* Every column is the same height, so its pictures shrink in proportion and the bottoms stay level. */
+  .mosaic__column > li, .mosaic__link, .mosaic__link img { min-height: 0; }
+  .mosaic__column { height: var(--kwc-mosaic-height); }
+  .mosaic__column > li, .mosaic__link { display: flex; flex-direction: column; }
+  .wave__strip { width: 100%; max-width: var(--kwc-wave-fit); margin: 0 auto; }
+}
+/* app.js marks the page when it sizes the screens: the content may then be as wide as the window. */
+@media (min-width: 1280px) {
+  /* The frame is never taller than .78 of its width, so the three cuts keep their faces inside. */
+  :root[data-fit] {
+    --kwc-page-max: 100%;
+    --kw-hero-height: min(100svh, calc((100vw - 2 * var(--kw-page-margin)) * 0.78));
+    --kwc-fit-media: auto;
+  }
+  /* A low wide window does not widen the frame past 1.81 of its height (1280 by 708), so no eyes leave the top. */
+  :root[data-fit] .hero__frame { max-width: max(var(--kwc-hero-frame-width), calc((100svh - var(--kw-nav-height) - var(--kwc-hero-under)) * 1.81)); }
+  :root[data-fit] .stats__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :root[data-fit] .mosaic--wide { width: 100%; }
+  :root[data-fit] .mosaic--wide > li { flex: 1; min-width: 0; }
+  :root[data-fit] .mosaic--wide .mosaic__column { width: auto; height: var(--kwc-fit-media); }
+  :root[data-fit] .mosaic__column > li, :root[data-fit] .mosaic__link, :root[data-fit] .mosaic__link img { flex: 1 1 auto; }
+  :root[data-fit] .wave__strip { max-width: none; }
+  :root[data-fit] .card__photo { aspect-ratio: auto; height: var(--kwc-fit-media); }
+}
+/* A window near square stacks the six figures two across. */
+@media (min-width: 1280px) and (max-aspect-ratio: 5/4) {
+  :root[data-fit] .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) and (max-height: 839px) {
+  :root {
+    --kwc-screen-pad: 8px;
+    --kw-section-head-gap: 16px;
+    --kwc-service-height: 128px;
+    --kwc-stem: 16px;
+    --kwc-drop: 24px;
+  }
+  .layer { padding-block: var(--space-3); }
+  .layer--base { padding-block: var(--space-2); }
+  .service { gap: var(--space-2); padding: var(--space-4); }
+}
+/* Lower still, the WAVE cards are narrow: smaller words keep each title on one line. */
+@media (min-width: 1280px) and (max-height: 799px) {
+  .wave__tagline, .card__title { font-size: var(--kw-item-size); line-height: var(--kw-item-leading); }
+  .wave .section__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
+}
+
+/* A laptop browser window: the diagram closes up and the WAVE heading takes one line per sentence, down to 640 high. */
+@media (min-width: 1280px) and (max-height: 739px) {
+  :root {
+    --kw-section-head-gap: var(--space-2);
+    --kwc-stem: var(--space-3);
+    --kwc-drop: var(--space-4);
+  }
+  .layer { padding-block: var(--space-2); }
+  .layer--base { padding-block: var(--space-1); }
+  .service { gap: var(--space-1); padding: var(--space-3); }
+  .panel { min-height: 0; padding: var(--space-3) var(--space-6); }
+  .panel__copy, .panel__detail, .panel__about, .panel__features { gap: var(--space-1); }
+  .panels > .controls { top: var(--space-3); right: var(--space-6); }
+  .wave .section__head { gap: var(--space-2); }
+  .wave__lead { max-width: none; text-wrap: balance; }
+  .wave__strip .card { gap: var(--space-2); }
+  .wave__strip .card__text { gap: var(--space-2); }
+  .wave__strip .card__copy { gap: var(--space-1); }
+  .wave__strip .card__title { font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); }
+}
+/* The picture frame gives up the last of its 564 floor; under 640 high the first screen scrolls, as before. */
+@media (min-width: 1280px) and (min-height: 640px) and (max-height: 739px) {
+  :root { --kwc-hero-min: calc(var(--kwc-screen) - var(--kwc-hero-under)); }
+}
+
+/* Between the two frames the six tiles do not fit on one line. */
+@media (max-width: 1279px) {
+  .stats__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Below 1280 the PC title is the section title size: 58px would be larger than the frame had at these widths. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); letter-spacing: var(--kw-track-title); }
+}
+/* A low PC window brings the title up: the copy sits tighter and lower, as on a low phone, and the left cut looks
+   a little lower in its picture, so its chin stays above the words. */
+@media (min-width: 1024px) and (max-height: 899px) {
+  .hero__frame { padding-bottom: var(--space-4); }
+  .hero__copy { gap: var(--space-3); }
+  .hero__text { gap: var(--space-2); }
+  .hero__panel--fan img, .hero__panel--fan .hero__video { object-position: center 80%; }
+}
+
+/* A low laptop window (1280 to 1439 wide): the middle and right cuts are not lifted, so hair and cheeks stay inside. */
+@media (min-width: 1280px) and (max-width: 1439px) and (max-height: 839px) {
+  .hero__panel--idol, .hero__panel--pair { top: 0; height: 100%; }
+  .hero__panel--idol img, .hero__panel--idol .hero__video, .hero__panel--pair img, .hero__panel--pair .hero__video { object-position: center top; }
+}
+
+/* Lower than 740 there is no room to move the faces up: the frame narrows to 1.75 of its height instead, so the three
+   cuts keep nearly their own shape, the faces shrink and the chins stay above the words. */
+@media (min-width: 1280px) and (max-width: 1439px) and (max-height: 739px) {
+  :root .hero > .hero__frame { max-width: calc(max(var(--kwc-hero-min), 100svh - var(--kw-nav-height) - var(--kwc-hero-under)) * 1.75); }
+  .hero__panel--fan { height: 100%; }
+}
+
+/* 390 frame */
+@media (max-width: 1023px) {
+  .br-m { display: inline; }
+  .br-pc { display: none; }
+
+  .hero__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); letter-spacing: var(--kw-track-title); }
+  .nav__menu { display: inline-flex; }
+  .nav .btn { position: relative; min-height: var(--space-8); padding: var(--space-1) var(--space-3); }
+  /* The tap area is 48px: 8px above and below the 32px button, measured from inside its border. */
+  .nav .btn::after { content: ""; position: absolute; inset: calc(-1 * (var(--space-2) + var(--kw-border-strong))) 0; }
+  .nav__links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: var(--space-2) var(--kw-page-margin); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); background: var(--kw-bg-page); }
+  .nav__links[data-open="true"] { display: flex; }
+
+  /* 100svh is the screen with the browser bars showing: the whole hero stays above the bottom bar. */
+  .hero { gap: var(--space-2); padding-bottom: var(--space-2); }
+  .hero__frame { padding: var(--space-4) var(--space-4) var(--space-6); }
+  .hero__panel--fan, .hero__panel--pair { display: none; }
+  .hero__panel--idol { top: 0; left: 0; width: 100%; height: 100%; }
+  .hero__panel img, .hero__video { object-position: center 20%; }
+  .hero__scrim { background-image: linear-gradient(180deg, var(--kw-hero-scrim-0) 28%, var(--kw-hero-scrim-52) 53%, var(--kw-hero-scrim-74) 68%, var(--kw-hero-scrim-94) 100%); }
+  .hero__copy { gap: var(--space-5); }
+  .hero__text { gap: var(--space-3); }
+  .hero__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
+  .partners { column-gap: var(--space-3); }
+  .partner__name, .partner__logo { padding-inline: var(--space-2); }
+  .hero__copy > .btn { display: none; }
+
+  .section__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
+
+  .stats { gap: var(--space-5); }
+  .stats__head { position: relative; flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
+  .stats__head .live { margin-left: 0; }
+  .stats__pause { position: absolute; top: 0; right: 0; }
+  .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
+  .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+
+  .wave__tagline { font-size: var(--kw-item-size); line-height: var(--kw-item-leading); letter-spacing: normal; }
+
+  .layer--root { align-self: stretch; padding: var(--space-3) var(--space-2); }
+  .layer--proof { padding-block: var(--space-3); }
+  .layer--proof .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .layer--base { margin-top: var(--kwc-stem); }
+  .layer--base::before { height: var(--kwc-stem); }
+  .layer--base { padding-block: var(--space-2); }
+  .run--left, .run--right, .run--in, .run--out { display: none; }
+  .run--last { display: block; left: 50%; top: 100%; height: var(--kwc-stem); }
+  .run--base { height: var(--kwc-stem); }
+  .service::after { box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink); }
+  .node:nth-child(1) { --at: .6s; }
+  .node:nth-child(2) { --at: .85s; }
+  .node:nth-child(3) { --at: 1.1s; }
+  .node:nth-child(4) { --at: 1.35s; }
+  .node:nth-child(5) { --at: 1.6s; }
+  .services { display: flex; flex-direction: column; gap: var(--space-2); }
+  .node { padding: 0; }
+  .node::before, .node::after { display: none; }
+  .node:last-child { margin-bottom: var(--kwc-stem); position: relative; }
+  .node:last-child::after { display: block; inset: 100% 0 auto; height: var(--kwc-stem); }
+  .service { flex-direction: row; justify-content: flex-start; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-3); }
+  .service__head { display: contents; }
+  .service__head img { order: 0; flex: none; }
+  .service__text { order: 1; flex: 1; flex-direction: row; align-items: center; gap: var(--space-2); min-width: 0; }
+  .service__chevron { order: 2; flex: none; }
+  .service__name { flex: none; width: var(--kwc-service-name); font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); }
+  .service__line { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .service__wide { display: none; }
+  .layers[data-open] .node { padding: 0; }
+  .layers[data-open] .node:last-child { margin-bottom: 0; }
+  .layers[data-open] .node:last-child::after { display: none; }
+  .panels { margin-top: var(--kwc-stem); }
+  .panels__strip { display: flex; align-items: flex-start; gap: var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .panel { flex: 0 0 100%; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-card); scroll-snap-align: start; font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
+  .panel__copy, .panel__detail { flex: none; }
+  .panel__copy, .panel__names, .panel__about { gap: var(--space-2); }
+  .panel__names { gap: var(--space-1); }
+  .panel__prefix { display: none; }
+  .panel__title { display: flex; align-items: center; height: var(--kwc-hit); margin-bottom: var(--space-1); }
+  .panel__kind, .panel__sub { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
+  .panel__features { gap: var(--space-1); padding-right: 0; }
+  .panel__link { padding-top: 0; }
+  .panels > .controls { top: var(--space-5); right: var(--space-5); }
+
+  .gallery { margin-right: var(--kwc-bleed); height: var(--kwc-gallery-height); }
+  .mosaic { margin: 0; padding-right: var(--kw-page-margin); }
+  .mosaic--wide { display: none; }
+  .mosaic--narrow { display: flex; }
+
+  .wave__strip { display: flex; gap: var(--space-3); margin-right: var(--kwc-bleed); padding-right: var(--kw-page-margin); overflow-x: auto; scrollbar-width: none; }
+  .card { flex: 0 0 min(var(--kwc-card-width), 100%); }
+  .card__photo { aspect-ratio: 326 / 217; }
+
+  .footer { gap: var(--space-6); }
+  .footer__top { flex-direction: column; gap: var(--space-8); }
+  .company { flex: none; }
+  .social__list { margin: 0 0 0 var(--kwc-social-bleed); }
+  .footer__bottom { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+}
+
+/* Phones: every section is one screen under the header, centred in it (DESIGN.md 8-2 E11). The picture, the figures and
+   the mosaic take the height the words leave. */
+@media (max-width: 479px) {
+  :root {
+    --kwc-screen: calc(100svh - var(--kw-nav-height));
+    --kw-hero-height: 100svh;
+    /* 318 is the header and everything of the stats screen but the three rows of figures. */
+    --kwc-tile-height: clamp(112px, calc((100svh - 318px) / 3), 200px);
+    /* The screen less 8 above and below, the 100 of heading and its 16 gap. */
+    --kwc-gallery-height: calc(var(--kwc-screen) - 2 * var(--space-2) - var(--kw-section-head-gap) - 100px);
+    /* The longest column is 40 of borders and gaps and 5.23 of its width in pictures (108 at 584). */
+    --kwc-mosaic-column: calc((var(--kwc-gallery-height) - 40px) * 0.191 + 4px);
+  }
+  /* The picture already fills the screen to 4px, so the first screen is not centred: low phones keep the same picture place. */
+  .hero { min-height: var(--kwc-screen); }
+  .body { padding-top: 0; gap: 0; }
+  .stats-screen { display: flex; flex-direction: column; }
+  .stats-screen, .section { justify-content: center; min-height: var(--kwc-screen); padding-block: var(--space-2); }
+  /* Every column is as high as the gallery, so the bottoms stay level. */
+  .mosaic__column > li, .mosaic__link, .mosaic__link img { min-height: 0; }
+  .mosaic__column { height: var(--kwc-gallery-height); }
+  .mosaic__column > li, .mosaic__link { display: flex; flex-direction: column; }
+  .mosaic__column > li, .mosaic__link, .mosaic__link img { flex: 1 1 auto; }
+  .card { flex-basis: calc(100% - var(--space-8)); }
+}
+/* A tall phone: more room between the words and taller WAVE photos. */
+@media (max-width: 479px) and (min-height: 820px) {
+  :root { --kw-section-head-gap: var(--space-6); }
+  .wave .section__head { gap: var(--space-4); }
+  .card__photo { aspect-ratio: 4 / 3; }
+}
+/* A low phone (an in-app browser, 390x664): section titles take the stats title's size and the diagram closes up. */
+@media (max-width: 479px) and (max-height: 819px) {
+  :root {
+    --kwc-stem: var(--space-3);
+    --kwc-service-height: var(--kwc-hit);
+    --kwc-gallery-height: calc(var(--kwc-screen) - 2 * var(--space-2) - var(--kw-section-head-gap) - 88px);
+  }
+  .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
+  .wave .section__title .br-m { display: none; }
+  .ecosystem { --kw-section-head-gap: var(--space-2); }
+  .layer--root, .layer--proof { padding-block: var(--space-1); gap: 0; }
+  .layer--base { padding-block: var(--space-1); gap: 0; }
+  .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  /* A 12px connector leaves 8px when the first card rises. Keep all three arrowheads inside their connectors. */
+  .layer--root::before, .layer--proof::before, .layer--base::after {
+    left: calc(50% - var(--space-1) / 2);
+    width: var(--space-1);
+    height: var(--space-1);
+  }
+  .layer--root::before { top: calc(100% + 2 * var(--kw-border-strong)); }
+  .layer--proof::before { bottom: calc(100% + 2 * var(--kw-border-strong)); }
+  .layer--base::after { bottom: calc(100% + var(--kw-border-strong)); }
+  .services { gap: var(--space-1); }
+}
+
+/* A wider 390 frame zooms the picture: from 480 the focus moves down it, so the title stays under the chin. */
+@media (min-width: 480px) and (max-width: 1023px) and (min-height: 700px) {
+  .hero__panel img, .hero__video { object-position: center 36%; }
+}
+
+/* A screen too low for the 390 frame: a smaller title and tighter copy leave the face clear above them.
+   Under 480 wide that is below 640 high, and on phones under 375 wide below 660; from 480 wide, below 700. */
+@media (max-width: 1023px) and (max-height: 639px),
+  (max-width: 374px) and (min-height: 640px) and (max-height: 659px),
+  (min-width: 480px) and (max-width: 1023px) and (max-height: 699px) {
+  .hero__frame { padding-bottom: var(--space-4); }
+  .hero__panel img, .hero__video { object-position: center 42%; }
+  .hero__copy { gap: var(--space-3); }
+  .hero__text { gap: var(--space-2); }
+  .hero__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
+}
+/* Low and wide (a phone on its side) there is no room above the copy: the picture takes the right half, the copy the ink left half. */
+@media (min-width: 480px) and (max-width: 1023px) and (max-height: 699px) {
+  .hero__frame { justify-content: center; align-items: flex-start; }
+  .hero__panel--idol { left: 50%; width: 50%; }
+  .hero__panel img, .hero__video { object-position: center 20%; }
+  .hero__scrim { display: none; }
+  .hero__copy { width: 50%; padding-right: var(--space-4); }
+}
+
+/* Too narrow for the Live line and Pause side by side: the button takes its own line under it. */
+@media (max-width: 359px) {
+  .stats__head .live { order: 1; }
+  .stats__pause { position: static; }
+}
+
+/* Narrower phones: give the one-line service text the room the name column can spare. */
+@media (max-width: 389px) {
+  .service { gap: var(--space-2); }
+  .service__text { gap: var(--space-1); }
+  .service__name { width: auto; min-width: var(--kwc-service-name-narrow); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
+}
