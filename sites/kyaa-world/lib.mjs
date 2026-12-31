@@ -218,10 +218,13 @@ export function blockBeforeUrl(time) {
 }
 
 // How the total grew in the last 7 days, by quarter day (28), oldest first: the native transactions of both hubs, read
-// from the same events and judged the same way as the total itself. Null when any part could not be read.
+// from the same events and judged the same way as the total itself. Null when any part could not be read: the first
+// block must come as a block number (a missing one is not block 0), and a week without one such transaction is null
+// too, as an empty answer cannot be told from an explorer that has not caught up.
 export async function loadTotalTrend(fetchJson, now = Date.now()) {
-  const from = Number((await fetchJson(blockBeforeUrl(now - 7 * DAY_MS)))?.result?.blockNumber);
-  if (!Number.isSafeInteger(from)) return null;
+  const answer = (await fetchJson(blockBeforeUrl(now - 7 * DAY_MS)))?.result?.blockNumber;
+  if (typeof answer !== 'string' || !/^[1-9]\d*$/.test(answer) || !Number.isSafeInteger(Number(answer))) return null;
+  const from = Number(answer);
   const records = new Map();
   for (const hub of ALL_HUBS) {
     const found = await loadNewRecords(fetchJson, hub, from, records);
@@ -232,7 +235,7 @@ export async function loadTotalTrend(fetchJson, now = Date.now()) {
   for (const { native, time } of records.values()) {
     if (native && now - time <= 7 * DAY_MS) quarterDays[slot(quarterDays, now - time, DAY_MS / 4)] += 1;
   }
-  return quarterDays;
+  return quarterDays.some(Boolean) ? quarterDays : null;
 }
 
 // 30 days are a few hundred explorer pages, too many for a visitor's browser: stats-job/ counts them hourly.

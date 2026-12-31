@@ -239,6 +239,16 @@ test('the trend of the total: native transactions of both hubs in the last 7 day
   // One hub unread, or the first block unknown: no trend rather than half of one.
   assert.equal(await loadTotalTrend(async (url) => (url.includes(LEGACY_HUB_ADDRESS) ? null : fetchJson(url)), second * 1000), null);
   assert.equal(await loadTotalTrend(async (url) => (url.includes('getblocknobytime') ? { result: null } : fetchJson(url)), second * 1000), null);
+  // A first block that is not a block number is never read as block 0: neither hub is asked from the beginning.
+  for (const blockNumber of [null, undefined, '', '0', 0, 40000000, '0x2b1b282', 'latest', '-1']) {
+    const asked = [];
+    assert.equal(await loadTotalTrend(async (url) => { asked.push(url); return url.includes('getblocknobytime') ? { result: { blockNumber } } : { result: [] }; }, second * 1000), null, String(blockNumber));
+    assert.equal(asked.length, 1, `nothing asked after a first block of ${blockNumber}`);
+  }
+  // Empty answers from both hubs are no flat line: no trend.
+  assert.equal(await loadTotalTrend(async (url) => (url.includes('getblocknobytime') ? fetchJson(url) : { result: [] }), second * 1000), null);
+  // Only imported history and an older record in the week: no trend either.
+  assert.equal(await loadTotalTrend(async (url) => (url.includes('getblocknobytime') ? fetchJson(url) : { result: url.includes(FALLBACK_HUB_ADDRESS) ? [log('0xold', hoursAgo(169)), log('0x3', hoursAgo(1), RECORDED, { origin: 1 })] : [] }), second * 1000), null);
 });
 
 test('an answer that cannot be complete counts nothing', async () => {

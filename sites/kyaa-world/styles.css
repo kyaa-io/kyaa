@@ -99,7 +99,6 @@
   /* Everything of the first screen under the picture: 8 above it, 16 to the badges, the 30 high badge, its 4 shadow, 8 below. */
   --kwc-hero-under: 66px;
   --kwc-hero-min: 564px;
-  --kwc-pulse-duration: 1s;
   --kwc-hero-lead-max: 640px;
   --kwc-wave-lead-max: 760px;
   --kwc-tile-height: 176px;
@@ -123,9 +122,9 @@
   --kwc-footer-side: max(var(--kw-page-margin), calc((100% - var(--kwc-page-max)) / 2 + var(--kw-page-margin)));
   --kwc-social-bleed: -12px;
   --kwc-logo-bleed: -8px;
-  --kwc-roll-duration: 1s;
+  --kwc-roll-duration: 0.6s;
   --kwc-roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --kwc-beat-duration: 1s;
+  --kwc-beat-duration: 0.6s;
   --kwc-enter-duration: 0.6s;
   /* The four tones of the figures' icons and charts: the tile colours, dark enough to read on them (8-2 E12). */
   --kwc-tone-pink: #c2185b;
@@ -332,8 +331,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 }
 .live__dot { position: relative; width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
 .stats[data-state="live"] .live__dot { background: var(--color-error); }
-/* Rings go out from the dot, as from a beacon, while the figures are live. */
-.live__dot::before, .live__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--color-error); opacity: 0; }
+/* A ring goes out from the dot, as from a beacon, each time a new GIWA block is read (app.js). */
+.live__dot i { position: absolute; inset: 0; border-radius: 50%; background: var(--color-error); opacity: 0; }
 .stats__tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
 .stats__tiles > li { position: relative; min-width: 0; }
 /* The figure's own icon beside it, its name under both, and the chart or the pattern along the bottom. */
@@ -351,8 +350,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stat__range { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--kw-text-ink-muted); }
 /* It names the span of the chart, so it goes with the chart. */
 .stat:not(:has(.stat__chart > path)) .stat__range { visibility: hidden; }
-/* A pattern for each figure. Those without a published history show it strongly, in place of a chart. */
-.stat > .stat__art { position: absolute; inset: auto 0 0 56%; height: 70%; background-position: right bottom; background-size: contain; background-repeat: no-repeat; opacity: 0.12; }
+/* A pattern for each figure, in the corner, where no chart stands: a tile has its chart or its pattern, never both. */
+.stat > .stat__art { position: absolute; inset: auto 0 0 56%; height: 70%; background-position: right bottom; background-size: contain; background-repeat: no-repeat; opacity: 0; }
 .stat__art--total { background-image: url(/assets/pattern-total.svg); }
 .stat__art--daily { background-image: url(/assets/pattern-daily.svg); }
 .stat__art--wallets { background-image: url(/assets/pattern-wallets.svg); }
@@ -378,13 +377,12 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stat::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, var(--color-surface), transparent); opacity: 0; }
 .stats__tiles > li::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .stats[data-state="live"]:not([data-paused]) .live__dot::before, .stats[data-state="live"]:not([data-paused]) .live__dot::after { animation: beacon calc(2 * var(--kwc-pulse-duration)) ease-out infinite; }
-  .stats[data-state="live"]:not([data-paused]) .live__dot::after { animation-delay: var(--kwc-pulse-duration); }
+  .stats[data-state="live"]:not([data-paused]) .live__dot i { animation: beacon var(--kwc-beat-duration) ease-out; }
   .stat__visual[data-entered] { animation: enter var(--kwc-enter-duration) var(--kwc-roll-ease) backwards; }
   .stats__tiles > :nth-child(3n + 2) .stat__visual { animation-delay: calc(var(--kwc-enter-duration) / 6); }
   .stats__tiles > :nth-child(3n) .stat__visual { animation-delay: calc(var(--kwc-enter-duration) / 3); }
   .stat:has([data-changed])::before { animation: shine var(--kwc-beat-duration) ease-in-out; }
-  .stat:has([data-changed]) :is(.chart__end, .chart__bar--last) { animation: glow var(--kwc-pulse-duration) ease-in-out; }
+  .stat:has([data-changed]) :is(.chart__end, .chart__bar--last) { animation: glow var(--kwc-beat-duration) ease-in-out; }
   .stats__tiles > li:has([data-changed])::after { animation: ring var(--kwc-beat-duration) ease-out; }
 }
 .stats[data-state="live"][data-paused] .live__dot { background: var(--kw-text-ink-muted); }
@@ -715,7 +713,11 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 /* Between the two frames the six tiles do not fit on one line. */
 @media (max-width: 1279px) {
   .stats__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* No room beside the names. Daily and Weekly name the span of their bars themselves; the line of the total says
+     its own under the name, and starts below it. */
   .stat__range { display: none; }
+  .stat:has([data-chart="total"] > path) .stat__range { display: block; grid-column: 1 / -1; }
+  .stat > .stat__chart[data-chart="total"] { height: calc(100% - var(--kwc-stat-words) - var(--fan-metadata-leading)); }
 }
 
 /* Below 1280 the PC title is the section title size: 58px would be larger than the frame had at these widths. */
@@ -781,7 +783,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .stat::after { top: var(--space-2); right: var(--space-2); }
   .stat__label { grid-column: 1 / -1; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
   .stat__value { font-size: var(--kwc-stat-number); line-height: var(--kwc-stat-number); }
-  .stat > .stat__art { left: 0; height: calc(100% - var(--kwc-stat-words)); }
+  .stat > .stat__art { left: 36%; height: calc(100% - var(--kwc-stat-words) - var(--space-2)); }
   .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 
@@ -903,6 +905,9 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   }
   .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .wave .section__title .br-m { display: none; }
+  /* No height to spare for a line of its own: the span stands in the empty corner over the start of the line, which is 8 lower. */
+  .stat:has([data-chart="total"] > path) .stat__range { height: 0; }
+  .stat > .stat__chart[data-chart="total"] { height: calc(100% - var(--kwc-stat-words) - var(--space-2)); }
   .ecosystem { --kw-section-head-gap: var(--space-4); }
   .layer--root, .layer--proof { padding-block: 0; gap: 0; }
   .layer--base { padding-block: 0 var(--space-1); gap: 0; }

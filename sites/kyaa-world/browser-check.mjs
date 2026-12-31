@@ -70,7 +70,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
     }
     asked.push(url.pathname === '/api' ? url.searchParams.get('address') : 'history');
     if (url.searchParams.get('action') === 'getblocknobytime') return route.fulfill(json({ result: { blockNumber: WEEK_BLOCK } }));
-    if (isTrend(url.href)) return route.fulfill(json({ result: [] }));
+    if (isTrend(url.href)) return route.fulfill(json({ result: url.href.includes(FALLBACK_HUB_ADDRESS) ? [at('0xweek', 2, -3600)] : [] }));
     if (url.pathname !== '/api') { counts.push(Date.now()); return route.fulfill(json({ items: [], next_page_params: null })); }
     // The older hub is asked every 30 s only; the two-second loop is the current one.
     const current = url.searchParams.get('address')?.toLowerCase() === FALLBACK_HUB_ADDRESS.toLowerCase();
@@ -780,27 +780,55 @@ for (const press of ['tap', 'Enter']) {
 // ---- The figures' dress and the lowest layer (DESIGN.md 8-2 E12), with a made-up history of four transactions. ----
 {
   const sent = (hours, digit) => ({ timestamp: new Date(now - hours * 3600e3 - 60e3).toISOString(), status: 'ok', raw_input: '0x7a3256ac', decoded_input: { parameters: [{ name: 'request', value: ['0x', '1', '10', '1', '1', `0x${digit.repeat(40)}`] }] } });
-  const open = async (reducedMotion, trendFails = false) => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
+  // `explorer` is what the explorer does next; a test changes it while its page is open. trend: 'ok', 'hub' (the older
+  // hub refuses), 'block' (the block of seven days ago is null and both hubs answer with nothing) or 'quiet' (a real
+  // block, nothing written since). `trendGate` and `historyGate`, while pending, hold back the trend and the history.
+  const open = async (reducedMotion, trend = 'ok', viewport = { width: 1440, height: 900 }) => {
+    const explorer = { trend, trendGate: null, historyGate: null, fromBlocks: [] };
+    const context = await browser.newContext({ viewport, reducedMotion });
     await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
     await context.route('**/live/stats-monthly.json', (route) => route.fulfill(json({ monthlyActiveWallets: 4064, aggregatedAt: new Date().toISOString() })));
-    await context.route('https://sepolia-explorer.giwa.io/**', (route) => {
+    let block = 0x2b1b290;
+    await context.route('https://sepolia-explorer.giwa.io/**', async (route) => {
       const url = route.request().url();
-      if (url.includes('eth_block_number')) return route.fulfill(json({ result: '0x2b1b290' }));
-      if (url.includes('getblocknobytime')) return trendFails ? route.fulfill(json({}, 429)) : route.fulfill(json({ result: { blockNumber: WEEK_BLOCK } }));
+      const fulfill = (answer) => route.fulfill(answer).catch(() => {});
+      if (url.includes('eth_block_number')) return fulfill(json({ result: `0x${(block += 1).toString(16)}` }));
+      if (url.includes('getblocknobytime')) {
+        await explorer.trendGate;
+        return fulfill(json({ result: { blockNumber: explorer.trend === 'block' ? null : WEEK_BLOCK } }));
+      }
+      if (url.includes('getLogs')) explorer.fromBlocks.push(new URL(url).searchParams.get('fromBlock'));
       // One record of each hub, five days and one hour ago.
-      if (isTrend(url)) return route.fulfill(json({ result: [url.includes(FALLBACK_HUB_ADDRESS) ? at('0xone', 2, -3600) : at('0xtwo', 1, -5 * 86400)] }));
-      return route.fulfill(json(url.includes('/api?') ? { result: [] } : { items: [sent(1, 'a'), sent(5, 'b'), sent(30, 'a'), sent(100, 'c')], next_page_params: null }));
+      if (isTrend(url)) {
+        if (explorer.trend === 'hub' && !url.includes(FALLBACK_HUB_ADDRESS)) return fulfill(json({ message: 'Too many requests', result: null }, 429));
+        return fulfill(json({ result: explorer.trend === 'quiet' ? [] : [url.includes(FALLBACK_HUB_ADDRESS) ? at('0xone', 2, -3600) : at('0xtwo', 1, -5 * 86400)] }));
+      }
+      if (url.includes('/api?')) return fulfill(json({ result: [] }));
+      await explorer.historyGate;
+      return fulfill(json({ items: [sent(1, 'a'), sent(5, 'b'), sent(30, 'a'), sent(100, 'c')], next_page_params: null }));
     });
     const page = await context.newPage();
     await page.goto(base, { waitUntil: 'load' });
     await page.locator('#stats[data-state="live"]').waitFor();
-    return { context, page };
+    return { context, page, explorer };
   };
   const shown = (page) => page.locator('.stat__visual').allTextContents();
+  // The tile of the total: how many shapes its chart has, whether its span is in sight, and how strong the patterns of
+  // the total, the day (a chart tile) and the wallets (never a chart) are.
+  const totalTile = (page) => page.evaluate(() => [document.querySelector('[data-chart="total"]').children.length, document.querySelector('.stat__range').checkVisibility({ visibilityProperty: true }),
+    ...['total', 'daily', 'wallets'].map((key) => getComputedStyle(document.querySelector(`.stat__art--${key}`)).opacity)]);
+  const DRAWN = [3, true, '0', '0', '0.4'];
+  const PATTERN = [0, false, '0.4', '0', '0.4'];
+  const setVisibility = (page, state) => page.evaluate((value) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value }); document.dispatchEvent(new Event('visibilitychange')); }, state);
+  const until = async (page, want, ms, why) => {
+    const end = Date.now() + ms;
+    while (JSON.stringify(await totalTile(page)) !== JSON.stringify(want) && Date.now() < end) await page.waitForTimeout(500);
+    assert.deepEqual(await totalTile(page), want, why);
+  };
   const real = ['27,414', '2', '7,413', '3', '4,064', '750'];
-  const { context, page } = await open('no-preference');
+  const { context, page, explorer } = await open('no-preference');
   await page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
+  await page.locator('[data-chart="total"] path').first().waitFor({ state: 'attached' });
   await page.locator('.stats__tiles').scrollIntoViewIfNeeded();
   // The figures come in whole, never as other numbers on the way, and only opacity and transform move.
   assert.deepEqual(await page.locator('.stat__visual').evaluateAll((nodes) => [...new Set(nodes.flatMap((node) => node.getAnimations()).flatMap((a) => a.effect.getKeyframes().flatMap((frame) => Object.keys(frame))))].filter((key) => !['offset', 'computedOffset', 'easing', 'composite', 'opacity', 'transform'].includes(key))), []);
@@ -842,13 +870,90 @@ for (const press of ['tap', 'Enter']) {
     };
   });
   assert.deepEqual(dress, { live: 0, liveWeight: '400', names: 1, giwa: 1, builtOn: false, copyright: 0, text: '© 2027 KYAA Protocol' });
+  // A tile has its chart or its pattern, never both.
+  assert.deepEqual(await totalTile(page), DRAWN);
+  // The Live dot sends out one ring for a new block, never a loop, and nothing of the tiles moves when no figure changed.
+  const ring = await page.waitForFunction(() => { const rings = document.querySelector('.live__dot').getAnimations({ subtree: true }); return rings.length ? rings.map((a) => [a.animationName, a.effect.getTiming().iterations, a.effect.getTiming().duration]) : null; });
+  assert.deepEqual(await ring.jsonValue(), [['beacon', 1, 600]]);
+  await page.waitForTimeout(1500);
+  assert.deepEqual(await page.locator('.stats__tiles').evaluate((node) => node.getAnimations({ subtree: true }).length), 0);
+  // The line was drawn, and then the older hub cannot be read again (the tab comes back, so both counts run again as
+  // soon as a minute has passed): the line and its span go, the pattern stands, and the figure and the other charts stay.
+  explorer.trend = 'hub';
+  await setVisibility(page, 'hidden');
+  await setVisibility(page, 'visible');
+  await until(page, PATTERN, 70000, 'a line that could not be read again is taken away');
+  assert.deepEqual([(await shown(page))[0], await page.locator('[data-chart="daily"] path').count(), await page.locator('[data-chart="weekly"] path').count()], ['27,414', 24, 7]);
+  if (shots) await page.locator('.stats-screen').screenshot({ path: `${shots}/trend-lost-1440x900.png` });
+  // The failed count is booked again a minute later; once both hubs answer, the line is back.
+  explorer.trend = 'ok';
+  await until(page, DRAWN, 70000, 'the line returns with the next full count');
+  // The same when the first block comes back empty and the hubs with nothing: no line from block 0.
+  explorer.trend = 'block';
+  explorer.fromBlocks.length = 0;
+  await setVisibility(page, 'hidden');
+  await setVisibility(page, 'visible');
+  await until(page, PATTERN, 70000, 'a null first block draws nothing');
+  assert.ok(!explorer.fromBlocks.includes('0'), 'no hub is read from block 0');
   await context.close();
-  // Without both hubs' records the total has its pattern only, as strong as the tiles that never have a chart.
-  const bare = await open('no-preference', true);
-  await bare.page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
-  assert.deepEqual(await bare.page.evaluate(() => [document.querySelector('[data-chart="total"]').children.length, ...['total', 'wallets'].map((key) => getComputedStyle(document.querySelector(`.stat__art--${key}`)).opacity)]), [0, '0.4', '0.4']);
-  assert.equal(await bare.page.locator('.stat__range').first().evaluate((node) => node.checkVisibility({ visibilityProperty: true })), false);
-  await bare.context.close();
+  // Never read at all, for each way it can fail: the pattern only, as strong as the tiles that never have a chart.
+  for (const trend of ['hub', 'block', 'quiet']) {
+    const bare = await open('no-preference', trend);
+    await bare.page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
+    await bare.page.waitForTimeout(1500);
+    assert.deepEqual(await totalTile(bare.page), PATTERN, trend);
+    assert.ok(!bare.explorer.fromBlocks.includes('0'), `${trend}: no hub is read from block 0`);
+    await bare.context.close();
+  }
+  // Neither count waits for the other. The day and the week stand while the trend is still out ...
+  for (const slow of ['trendGate', 'historyGate']) {
+    let release;
+    const gate = new Promise((done) => { release = done; });
+    const early = await open('no-preference');
+    early.explorer[slow] = gate;
+    await setVisibility(early.page, 'hidden'); // the counts of the first load are dropped: the next ones meet the gate
+    await early.page.evaluate(() => { for (const key of ['total', 'daily', 'weekly']) document.querySelector(`[data-chart="${key}"]`).replaceChildren(); });
+    await setVisibility(early.page, 'visible');
+    const charts = () => early.page.locator('[data-chart]').evaluateAll((nodes) => nodes.map((node) => node.children.length));
+    const want = slow === 'trendGate' ? [0, 24, 7] : [3, 0, 0];
+    const end = Date.now() + 70000;
+    while (JSON.stringify(await charts()) !== JSON.stringify(want) && Date.now() < end) await early.page.waitForTimeout(500);
+    assert.deepEqual(await charts(), want, `${slow}: the other count is on screen while this one is out`);
+    if (slow === 'trendGate') assert.deepEqual((await shown(early.page)).filter((_, i) => i === 1 || i === 3), ['2', '3']);
+    release();
+    await early.page.waitForFunction(() => [...document.querySelectorAll('[data-chart]')].every((node) => node.children.length));
+    await early.context.close();
+  }
+  // ... also on the very first load: the figures of the day and the week are in before a trend that is still out.
+  {
+    let release;
+    const first = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await first.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+    await first.route('**/live/stats-monthly.json', (route) => route.fulfill(json({ monthlyActiveWallets: 4064, aggregatedAt: new Date().toISOString() })));
+    const gate = new Promise((done) => { release = done; });
+    await first.route('https://sepolia-explorer.giwa.io/**', async (route) => {
+      const url = route.request().url();
+      const fulfill = (answer) => route.fulfill(answer).catch(() => {});
+      if (url.includes('eth_block_number')) return fulfill(json({ result: '0x2b1b290' }));
+      if (url.includes('getblocknobytime')) { await gate; return fulfill(json({ result: { blockNumber: WEEK_BLOCK } })); }
+      if (isTrend(url)) return fulfill(json({ result: [url.includes(FALLBACK_HUB_ADDRESS) ? at('0xone', 2, -3600) : at('0xtwo', 1, -5 * 86400)] }));
+      return fulfill(json(url.includes('/api?') ? { result: [] } : { items: [sent(1, 'a'), sent(5, 'b'), sent(30, 'a'), sent(100, 'c')], next_page_params: null }));
+    });
+    const phone = await first.newPage();
+    await phone.goto(base, { waitUntil: 'load' });
+    await phone.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
+    assert.deepEqual([(await shown(phone))[1], (await shown(phone))[3], await phone.locator('[data-chart="total"] path').count()], ['2', '3', 0]);
+    // Phone, no line yet: the patterns keep to the corner, clear of the left 36% where a chart would start.
+    const corner = await phone.locator('.stat__art').evaluateAll((nodes) => nodes.filter((node) => getComputedStyle(node).opacity !== '0').map((node) => Math.round((node.getBoundingClientRect().left - node.closest('.stat').getBoundingClientRect().left) / node.closest('.stat').offsetWidth * 100)));
+    assert.deepEqual(corner, [36, 36, 36, 36]);
+    release();
+    await phone.locator('[data-chart="total"] path').first().waitFor({ state: 'attached' });
+    // With its line, the total says the span under its name; the bars are named by their figures.
+    assert.deepEqual(await phone.locator('.stat__range').evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.checkVisibility()])), [['7-day trend', true], ['Last 24 hours', false], ['Last 7 days', false]]);
+    const under = await phone.evaluate(() => { const box = (selector) => document.querySelector(`.stat ${selector}`).getBoundingClientRect(); return [box('.stat__range').top >= box('.stat__label').bottom, box('.stat__chart').top >= box('.stat__range').bottom]; });
+    assert.deepEqual(under, [true, true]);
+    await first.close();
+  }
   // Reduced motion: the same figures and charts at once, and nothing of the stats moves.
   const still = await open('reduce');
   await still.page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
@@ -856,7 +961,7 @@ for (const press of ['tap', 'Enter']) {
   assert.deepEqual(await shown(still.page), real);
   assert.equal(await still.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
   await still.context.close();
-  console.log('the figures come in as they were read; charts only from a history, that of the total from both hubs; GIWA once; still under reduced motion');
+  console.log('the figures come in as they were read; charts only from a history, that of the total from both hubs and gone when it cannot be read again; neither count waits for the other; GIWA once; still under reduced motion');
 }
 
 // Reduced motion: no video, no control, no diagram movement.

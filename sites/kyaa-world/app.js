@@ -129,6 +129,7 @@ function tick() {
 // The newest GIWA block, asked for only while the stats are on screen. It is taken away, its place kept, whenever it
 // could pass for the newest without being it: no answer, the stats off screen, the tab hidden.
 const blockEl = document.getElementById('stats-block');
+const liveDot = stats.querySelector('.live__dot');
 let onScreen = false;
 let blockVisit = null;
 let cleared = 0; // counts removals, so an answer asked for before one is dropped
@@ -159,6 +160,8 @@ async function watchBlock() {
         const last = 'empty' in blockEl.dataset ? null : blockEl.textContent;
         blockEl.textContent = `GIWA block ${formatCount(block)}`;
         delete blockEl.dataset.empty;
+        // A ring goes out from the Live dot for each new block, once (styles.css).
+        if (blockEl.textContent !== last) liveDot.replaceChildren(document.createElement('i'));
         rollDigits(blockEl, last);
       }
     }
@@ -225,52 +228,59 @@ function announceChanges() {
   stats.querySelectorAll('.stat').forEach((tile) => { tile.setAttribute('aria-live', 'polite'); tile.setAttribute('aria-atomic', 'true'); });
 }
 
-// Daily transactions and weekly wallets, counted from the GIWA explorer. Until a full count arrives the tile keeps
-// its dash (or its last full count).
-let counting = null; // the visit a count is running for
-let countedAt = 0;
-// Records arrived since the last full count. It stays set until a count has taken them in.
-let recountDue = false;
-let recountTimer;
+// Two counts stand behind the charts: the day and the week of the current hub, and the week of the total over both
+// hubs. Each runs on its own, at most once a minute, so neither waits for the other. A count that is not allowed yet
+// is booked, not dropped.
 const RECOUNT_MS = 60000;
-
-async function refreshActivity() {
-  const { signal } = visit;
-  if (counting || signal.aborted) return;
-  counting = visit;
-  countedAt = Date.now();
-  recountDue = false;
-  const fetchJson = explorerJson(signal, 15000);
-  // Explorer unreachable: null, and what is on screen stays.
-  const [activity, trend] = await Promise.all([loadActivity(fetchJson, FALLBACK_HUB_ADDRESS), loadTotalTrend(fetchJson)].map((answer) => answer.catch(() => null)));
-  if (signal.aborted) return;
-  counting = null;
-  if (trend) drawGrowth('total', trend);
-  else recountDue = true;
-  if (activity) {
-    for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
-    drawBars('daily', activity.hours);
-    drawBars('weekly', activity.dayWallets);
+function counter(load, show) {
+  let running = null; // the visit a count is running for
+  let ranAt = 0;
+  let due = false; // records arrived since the last count, or it failed
+  let timer;
+  async function run() {
+    const { signal } = visit;
+    if (running || signal.aborted) return;
+    running = visit;
+    ranAt = Date.now();
+    due = false;
+    // Explorer unreachable: null.
+    const answer = await load(explorerJson(signal, 15000)).catch(() => null);
+    if (signal.aborted) return;
+    running = null;
+    if (!answer) due = true;
+    show(answer);
+    again();
   }
-  else {
-    recountDue = true;
+  function again() {
+    clearTimeout(timer);
+    if (!due || running || visit.signal.aborted) return;
+    const wait = ranAt + RECOUNT_MS - Date.now();
+    if (wait > 0) timer = setTimeout(again, wait);
+    else run();
+  }
+  return { run, again, book() { due = true; again(); }, end() { if (running) due = true; running = null; } };
+}
+const counts = [
+  // Daily transactions and weekly wallets. Until a full count arrives the tiles keep their dash, or their last full
+  // count with its bars: figure and bars are one answer and stay together.
+  counter((fetchJson) => loadActivity(fetchJson, FALLBACK_HUB_ADDRESS), (activity) => {
+    if (activity) {
+      for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
+      drawBars('daily', activity.hours);
+      drawBars('weekly', activity.dayWallets);
+      return;
+    }
     // A count that never arrived is shown as missing, never as 0 or an endless loading mark.
     for (const key of ['daily', 'weekly']) {
       const el = stats.querySelector(`[data-stat="${key}"]`);
       if (el.textContent === '…') setMissing(el);
     }
-  }
-  recount();
-}
-
-// At most one full count a minute. A count that is not allowed yet is booked, not dropped.
-function recount() {
-  clearTimeout(recountTimer);
-  if (!recountDue || counting || visit.signal.aborted) return;
-  const wait = countedAt + RECOUNT_MS - Date.now();
-  if (wait > 0) recountTimer = setTimeout(recount, wait);
-  else refreshActivity();
-}
+  }),
+  // The line of the total. Its figure moves on with every new record, so a line that could not be read again from both
+  // hubs is taken away, not left standing: the tile has its pattern until a count succeeds.
+  counter(loadTotalTrend, (trend) => (trend ? drawGrowth('total', trend) : chart('total'))),
+];
+const countAll = () => Promise.all(counts.map((count) => count.run()));
 
 // The explorer loops, one for each hub, so a slow answer about the old hub never holds up the current one.
 // A loop has one request out at a time, and a failure changes nothing.
@@ -287,8 +297,7 @@ async function watch(hub, signal) {
       if (found?.records.length) {
         for (const record of found.records) records.set(record.hash, record);
         paint(newest);
-        recountDue = true;
-        recount();
+        for (const count of counts) count.book();
       }
     } catch { /* Explorer unreachable, or the tab was hidden: keep what is on screen. */ }
     await new Promise((done) => setTimeout(done, Math.max(0, started + hub.every - Date.now())));
@@ -329,8 +338,7 @@ function schedule() {
 }
 function endVisit() {
   visit.abort();
-  if (counting) recountDue = true;
-  counting = null;
+  for (const count of counts) count.end();
 }
 function startVisit() {
   visit = new AbortController();
@@ -338,7 +346,8 @@ function startVisit() {
   refresh();
   startWatch();
   watchBlock();
-  recount();
+  // What stood while the tab was away is counted again, as soon as the once-a-minute rule allows.
+  for (const count of counts) count.book();
   refreshMonthly();
 }
 document.addEventListener('visibilitychange', () => {
@@ -364,9 +373,9 @@ stats.addEventListener('click', (event) => {
   if (!statsPause.hidden && !event.target.closest('a')) setStatsPaused(!paused);
 });
 reducedMotion.addEventListener('change', tick);
-Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
+Promise.allSettled([refresh(), countAll()]).then(() => setTimeout(announceChanges, 1000));
 schedule();
-setInterval(refreshActivity, ACTIVITY_MS);
+setInterval(countAll, ACTIVITY_MS);
 setInterval(tick, 1000);
 watchBlock();
 
