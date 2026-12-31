@@ -943,9 +943,9 @@ for (const press of ['tap', 'Enter']) {
     await phone.goto(base, { waitUntil: 'load' });
     await phone.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
     assert.deepEqual([(await shown(phone))[1], (await shown(phone))[3], await phone.locator('[data-chart="total"] path').count()], ['2', '3', 0]);
-    // Phone, no line yet: the patterns keep to the corner, clear of the left 36% where a chart would start.
-    const corner = await phone.locator('.stat__art').evaluateAll((nodes) => nodes.filter((node) => getComputedStyle(node).opacity !== '0').map((node) => Math.round((node.getBoundingClientRect().left - node.closest('.stat').getBoundingClientRect().left) / node.closest('.stat').offsetWidth * 100)));
-    assert.deepEqual(corner, [36, 36, 36, 36]);
+    // Phone, no line yet: the patterns keep to the corner, 48 clear of the left edge where a chart would start.
+    const corner = await phone.locator('.stat__art').evaluateAll((nodes) => nodes.filter((node) => getComputedStyle(node).opacity !== '0').map((node) => Math.round(node.getBoundingClientRect().left - node.closest('.stat').getBoundingClientRect().left - node.closest('.stat').clientLeft)));
+    assert.deepEqual(corner, [48, 48, 48, 48]);
     release();
     await phone.locator('[data-chart="total"] path').first().waitFor({ state: 'attached' });
     // With its line, the total says the span under its name; the bars are named by their figures.

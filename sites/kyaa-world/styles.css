@@ -783,7 +783,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .stat::after { top: var(--space-2); right: var(--space-2); }
   .stat__label { grid-column: 1 / -1; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
   .stat__value { font-size: var(--kwc-stat-number); line-height: var(--kwc-stat-number); }
-  .stat > .stat__art { left: 36%; height: calc(100% - var(--kwc-stat-words) - var(--space-2)); }
+  .stat > .stat__art { left: var(--space-12); height: calc(100% - var(--kwc-stat-words) - var(--space-2)); }
   .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 
