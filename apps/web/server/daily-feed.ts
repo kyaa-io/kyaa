@@ -29,5 +29,5 @@ export async function dailyFeed(raw: unknown, rpc: (name: string, args: Record<s
     return [{ ...item, text: firstLine(bodies[index]!) || title, picture }];
   });
   const last = data.items.at(-1);
-  return dailyPageSchema.parse({ posts, creators: data.creators, nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id })).toString("base64url") : null });
+  return dailyPageSchema.parse({ posts, creators: data.creators, total: data.total, nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id })).toString("base64url") : null });
 }

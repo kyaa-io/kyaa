@@ -25,6 +25,14 @@ describe("GET /api/daily", () => {
     expect(rpc).toHaveBeenCalledWith("list_daily_posts", { p_app_user_id: null, p_category: "place", p_before: null, p_before_id: null, p_limit: 10, p_locale: "en", p_creator: "yuna" });
   });
 
+  it("asks for the total only when the reader does, and passes it on", async () => {
+    vi.stubEnv("KYAA_DAILY_TAB", "true");
+    rpc.mockResolvedValue({ ...emptyRows, total: 0 });
+    const response = await get("?category=food&total=1");
+    expect(await response.json()).toMatchObject({ posts: [], total: 0 });
+    expect(rpc).toHaveBeenCalledWith("list_daily_posts", { p_app_user_id: null, p_category: "food", p_before: null, p_before_id: null, p_limit: 10, p_locale: "ko", p_creator: null, p_with_total: true });
+  });
+
   it("refuses a category or a creator handle that is not one", async () => {
     vi.stubEnv("KYAA_DAILY_TAB", "true");
     expect((await get("?category=cars")).status).toBe(400);
