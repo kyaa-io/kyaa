@@ -128,3 +128,6 @@
   .lead { margin-inline: var(--fan-shell-bleed); }
   .leadFrame { border-radius: 0; }
 }
+
+/* 시안 대조 표시(data-figma-node)를 다는 감싸개 — 버튼 상자를 그대로 둔다. */
+.itemsMark { display: inline-flex; }

@@ -34,7 +34,7 @@ export const DailyDiscovery = forwardRef<HTMLElement, { info: PublicItems | null
     {title}
     <ul className={styles.tiles}>{tiles.map(tile => {
       const found = count(tile), name = t(tile === "experience" ? "experienced" : names[tile]);
-      return <li key={tile} data-row="" className={styles.tile} data-tile={tile} data-found={found > 0 ? "" : undefined} aria-label={`${name} ${found || t("none")}`}>
+      return <li key={tile} data-row="" data-figma-node="118:324 118:1067" className={styles.tile} data-tile={tile} data-found={found > 0 ? "" : undefined} aria-label={`${name} ${found || t("none")}`}>
         <FanIcon icon={tile === "experience" ? Ticket : icons[tile]} size={20} />
         <FanText role={found ? "label" : "meta"} aria-hidden="true">{name}</FanText>
         <FanText role={found ? "label" : "meta"} aria-hidden="true">{found || "—"}</FanText>
@@ -42,7 +42,7 @@ export const DailyDiscovery = forwardRef<HTMLElement, { info: PublicItems | null
     })}</ul>
     {groups.filter(group => group.items.length > 0).map(({ category, items }) => <div key={category} className={styles.group} data-category={category}>
       <FanText as="h3" role="label" className={styles.groupTitle}>{t(names[category])}</FanText>
-      <ul>{items.map(item => <li key={item.id} data-row="">
+      <ul>{items.map(item => <li key={item.id} data-row="" data-figma-node="118:358 118:1101">
         <FanItemRow chevron={false} itemId={item.id} onClick={() => onOpen(item)} thumb={<FanItemThumb src={itemPhotoSrc(item.imageUrl)} original={item.imageUrl} size={64} fallback={<FanIcon icon={icons[category]} size={20} />} />}>
           <ItemFacts item={item} locale={locale}>
             <span className={styles.sourceLine}>

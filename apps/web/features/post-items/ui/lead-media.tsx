@@ -126,10 +126,10 @@ export function PostLeadMedia({ lead, locale, original = false }: { lead: LeadMe
     body = play && player
       ? <LeadPlayer key={play} src={player} tiktok={Boolean(videoId)} href={lead.href} image={lead.image} title={t("play", platform)} locale={locale} onRetry={() => setPlay(play + 1)} />
       : <PublicPicture key={lead.image} src={lead.image} backdrop locale={locale} alt="" width={1080} height={1920}>
-        {player && <FanAction variant="text" type="button" className={styles.leadPlay} onClick={() => setPlay(1)} ariaLabel={t("play", platform)}><span className={styles.leadPlayMark}><FanIcon icon={Play} size={20} filled /></span></FanAction>}
+        {player && <FanAction variant="text" type="button" className={styles.leadPlay} onClick={() => setPlay(1)} ariaLabel={t("play", platform)}><span className={styles.leadPlayMark} data-figma-node="118:285 118:1055"><FanIcon icon={Play} size={20} filled /></span></FanAction>}
       </PublicPicture>;
   }
-  return <figure className={styles.lead} style={{ "--lead-ratio": original ? shape : Math.max(shape, PORTRAIT_LIMIT) } as CSSProperties} data-lead-media={lead.kind} data-figma-node="18:726 18:1188">
+  return <figure className={styles.lead} style={{ "--lead-ratio": original ? shape : Math.max(shape, PORTRAIT_LIMIT) } as CSSProperties} data-lead-media={lead.kind} data-figma-node="18:726 18:1188 118:283">
     {body}
     {play === 0 && <PostItemsPhotoOverlay lead />}
   </figure>;

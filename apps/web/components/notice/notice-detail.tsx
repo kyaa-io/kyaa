@@ -103,13 +103,13 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
     </PostItemsProvider>;
   }
   return <div className={`${styles.page} ${columns || lead ? styles.withRecent : styles.standalone} ${lead ? styles.leadPage : ""}`}>
-    <div className={styles.back} data-figma-node="18:1187"><FanAction href={returnTo} variant="text" leadingIcon={<ArrowLeft />}><span className={styles.backLabel}>{copy.back}</span></FanAction></div>
+    <div className={styles.back} data-figma-node="18:1187 122:2045"><FanAction href={returnTo} variant="text" leadingIcon={<ArrowLeft />}><span className={styles.backLabel}>{copy.back}</span></FanAction></div>
     {!notice ? detail.state.status === "error" ? <p role="alert">{copy.unavailable}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p> : <div aria-busy="true"><FanSkeletonStatus locale={locale} /><FanSkeleton width="60%" height={32} /><FanSkeleton shape="block" height={160} /></div> :
-      <div className={`${styles.layout} ${columns ? styles.relatedLayout : ""} ${lead ? styles.leadLayout : ""}`} data-rail={lead && columns ? "" : undefined} data-figma-node={lead ? "18:725" : undefined}>
+      <div className={`${styles.layout} ${columns ? styles.relatedLayout : ""} ${lead ? styles.leadLayout : ""}`} data-rail={lead && columns ? "" : undefined} data-figma-node={lead ? "18:725 118:893" : undefined}>
         {/* The post's 번역·원문 button (top of the post) covers the title mark and the body below it. */}
         <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={!lead && Boolean(body && hasPhoto(body as never))} creator={creator} placeInRail={inRail}>
         {lead && <PostLeadMedia lead={lead} locale={locale} />}
-        <article className={`${styles.article} ${notice.postType === "artist_post" ? styles.official : ""}`} data-original-scope="" data-figma-node={lead ? "18:769 18:1231" : undefined}>
+        <article className={`${styles.article} ${notice.postType === "artist_post" ? styles.official : ""}`} data-original-scope="" data-figma-node={lead ? "18:769 18:1231 118:160" : undefined}>
           <NoticeTranslation title={notice.title} document={shownBody ?? notice.body} locale={locale}>
           <PostDetailHeader kicker={platform ? <>{officialPostLabel ?? postItemCopy(locale)("officialPost")} · {platform}</> : <>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
             translation={<NoticeTranslationControl locale={locale} />} menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />} />

@@ -196,7 +196,7 @@ export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {})
     target?.focus({ preventScroll: true });
   };
   return <span ref={observeElement} className={styles.overlay} data-post-items-overlay="" data-figma-node="18:823 18:1215">
-    {itemCount > 0 && <FanAction variant="neutral" size="sm" onClick={sheetItems ? () => openGroup("all") : scrollToDetails} aria-controls={sheetItems ? undefined : DETAILS_ID} leadingIcon={<FanIcon icon={Tag} size={16} />}>{t("items", itemCount)}</FanAction>}
+    {itemCount > 0 && <span className={styles.itemsMark} data-figma-node="118:288 118:1058"><FanAction variant="neutral" size="sm" onClick={sheetItems ? () => openGroup("all") : scrollToDetails} aria-controls={sheetItems ? undefined : DETAILS_ID} leadingIcon={<FanIcon icon={Tag} size={16} />}>{t("items", itemCount)}</FanAction></span>}
     {place && <FanAction variant="neutral" size="sm" className={styles.placePill} onClick={() => openGroup("place")} leadingIcon={<FanIcon icon={MapPin} size={16} />}><span className={styles.placeLabel}>
         <span className={styles.placeName}>{morePlaces ? place.name : [place.name, place.region].filter(Boolean).join(" · ")}</span>
         {morePlaces && <>{" "}<span className={styles.placeMore}>{morePlaces}</span></>}
