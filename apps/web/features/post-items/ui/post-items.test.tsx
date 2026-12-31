@@ -102,6 +102,23 @@ describe("post items on a post", () => {
     expect(second.querySelector("img")).toBeNull();
     expect(second.querySelector("svg")).not.toBeNull();
   });
+  it("asks for the stored photo when the small copy fails, and keeps the icon only when that fails too", () => {
+    const stored = "https://img1.shopcider.com/product/a.jpg";
+    draw(info([{ ...jacket, imageUrl: stored }]));
+    fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
+    const box = document.querySelector<HTMLElement>("[data-item-thumb]")!;
+    expect(box.querySelector("img")).toHaveAttribute("src", `${stored}?x-oss-process=image/resize,w_288`);
+    fireEvent.error(box.querySelector("img")!);
+    expect(box.querySelector("img")).toHaveAttribute("src", stored);
+    expect(box).toHaveAttribute("data-loading");
+    expect(box.querySelector("svg")).not.toBeNull();
+    fireEvent.load(box.querySelector("img")!);
+    expect(box).not.toHaveAttribute("data-loading");
+    expect(box.querySelector("svg")).toBeNull();
+    fireEvent.error(box.querySelector("img")!);
+    expect(box).toHaveAttribute("data-item-thumb", "icon");
+    expect(box.querySelector("img")).toBeNull();
+  });
   it("leaves out what an item has no value for", () => {
     draw(info([ad]));
     fireEvent.click(screen.getByRole("button", { name: /뷰티/ }));

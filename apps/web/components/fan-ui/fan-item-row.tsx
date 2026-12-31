@@ -5,13 +5,16 @@ import { FanIcon } from "./fan-icon";
 import { ChevronRight } from "./fan-icons";
 import styles from "./fan-item-row.module.css";
 
-/** A square product photo, or the given icon when there is none or it does not load; the icon also holds the box until the photo has arrived. The name beside it says what it is. */
-export function FanItemThumb({ src, fallback, size }: Readonly<{ src?: string; fallback: ReactNode; size: 40 | 64 | 96 }>) {
+/** A square product photo, or the given icon when there is none or it does not load; the icon also holds the box until the photo has arrived. `original` is asked for once if `src` (a resized copy) fails. The name beside it says what it is. */
+export function FanItemThumb({ src, original, fallback, size }: Readonly<{ src?: string; original?: string; fallback: ReactNode; size: 40 | 64 | 96 }>) {
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
-  const photo = src && status !== "failed", shown = photo && status === "loaded";
+  const [useOriginal, setUseOriginal] = useState(false);
+  const url = useOriginal ? original : src;
+  const photo = url && status !== "failed", shown = photo && status === "loaded";
+  const onError = () => !useOriginal && original && original !== src ? setUseOriginal(true) : setStatus("failed");
   return <span className={styles.thumb} data-size={size} data-item-thumb={photo ? "photo" : "icon"} data-loading={photo && !shown ? "" : undefined}>
     {!shown && <span aria-hidden="true">{fallback}</span>}
-    {photo && <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setStatus("loaded")} onError={() => setStatus("failed")} />}
+    {photo && <img key={url} src={url} alt="" width={size} height={size} loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setStatus("loaded")} onError={onError} />}
   </span>;
 }
 
