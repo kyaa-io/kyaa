@@ -487,6 +487,17 @@ describe("the shop link reward on 일상", () => {
     next(dialog);
     expect(dialog.queryByText("+5")).toBeNull();
   });
+  it("counts a payment once when today's read shows it before the click's answer", async () => {
+    let answerClick = (_: typeof paid) => {};
+    const dialog = open([{ claimed: [], remaining: 2 }, { claimed: [jacket.id], remaining: 1 }], [new Promise<typeof paid>(resolve => { answerClick = resolve; })]);
+    await dialog.findByText("+5");
+    await buy(dialog);
+    await comeBack();
+    await act(async () => { answerClick(paid); });
+    expect(calls("GET")).toBe(3);
+    next(dialog);
+    expect(dialog.getByText("+5")).toBeInTheDocument();
+  });
   it("reads today again when the reader comes back to the page", async () => {
     const dialog = open([{ claimed: [jacket.id], remaining: 0 }, { claimed: [], remaining: 10 }]);
     await dialog.findByRole("status");

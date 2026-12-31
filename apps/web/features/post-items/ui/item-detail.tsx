@@ -52,13 +52,12 @@ export type DailyBuyReward = { slot: boolean; mark: (itemId: string) => { kind: 
 
 const DAILY_BUY_PATH = "/api/me/dukjil/daily-buy";
 type OwnedToday = { ownerKey: string; data: AdRewardToday };
-/** What one click's answer says about today: a new payment uses one of the day's chances, a replay uses none, and the cap leaves none. */
+/** What one click's answer says about today: a new payment uses one of the day's chances, unless today's read already counted it; a replay uses none, and the cap leaves none. */
 function afterClick(data: AdRewardToday, itemId: string, result: AdRewardResult): AdRewardToday {
   if (result.capped) return { ...data, remaining: 0 };
   if (result.points <= 0) return data;
-  return { ...data,
-    claimed: data.claimed.includes(itemId) ? data.claimed : [...data.claimed, itemId],
-    remaining: result.replayed ? data.remaining : Math.max(data.remaining - 1, 0) };
+  if (data.claimed.includes(itemId)) return data;
+  return { ...data, claimed: [...data.claimed, itemId], remaining: result.replayed ? data.remaining : Math.max(data.remaining - 1, 0) };
 }
 
 /** Lives as long as the open sheet, so stepping between items keeps today's answer. */
