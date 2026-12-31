@@ -464,6 +464,8 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   const kept = ['375x667', '390x664', '414x736', '430x640'];
   for (const [width, height] of [...grid, [375, 667], [390, 664], [414, 736]]) {
     await page.setViewportSize({ width, height });
+    // app.js sizes the screens a frame after a resize: measure after it, not with the zoom of the last window.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const at = await page.evaluate(() => {
       const frame = document.querySelector('.hero__frame').getBoundingClientRect();
       const copy = document.querySelector('.hero__text').getBoundingClientRect();
