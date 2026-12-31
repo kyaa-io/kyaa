@@ -5,17 +5,26 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const lock = JSON.parse(await readFile(resolve(root, "package-lock.json"), "utf8"));
-const candidate = Object.entries(lock.packages ?? {}).find(([path, metadata]) =>
-  (path === "node_modules/ws" || path.endsWith("/node_modules/ws"))
-  && metadata.version === "8.23.0"
-  && existsSync(resolve(root, path)),
-);
+const manifest = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
+const minimum = Object.entries(manifest.overrides ?? {}).find(([range]) =>
+  range.startsWith("ws@>=8.0.0 <"),
+)?.[1];
+if (!/^8\.\d+\.\d+$/.test(minimum)) throw new Error("missing or invalid ws 8.x override");
 
-if (!candidate) throw new Error("no installed ws 8.23.x canary target found");
+const require = createRequire(import.meta.url);
+const lock = JSON.parse(await readFile(resolve(root, "package-lock.json"), "utf8"));
+const candidate = Object.entries(lock.packages ?? {}).find(([path, { version }]) => {
+  if (path !== "node_modules/ws" && !path.endsWith("/node_modules/ws")) return false;
+  if (!/^8\.\d+\.\d+$/.test(version) || version.localeCompare(minimum, "en", { numeric: true }) < 0) {
+    return false;
+  }
+  const installed = resolve(root, path, "package.json");
+  return existsSync(installed) && require(installed).version === version;
+});
+
+if (!candidate) throw new Error(`no installed ws 8.x >= ${minimum} matching the lockfile found`);
 
 const [packagePath, metadata] = candidate;
-const require = createRequire(import.meta.url);
 const { WebSocket, WebSocketServer } = require(resolve(root, packagePath));
 const rssBefore = process.memoryUsage().rss;
 const errors = [];

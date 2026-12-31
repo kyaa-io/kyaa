@@ -68,8 +68,8 @@ for (const [path, metadata] of packages) {
 
   if (path === "node_modules/ws" || path.endsWith("/node_modules/ws")) {
     const [major] = versionTuple(metadata.version);
-    if ((major === 8 && isBefore(metadata.version, "8.23.2"))
-      || (major === 7 && isBefore(metadata.version, "7.5.15"))) {
+    if ((major === 8 && isBefore(metadata.version, "8.23.4"))
+      || (major === 7 && isBefore(metadata.version, "7.5.16"))) {
       failures.push(`${path} resolved to vulnerable ws ${metadata.version}`);
     }
   }
@@ -88,12 +88,12 @@ if (axiosOverride !== "1.22.0") {
   failures.push("Coinbase CDP axios override must remain pinned to 1.22.0");
 }
 
-if (rootManifest.overrides?.["ws@>=8.0.0 <8.23.2"] !== "8.23.2") {
-  failures.push("ws 8.x override must remain pinned to 8.23.2");
+if (rootManifest.overrides?.["ws@>=8.0.0 <8.23.4"] !== "8.23.4") {
+  failures.push("ws 8.x override must remain pinned to 8.23.4");
 }
 
-if (rootManifest.overrides?.["ws@>=7.0.0 <7.5.15"] !== "7.5.15") {
-  failures.push("ws 7.x override must remain pinned to 7.5.15");
+if (rootManifest.overrides?.["ws@>=7.0.0 <7.5.16"] !== "7.5.16") {
+  failures.push("ws 7.x override must remain pinned to 7.5.16");
 }
 
 if (rootManifest.overrides?.["minimatch@>=7.0.0 <11.0.9"] !== "11.0.9") {
