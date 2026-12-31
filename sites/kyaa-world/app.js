@@ -131,8 +131,14 @@ function tick() {
 const blockEl = document.getElementById('stats-block');
 const liveDot = stats.querySelector('.live__dot');
 let ringDue = false; // set when the figures connect, or connect again after they could not be confirmed
-// A ring that ran is taken away, or a pause and resume would run it again.
-liveDot.addEventListener('animationend', (event) => event.target.remove());
+// A ring that ran or was cut short (a pause, less motion asked for) is taken away, or it would run again later.
+for (const over of ['animationend', 'animationcancel']) liveDot.addEventListener(over, (event) => event.target.remove());
+function sendRing() {
+  const ring = document.createElement('i');
+  liveDot.replaceChildren(ring);
+  // Where the stylesheet keeps it still, this connection gets no ring at all.
+  if (!ring.getAnimations().length) ring.remove();
+}
 let onScreen = false;
 let blockVisit = null;
 let cleared = 0; // counts removals, so an answer asked for before one is dropped
@@ -164,7 +170,7 @@ async function watchBlock() {
         blockEl.textContent = `GIWA block ${formatCount(block)}`;
         delete blockEl.dataset.empty;
         // One ring goes out from the Live dot with the first block of a connection (styles.css).
-        if (ringDue) liveDot.replaceChildren(document.createElement('i'));
+        if (ringDue) sendRing();
         ringDue = false;
         rollDigits(blockEl, last);
       }
