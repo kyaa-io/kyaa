@@ -35,7 +35,7 @@
 .leadName { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .leadMore { flex: none; }
 .count { min-height: calc(var(--fan-metadata-size) * var(--fan-metadata-leading)); margin: 0; padding-bottom: var(--space-3); box-sizing: content-box; }
-.count > * { display: block; }
+.count > * { display: block; width: fit-content; }
 .author { display: flex; min-width: 0; min-height: var(--min-target); align-items: center; gap: var(--space-2); color: var(--color-ink); text-decoration: none; }
 .author > :not(.face) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .face { display: grid; flex: none; width: var(--space-6); height: var(--space-6); }
