@@ -323,7 +323,13 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .live__block::before { content: none; }
   .live__block[data-empty] { visibility: hidden; }
 }
-@media (min-width: 1280px) { .live__block[data-empty] { display: none; } }
+@media (min-width: 1280px) {
+  .live__block[data-empty] { display: none; }
+  /* The line keeps to its row at the right end however long it gets; the words under the title pass below it. */
+  .stats__head .live { flex: none; flex-wrap: nowrap; }
+  .stats__titles { min-width: 0; }
+  .stats__lead { white-space: nowrap; }
+}
 .live__dot { position: relative; width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
 .stats[data-state="live"] .live__dot { background: var(--color-error); }
 /* Rings go out from the dot, as from a beacon, while the figures are live. */

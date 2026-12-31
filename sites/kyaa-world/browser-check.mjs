@@ -168,6 +168,9 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   assert.match(await liveLine(), /^\s*Paused · Updated \d\d:\d\d/);
   assert.notEqual(await page.locator('.live__dot').evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(180, 35, 24)');
   assert.equal(await page.locator('#stats').evaluate((node) => node.getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity).length), 0);
+  // The longer words keep the line on its one row, at the right end on PC.
+  const row = await page.locator('.live').evaluate((node) => { const box = node.getBoundingClientRect(); const texts = [...node.querySelectorAll('span:not(.live__dot)')].map((text) => text.getBoundingClientRect()); return { level: Math.abs(texts[0].top - texts[1].top) < 2, end: Math.round(node.closest('.stats__head').getBoundingClientRect().right - box.right) }; });
+  assert.ok(row.level && (width < 1024 || row.end === 0), JSON.stringify(row));
   await page.locator('#stats-title').click();
   await page.locator('#stats-badge-text').filter({ hasText: /^Live · Updated \d+s ago$/ }).waitFor();
   await fresh.waitFor();
