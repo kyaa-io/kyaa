@@ -174,4 +174,39 @@ describe("the TikTok player in the media column", () => {
     act(() => { vi.advanceTimersByTime(20000); });
     expect(container.querySelector("[data-lead-player]")).toHaveAttribute("data-lead-player", "playing");
   });
+  const sent = (container: HTMLElement) => {
+    const posted = vi.spyOn(container.querySelector("iframe")!.contentWindow!, "postMessage");
+    return () => posted.mock.calls.map(call => (call[0] as { type: string }).type);
+  };
+  it("turns the sound on once, when the video the visitor started first runs", () => {
+    vi.useFakeTimers();
+    const container = start(), types = sent(container);
+    answer(container, "onPlayerReady"); answer(container, "onMute", true); answer(container, "onStateChange", 3);
+    expect(types()).toEqual([]);
+    answer(container, "onStateChange", 1); answer(container, "onCurrentTime", { currentTime: 0.4, duration: 12 });
+    expect(types()).toEqual(["unMute"]);
+    // A later pause and play are the visitor's own: their sound choice stays.
+    act(() => { vi.advanceTimersByTime(1100); });
+    answer(container, "onStateChange", 2); answer(container, "onStateChange", 1);
+    expect(types()).toEqual(["unMute"]);
+  });
+  it("sends nothing to a video nobody started", () => {
+    const { container } = draw(href, null);
+    expect(container.querySelector("iframe")).toBeNull();
+  });
+  it("does not ask for sound after the browser made the video start muted", () => {
+    vi.useFakeTimers();
+    const container = start(), types = sent(container);
+    answer(container, "onPlayerReady"); answer(container, "onPlayerError", { errorCode: 3002 }); answer(container, "onStateChange", 1);
+    expect(types()).toEqual(["mute", "play"]);
+  });
+  it.each([["pauses", "onStateChange", 2], ["answers with a refusal", "onPlayerError", { errorCode: 3002 }]])("goes back to a muted video when it %s on being given sound", (_, type, value) => {
+    vi.useFakeTimers();
+    const container = start(), types = sent(container);
+    answer(container, "onPlayerReady"); answer(container, "onStateChange", 1);
+    answer(container, type as string, value);
+    answer(container, "onStateChange", 1);
+    expect(types()).toEqual(["unMute", "mute", "play"]);
+    expect(container.querySelector("[data-lead-player]")).toHaveAttribute("data-lead-player", "playing");
+  });
 });
