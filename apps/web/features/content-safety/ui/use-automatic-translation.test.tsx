@@ -122,6 +122,53 @@ describe("automatic display translation", () => {
       await act(async () => { await vi.advanceTimersByTimeAsync(900_000); }); expect(fetcher).toHaveBeenCalledTimes(1);
     } finally { vi.useRealTimers(); }
   });
+  /** An observer the test moves itself: `scroll(visible, copy)` reports every observed copy, or one of them, as on or off screen. */
+  function scrollableScreen() {
+    const watched = new Map<object, IntersectionObserverCallback>();
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(private readonly callback: IntersectionObserverCallback) {}
+      observe() { watched.set(this, this.callback); }
+      disconnect() { watched.delete(this); }
+    });
+    return (visible: boolean, copy?: number) => act(async () => {
+      [...watched.values()].filter((_, index) => copy === undefined || index === copy)
+        .forEach(callback => callback([{ isIntersecting: visible } as IntersectionObserverEntry], {} as IntersectionObserver));
+    });
+  }
+  const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  it("asks nothing while a mounted text is scrolled away, and continues the same schedule when it is back", async () => {
+    vi.useFakeTimers();
+    try {
+      const scroll = scrollableScreen();
+      const fetcher = vi.fn().mockImplementation(async () => held()); vi.stubGlobal("fetch", fetcher);
+      render(<TranslatedText text="사디야트" locale="en" controls={false} />);
+      await scroll(true); await wait(0); expect(fetcher).toHaveBeenCalledTimes(1);
+      await scroll(false); await wait(900_000); expect(fetcher).toHaveBeenCalledTimes(1);
+      await scroll(true); await wait(0); expect(fetcher).toHaveBeenCalledTimes(2);
+      // The second pause (15s) follows, not the first one again, and time already waited counts.
+      await wait(10_000); await scroll(false); await wait(2_000); await scroll(true);
+      await wait(2_999); expect(fetcher).toHaveBeenCalledTimes(2);
+      await wait(1); expect(fetcher).toHaveBeenCalledTimes(3);
+      await wait(900_000); expect(fetcher).toHaveBeenCalledTimes(7);
+      await scroll(false); await scroll(true); await wait(900_000); expect(fetcher).toHaveBeenCalledTimes(7);
+    } finally { vi.useRealTimers(); }
+  });
+  it("asks once for all copies of a text, as long as any one of them is on screen", async () => {
+    vi.useFakeTimers();
+    try {
+      const scroll = scrollableScreen();
+      const fetcher = vi.fn().mockImplementation(async () => held()); vi.stubGlobal("fetch", fetcher);
+      render(<><TranslatedText text="사디야트" locale="en" controls={false} /><TranslatedText text="사디야트" locale="en" controls={false} /></>);
+      await scroll(true, 0); await wait(1_000); await scroll(true, 1); await wait(0);
+      fetcher.mockClear();
+      await wait(4_000); expect(fetcher).toHaveBeenCalledTimes(1);
+      await scroll(false, 0); await wait(15_000); expect(fetcher).toHaveBeenCalledTimes(2);
+      await scroll(false, 1); await wait(900_000); expect(fetcher).toHaveBeenCalledTimes(2);
+      fetcher.mockImplementation(async () => Response.json({ translatedText: "Sadiyat", cached: true }));
+      await scroll(true, 1); await wait(0); expect(fetcher).toHaveBeenCalledTimes(3);
+      expect(screen.getAllByText("Sadiyat")).toHaveLength(2);
+    } finally { vi.useRealTimers(); }
+  });
   it("falls back to the original text on a 503, shows no error, and stops asking for the next texts", async () => {
     context.auth.authenticated = false;
     const fetcher = vi.fn().mockImplementation(async () => Response.json({ error: { code: "TRANSLATION_UNAVAILABLE" } }, { status: 503 })); vi.stubGlobal("fetch", fetcher);

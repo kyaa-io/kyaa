@@ -20,6 +20,39 @@ const finishedListeners = new Set<(key: string, texts: readonly string[]) => voi
 /** While another request still holds these texts, a text on screen asks again after these pauses. Together they outlast the
  *  5 minutes a claim lives (`shared_translation_requests.expires_at`), so a claim whose owner failed is taken over; then it stops. */
 const PENDING_RETRY_MS = [5_000, 15_000, 30_000, 60_000, 90_000, 120_000];
+type Copy = { onScreen: boolean; ask: () => void };
+/** One schedule per text, shared by its mounted copies: they ask once between them, and only while one of them is on screen.
+ *  `dueAt` (0: no retry waiting) and `step` survive scrolling away, so coming back continues instead of starting over. */
+const retries = new Map<string, { step: number; dueAt: number; copies: Set<Copy>; timer?: ReturnType<typeof setTimeout> }>();
+/** (Re)starts the timer for a waiting retry if a copy is on screen, and stops it if none is. */
+function armRetry(key: string) {
+  const retry = retries.get(key);
+  if (!retry) return;
+  clearTimeout(retry.timer);
+  if (!retry.dueAt || ![...retry.copies].some(copy => copy.onScreen)) return;
+  retry.timer = setTimeout(() => {
+    retry.dueAt = 0;
+    retry.step += 1;
+    [...retry.copies].find(copy => copy.onScreen)?.ask();
+  }, Math.max(0, retry.dueAt - Date.now()));
+}
+function joinRetry(key: string, copy: Copy) {
+  const retry = retries.get(key) ?? { step: 0, dueAt: 0, copies: new Set<Copy>() };
+  retries.set(key, retry);
+  retry.copies.add(copy);
+  return () => {
+    retry.copies.delete(copy);
+    armRetry(key);
+    if (!retry.copies.size) retries.delete(key);
+  };
+}
+/** Sets when to ask again after a pending answer (`pending`), or drops the wait once the translation has arrived. */
+function scheduleRetry(key: string, pending: boolean) {
+  const retry = retries.get(key);
+  if (!retry || (pending && (retry.dueAt || retry.step >= PENDING_RETRY_MS.length))) return;
+  retry.dueAt = pending ? Date.now() + PENDING_RETRY_MS[retry.step]! : 0;
+  armRetry(key);
+}
 /** After the display endpoint answers that it is unavailable (for example no translation key is set), automatic attempts stop for a while,
  *  also across reloads of the same tab, so one missing setting is not requested and logged as a 503 for every text on every page.
  *  A reader who presses the translate button is always tried. The original text stays on screen either way. */
@@ -82,8 +115,11 @@ function requestTranslation(input: { force?: boolean; personal?: boolean; authen
       return values as string[];
     })();
     requests.set(input.key, pending);
-    pending.then(texts => finishedListeners.forEach(listener => listener(input.key, texts)),
-      () => { if (requests.get(input.key) === pending) requests.delete(input.key); });
+    pending.then(texts => { scheduleRetry(input.key, false); finishedListeners.forEach(listener => listener(input.key, texts)); },
+      (error: unknown) => {
+        if (requests.get(input.key) === pending) requests.delete(input.key);
+        if (error instanceof Error && error.message === "TRANSLATION_PENDING") scheduleRetry(input.key, true);
+      });
     if (requests.size > 200) requests.delete(requests.keys().next().value!);
   }
   return pending;
@@ -100,7 +136,7 @@ export function useAutomaticTranslation({ texts, locale, target, enabled = true,
   const eligible = offers.includes(true);
   const ready = auth.ready && (!auth.authenticated || session.ready);
   const [element, observeElement] = useState<HTMLElement | null>(null);
-  const [visibleFor, setVisibleFor] = useState<string | null>(null);
+  const [seenFor, setSeenFor] = useState<string | null>(null);
   const [state, setState] = useState<Result>({ key });
   const [original, setOriginal] = useState<string | null>(null);
   const pressedFor = useRef<string | null>(null);
@@ -109,11 +145,16 @@ export function useAutomaticTranslation({ texts, locale, target, enabled = true,
     const node = element;
     if (!node || !enabled || !ready || !eligible) return;
     if (typeof IntersectionObserver === "undefined") return;
+    // A failed retry stays silent like the first attempt; a successful one reaches every copy through `finishedListeners`.
+    const copy: Copy = { onScreen: false, ask: () => void load().catch(() => {}) };
+    const leave = joinRetry(key, copy);
     const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) { setVisibleFor(key); observer.disconnect(); }
+      if (entries.some(entry => entry.isIntersecting)) setSeenFor(key);
+      copy.onScreen = !!entries.at(-1)?.isIntersecting;
+      armRetry(key);
     });
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); leave(); };
   }, [element, key, ready, eligible, enabled]);
 
   useEffect(() => {
@@ -123,19 +164,15 @@ export function useAutomaticTranslation({ texts, locale, target, enabled = true,
   }, [key]);
 
   useEffect(() => {
-    if (!enabled || !ready || !eligible || visibleFor !== key || pressedFor.current === key) return;
+    if (!enabled || !ready || !eligible || seenFor !== key || pressedFor.current === key) return;
     let active = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     setState({ key, busy: true });
     // An automatic attempt that fails stays silent: the original text is shown and the error appears only after the reader presses the translate button.
-    const attempt = (retries: number) => void load().then(result => { if (active) setState({ key, texts: result }); }, (error: unknown) => {
-      if (!active) return;
-      setState(previous => previous.key === key && previous.error ? previous : { key });
-      if (error instanceof Error && error.message === "TRANSLATION_PENDING" && retries < PENDING_RETRY_MS.length) timer = setTimeout(() => attempt(retries + 1), PENDING_RETRY_MS[retries]);
+    void load().then(result => { if (active) setState({ key, texts: result }); }, () => {
+      if (active) setState(previous => previous.key === key && previous.error ? previous : { key });
     });
-    attempt(0);
-    return () => { active = false; clearTimeout(timer); };
-  }, [key, ready, eligible, visibleFor, enabled]);
+    return () => { active = false; };
+  }, [key, ready, eligible, seenFor, enabled]);
   const retry = async () => {
     pressedFor.current = key;
     setState({ key, busy: true });
