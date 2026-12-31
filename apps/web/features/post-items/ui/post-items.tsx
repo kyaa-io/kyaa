@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { AppLocale } from "@/i18n/locales";
 import { toContentLocale } from "@/i18n/locales";
 import { postItemCopy } from "@/i18n/catalogs/features__post-items";
@@ -16,7 +16,7 @@ import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { MapAppSheet, type MapAppAction, type MapPlace } from "@/components/fan-ui/map-app-sheet";
 import { sourcePlatform } from "@/components/notice/source-cover";
-import { itemCategoryOrder, itemSourceHref, publicItemsSchema, type ItemCategory, type PublicItem, type PublicItems } from "../domain/post-items";
+import { dailyCategoryOrder, itemCategoryOrder, itemSourceHref, publicItemsSchema, type ItemCategory, type PublicItem, type PublicItems } from "../domain/post-items";
 import { isSamePost } from "../domain/lead-media";
 import type { PostCreator } from "./creator-comment";
 import { categoryIcon, ItemDetail, ItemRow } from "./item-detail";
@@ -35,8 +35,8 @@ export function usePostItemsInfo(slug: string, noticeSlug: string, locale: AppLo
   return { info, loading: resource.state.status === "loading" };
 }
 
-/** "all": every item that is not a place, in one list (the 일상 feed and its post page). */
-type Group = ItemCategory | "all";
+/** "all": every item that is not a place, in one list (the post page opened from 일상). "every": places too (the 일상 list). */
+type Group = ItemCategory | "all" | "every";
 const noItems: readonly PublicItem[] = [];
 type Context = { sheetItems: boolean; openItem: (item: PublicItem) => void; info: PublicItems | null; loading: boolean; locale: AppLocale; hasPhoto: boolean; openGroup: (category: Group | null) => void; /** The open place card, drawn inside the right column instead of a sheet. */ placePanel: { title: ReactNode; card: ReactNode } | null };
 const PostItemsContext = createContext<Context | null>(null);
@@ -45,6 +45,13 @@ const CoverOriginalContext = createContext<{ coverOriginal: string | null; setCo
 export const useCoverOriginal = () => useContext(CoverOriginalContext);
 
 const byCategory = (items: readonly PublicItem[]) => itemCategoryOrder.map(category => ({ category, items: items.filter(item => item.category === category) })).filter(group => group.items.length > 0);
+/** The short name of a kind: the filter chips and the counts of the 일상 tab. */
+export const kindName = (category: ItemCategory, locale: AppLocale) => postItemCopy(locale)(({ place: "kindPlace", fashion: "kindFashion", beauty: "beauty", food: "kindFood" } as const)[category]);
+/** "장소 1", "패션 2": each kind the post has and how many, the kind being filtered by first. */
+const kindCounts = (items: readonly PublicItem[], locale: AppLocale, first?: ItemCategory | null) => dailyCategoryOrder
+  .map(category => ({ category, count: items.filter(item => item.category === category).length })).filter(({ count }) => count > 0)
+  .sort((a, b) => Number(b.category === first) - Number(a.category === first))
+  .map(kind => ({ ...kind, text: `${kindName(kind.category, locale)} ${kind.count}` }));
 export const platformName = (href: string | null, locale: AppLocale) => {
   const platform = href ? sourcePlatform(href) : null;
   return platform === "Instagram" && locale === "ko" ? "인스타그램" : platform === "TikTok" && locale === "ko" ? "틱톡" : platform;
@@ -72,8 +79,8 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
   const openGroup = useCallback((category: Group | null) => { setPlaceIndex(0); setItemId(null); setReturnTo(null); setGroup(category); }, []);
   const t = postItemCopy(locale);
   const groups = info ? byCategory(info.items) : [];
-  const openGroupItems = group === "all" ? (info?.items.filter(item => item.category !== "place") ?? []) : groups.find(entry => entry.category === group)?.items ?? [];
-  const groupTitle = group === "all" ? t("items", openGroupItems.length) : group ? t(group) : "";
+  const openGroupItems = group === "every" ? dailyCategoryOrder.flatMap(category => info?.items.filter(item => item.category === category) ?? []) : group === "all" ? (info?.items.filter(item => item.category !== "place") ?? []) : groups.find(entry => entry.category === group)?.items ?? [];
+  const groupTitle = group === "every" ? kindCounts(openGroupItems, locale).map(kind => kind.text).join(" · ") : group === "all" ? t("items", openGroupItems.length) : group ? t(group) : "";
   const shownPlace = Math.min(placeIndex, Math.max(openGroupItems.length - 1, 0));
   const openMap = (place: MapPlace, action: MapAppAction) => { if (!placeInRail) setGroup(null); setMap({ place, action }); };
   const place = group === "place" ? openGroupItems[shownPlace] : undefined, several = openGroupItems.length > 1;
@@ -97,13 +104,44 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
           ? <div data-figma-node="18:1044">{placeCard}</div>
           : <div ref={sheetBody}>{opened
             ? <ItemDetail key={opened.id} item={opened} locale={locale} creator={creator} />
-            : <ul className={styles.sheetList} data-figma-node="17:1001">{openGroupItems.map(item => <li key={item.id} data-row=""><ItemRow item={item} locale={locale} onOpen={() => { setReturnTo(null); setItemId(item.id); }} /></li>)}</ul>}</div>}
+            : <SheetRows items={openGroupItems} locale={locale} onOpen={item => { if (item.category === "place") openItem(item); else { setReturnTo(null); setItemId(item.id); } }} />}</div>}
       </FanSheet>
       {map && <MapAppSheet open onOpenChange={open => { if (!open) setMap(null); }} place={map.place} action={map.action} locale={locale} />}
     </>}
   </CoverOriginalContext.Provider></PostItemsContext.Provider>;
 }
 const usePostItems = () => useContext(PostItemsContext);
+
+function SheetRows({ items, locale, onOpen }: { items: readonly PublicItem[]; locale: AppLocale; onOpen: (item: PublicItem) => void }) {
+  const { observeElement, label } = usePlaceLabels(items, locale);
+  return <ul ref={observeElement} className={styles.sheetList} data-figma-node="17:1001">{items.map(item => <li key={item.id} data-row=""><ItemRow item={label(item)} locale={locale} onOpen={() => onOpen(item)} /></li>)}</ul>;
+}
+
+/** Over a photo of the 일상 list: how many of each kind the post has. As many kinds as fit the card; the rest are one "+N". */
+export function PostItemsCounts({ first }: { first?: ItemCategory | null }) {
+  const context = usePostItems();
+  const box = useRef<HTMLSpanElement>(null), line = useRef<HTMLSpanElement>(null);
+  const kinds = kindCounts(context?.info?.items ?? noItems, context?.locale ?? "ko", first);
+  const [shown, setShown] = useState(kinds.length);
+  // 0: even one kind and the rest are too wide with the icon, so the icon goes and the words stay whole.
+  const fit = Math.min(shown, kinds.length), names = Math.max(fit, 1);
+  useLayoutEffect(() => { if (line.current && fit > 0 && line.current.scrollWidth > line.current.clientWidth) setShown(fit - 1); }, [fit]);
+  useEffect(() => {
+    if (!box.current || typeof ResizeObserver === "undefined") return;
+    // A wider or narrower card measures again from every kind.
+    const observer = new ResizeObserver(() => setShown(kinds.length));
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [kinds.length]);
+  if (!context?.info || !kinds[0]) return null;
+  const onlyPlaces = kinds.length === 1 && kinds[0].category === "place";
+  const rest = kinds.slice(names).reduce((sum, kind) => sum + kind.count, 0);
+  return <span ref={box} className={styles.counts} data-post-items-counts="">
+    <FanAction variant="neutral" size="sm" ariaLabel={kinds.map(kind => kind.text).join(" · ")} onClick={() => context.openGroup(onlyPlaces ? "place" : "every")} leadingIcon={fit > 0 && <FanIcon icon={onlyPlaces ? MapPin : Tag} size={16} />}>
+      <span ref={line} className={styles.countsLine}>{kinds.slice(0, names).map(kind => kind.text).join(" · ")}{rest > 0 && ` ${postItemCopy(context.locale)("more", rest)}`}</span>
+    </FanAction>
+  </span>;
+}
 
 /** Over the first photo, bottom left: the item count excluding places, and the first place. Nothing is drawn when the post has no public item.
  * `lead`: drawn over the post's lead picture in the media column (a photo or a video cover), whatever the body holds. */

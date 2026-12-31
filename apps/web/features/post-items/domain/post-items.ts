@@ -63,3 +63,6 @@ export function itemSourceHref(info: Pick<PublicItems, "sourceUrl">): string | n
 }
 
 export const itemCategoryOrder: readonly ItemCategory[] = ["fashion", "food", "beauty", "place"];
+
+/** The order of the kinds on the 일상 tab: its filter chips and the counts over each photo. */
+export const dailyCategoryOrder: readonly ItemCategory[] = ["place", "fashion", "beauty", "food"];
