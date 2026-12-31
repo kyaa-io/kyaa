@@ -918,7 +918,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .wave .section__title .br-m { display: none; }
   /* No height to spare for a line of its own: the span stands in the empty corner over the start of the line, which is 8 lower. */
   .stat:has([data-chart="total"] > path) .stat__range { height: 0; }
-  .stat > .stat__chart[data-chart="total"] { height: calc(100% - var(--kwc-stat-words) - var(--kwc-stat-foot) - var(--space-2)); }
+  /* No height to start below the words here: the line stands to the right of "7-day trend" instead. */
+  .stat > .stat__chart[data-chart="total"] { left: calc(var(--space-12) + var(--space-8)); width: calc(100% - var(--space-12) - var(--space-8)); height: calc(100% - var(--kwc-stat-words) - var(--kwc-stat-foot)); }
   .ecosystem { --kw-section-head-gap: var(--space-4); }
   .layer--root, .layer--proof { padding-block: 0; gap: 0; }
   .layer--base { padding-block: 0 var(--space-1); gap: 0; }

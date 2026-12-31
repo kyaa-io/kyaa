@@ -970,6 +970,11 @@ for (const press of ['tap', 'Enter']) {
     assert.deepEqual(await phone.locator('.stat__range').evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.checkVisibility()])), [['7-day trend', true], ['Last 24 hours', false], ['Last 7 days', false]]);
     const under = await phone.evaluate(() => { const box = (selector) => document.querySelector(`.stat ${selector}`).getBoundingClientRect(); return [box('.stat__range').top >= box('.stat__label').bottom, box('.stat__chart').top >= box('.stat__range').bottom]; });
     assert.deepEqual(under, [true, true]);
+    // A short phone has no height under the words: the line stands to the right of them, whatever its shape.
+    for (const [width, height] of [[320, 568], [375, 667], [390, 664], [430, 700]]) {
+      await phone.setViewportSize({ width, height });
+      assert.ok(await phone.evaluate(() => { const words = document.createRange(); words.selectNodeContents(document.querySelector('.stat__range')); return document.querySelector('[data-chart="total"]').getBoundingClientRect().left >= words.getBoundingClientRect().right; }), `${width}x${height}: the line keeps off "7-day trend"`);
+    }
     await first.close();
   }
   // Reduced motion: the same figures and charts at once, and nothing of the stats moves.
