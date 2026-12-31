@@ -85,16 +85,22 @@ describe("automatic display translation", () => {
   });
   const held = () => Response.json({ translatedText: "사디야트", cached: false, fallback: true, pending: true });
   it("updates a text already on screen when another view of the same text gets the translation", async () => {
-    const fetcher = vi.fn().mockImplementationOnce(async () => held())
-      .mockImplementation(async () => Response.json({ translatedText: "Sadiyat", cached: true })); vi.stubGlobal("fetch", fetcher);
-    const view = (card: boolean) => <><div data-testid="chip"><TranslatedText text="사디야트" locale="en" controls={false} /></div>{card && <TranslatedText text="사디야트" locale="en" controls={false} />}</>;
-    const { rerender } = render(view(false));
-    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1)); await act(async () => {});
-    expect(screen.getByTestId("chip")).toHaveTextContent("사디야트");
-    rerender(view(true));
-    await waitFor(() => expect(screen.getAllByText("Sadiyat")).toHaveLength(2));
-    rerender(view(false));
-    expect(screen.getByTestId("chip")).toHaveTextContent("Sadiyat"); expect(fetcher).toHaveBeenCalledTimes(2);
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn().mockImplementationOnce(async () => held())
+        .mockImplementation(async () => Response.json({ translatedText: "Sadiyat", cached: true })); vi.stubGlobal("fetch", fetcher);
+      const view = (card: boolean) => <><div data-testid="chip"><TranslatedText text="사디야트" locale="en" controls={false} /></div>{card && <TranslatedText text="사디야트" locale="en" controls={false} />}</>;
+      const { rerender } = render(view(false));
+      await wait(0);
+      expect(screen.getByTestId("chip")).toHaveTextContent("사디야트");
+      rerender(view(true));
+      await wait(0);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      await wait(5_000);
+      expect(screen.getAllByText("Sadiyat")).toHaveLength(2);
+      rerender(view(false));
+      expect(screen.getByTestId("chip")).toHaveTextContent("Sadiyat"); expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); }
   });
   it("asks again by itself while the text stays on screen, until the translation is stored", async () => {
     vi.useFakeTimers();
@@ -160,13 +166,38 @@ describe("automatic display translation", () => {
       const fetcher = vi.fn().mockImplementation(async () => held()); vi.stubGlobal("fetch", fetcher);
       render(<><TranslatedText text="사디야트" locale="en" controls={false} /><TranslatedText text="사디야트" locale="en" controls={false} /></>);
       await scroll(true, 0); await wait(1_000); await scroll(true, 1); await wait(0);
-      fetcher.mockClear();
-      await wait(4_000); expect(fetcher).toHaveBeenCalledTimes(1);
-      await scroll(false, 0); await wait(15_000); expect(fetcher).toHaveBeenCalledTimes(2);
-      await scroll(false, 1); await wait(900_000); expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      await wait(3_999); expect(fetcher).toHaveBeenCalledTimes(1);
+      await wait(1); expect(fetcher).toHaveBeenCalledTimes(2);
+      await scroll(false, 0); await wait(15_000); expect(fetcher).toHaveBeenCalledTimes(3);
+      await scroll(false, 1); await wait(900_000); expect(fetcher).toHaveBeenCalledTimes(3);
       fetcher.mockImplementation(async () => Response.json({ translatedText: "Sadiyat", cached: true }));
-      await scroll(true, 1); await wait(0); expect(fetcher).toHaveBeenCalledTimes(3);
+      await scroll(true, 1); await wait(0); expect(fetcher).toHaveBeenCalledTimes(4);
       expect(screen.getAllByText("Sadiyat")).toHaveLength(2);
+    } finally { vi.useRealTimers(); }
+  });
+  it("shares all six retry steps across three copies that take turns on screen", async () => {
+    vi.useFakeTimers();
+    try {
+      const scroll = scrollableScreen();
+      const fetcher = vi.fn().mockImplementation(async () => held()); vi.stubGlobal("fetch", fetcher);
+      render(<>{[0, 1, 2].map(copy => <TranslatedText key={copy} text="사디야트" locale="en" controls={false} />)}</>);
+      await scroll(true, 0); await wait(0);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+
+      const delays = [5_000, 15_000, 30_000, 60_000, 90_000, 120_000];
+      for (const [step, delay] of delays.entries()) {
+        await wait(delay - 1);
+        await scroll(false, step % 3);
+        await scroll(true, (step + 1) % 3);
+        expect(fetcher).toHaveBeenCalledTimes(step + 1);
+        await wait(1);
+        expect(fetcher).toHaveBeenCalledTimes(step + 2);
+      }
+      await scroll(false);
+      await scroll(true, 1);
+      await wait(900_000);
+      expect(fetcher).toHaveBeenCalledTimes(7);
     } finally { vi.useRealTimers(); }
   });
   it("falls back to the original text on a 503, shows no error, and stops asking for the next texts", async () => {
