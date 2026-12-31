@@ -2,9 +2,7 @@ import "server-only";
 import type { JSONContent } from "@tiptap/core";
 import { bareLinkLine } from "@/components/notice/link-card";
 import { dailyPageSchema, dailyRowsSchema, type DailyPost } from "@/features/daily/domain/daily";
-import { splitLeadMedia } from "@/features/post-items/domain/lead-media";
 import { parseNoticeDocument } from "@/server/notice/notice-domain";
-import { attachSourceCovers } from "@/server/notice/source-cover";
 
 const nodeText = (node: JSONContent): string => node.type === "hardBreak" ? "\n" : node.text ?? (node.content ?? []).map(nodeText).join("");
 
@@ -18,17 +16,11 @@ function firstLine(document: JSONContent): string {
   return "";
 }
 
-/** The rows of `list_daily_posts` as feed cards. A post with no photo and no video cover is left out; the cursor still moves past it.
- * `total` counts by the same rule in SQL (`daily_post_has_picture`): change both together. */
-export async function dailyFeed(raw: unknown, rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>) {
+/** The rows of `list_daily_posts` as feed cards, one card for every row: which posts have a picture is decided in SQL (`daily_post_picture`),
+ * the same place `total` counts. */
+export function dailyFeed(raw: unknown, withTotal: boolean) {
   const data = dailyRowsSchema.parse(raw);
-  const bodies = await attachSourceCovers(data.items.map(item => parseNoticeDocument(item.body) as JSONContent), rpc);
-  const posts = data.items.flatMap(({ title, body: _body, coverSize, ...item }, index): DailyPost[] => {
-    const { lead } = splitLeadMedia(bodies[index]!);
-    if (!lead) return [];
-    const picture = lead.kind === "photo" ? { kind: lead.kind, src: lead.src, width: lead.width, height: lead.height } : { kind: lead.kind, src: lead.image, width: coverSize?.width ?? null, height: coverSize?.height ?? null };
-    return [{ ...item, text: firstLine(bodies[index]!) || title, picture }];
-  });
+  const posts = data.items.map(({ title, body, ...item }): DailyPost => ({ ...item, text: firstLine(parseNoticeDocument(body) as JSONContent) || title }));
   const last = data.items.at(-1);
-  return dailyPageSchema.parse({ posts, creators: data.creators, total: data.total, nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id })).toString("base64url") : null });
+  return dailyPageSchema.parse({ posts, creators: data.creators, ...(withTotal ? { total: data.total } : {}), nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id })).toString("base64url") : null });
 }

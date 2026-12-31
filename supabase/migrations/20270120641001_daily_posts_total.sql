@@ -1,37 +1,51 @@
--- The 일상 list says how many posts the chosen kind has (DAILY-DISCOVERY-R4-0101). list_daily_posts gets p_with_total (default false):
--- without it the answer is what 20270120585000_daily_posts.sql gave, so an app or tab built before this keeps reading it.
+-- The 일상 list says how many posts the chosen kind has (DAILY-DISCOVERY-R4-0101). list_daily_posts gets p_cards (default false):
+-- without it the answer is what 20270120585000_daily_posts.sql gave, so an app built before this keeps reading it.
 begin;
 set local lock_timeout='5s';
 
--- Whether the server draws a card for this body: the same rule as `dailyFeed` (splitLeadMedia after attachSourceCovers), which
--- leaves out a post with no photo and no video cover. A photo is any image node with an address. A cover is a top-level line that
--- is only an Instagram or TikTok post address with a readable mirrored cover. Change this together with those two.
-create function public.daily_post_has_picture(p_body jsonb) returns boolean language sql stable security definer set search_path='' as $$
-  select jsonb_path_exists(p_body, 'strict $.** ? (@.type == "image" && @.attrs.src.type() == "string")')
-    or public.read_public_video_thumbnails(array(
-      select line.href from jsonb_array_elements(p_body->'content') paragraph
-      cross join lateral (
-        select regexp_replace(string_agg(child->>'text', '' order by at), '^\s+|\s+$', '', 'g') as href,
-          bool_and(child->>'type' = 'text') as only_text
-        from jsonb_array_elements(paragraph->'content') with ordinality as children(child, at)
-      ) line
-      where paragraph->>'type' = 'paragraph' and line.only_text
-        and line.href ~ '^https://(www\.)?(instagram\.com/([A-Za-z0-9._]{1,30}/)?(p|reel)/[A-Za-z0-9_-]+|tiktok\.com/@[A-Za-z0-9_.]+/video/[0-9]+)/?$'
-    )) <> '{}'::jsonb
+-- The picture of a post's card, or null when the post has none and so is not a card. This is the only place that decides it: the server
+-- draws every row it is given. The first photo of the body; else the mirrored cover (`read_public_video_thumbnails`) of the first top-level
+-- line that is only an Instagram or TikTok post address. A line whose link opens another address is a labelled link, not an address line.
+create function public.daily_post_picture(p_body jsonb) returns jsonb language sql stable security definer set search_path='' as $$
+  with photo as (
+    select jsonb_path_query_first(p_body, 'strict $.** ? (@.type == "image" && @.attrs.src.type() == "string")')->'attrs' as attrs
+  ), lines as (
+    select paragraph->'content' as content, at,
+      (select regexp_replace(string_agg(child->>'text', '' order by n), '^\s+|\s+$', '', 'g')
+        from jsonb_array_elements(paragraph->'content') with ordinality as children(child, n)) as href
+    from jsonb_array_elements(p_body->'content') with ordinality as paragraphs(paragraph, at)
+    where paragraph->>'type' = 'paragraph' and not jsonb_path_exists(paragraph, '$.content[*] ? (@.type != "text")')
+  ), addresses as (
+    select href, at from lines
+    where href ~ '^https://(www\.)?(instagram\.com/([A-Za-z0-9._]{1,30}/)?(p|reel)/[A-Za-z0-9_-]+|tiktok\.com/@[A-Za-z0-9_.]+/video/[0-9]+)/?$'
+      and jsonb_path_query_array(content, '$[*].marks[*] ? (@.type == "link").attrs.href') <@ jsonb_build_array(href)
+    order by at limit 100
+  ), covers as (
+    select public.read_public_video_thumbnails(array(select href from addresses)) as by_href where (select attrs from photo) is null
+  ), cover as (
+    select split_part(c.by_href->>a.href, '?', 1) as src from covers c join addresses a on c.by_href ? a.href order by a.at limit 1
+  )
+  select jsonb_build_object('kind', 'photo', 'src', attrs->'src',
+      'width', jsonb_path_query_first(attrs, '$.width ? (@ > 0)'), 'height', jsonb_path_query_first(attrs, '$.height ? (@ > 0)'))
+    from photo where attrs is not null
+  union all
+  select jsonb_build_object('kind', 'cover', 'src', c.src, 'width', t.width, 'height', t.height)
+    from cover c join public.video_thumbnails t on t.id = regexp_replace(c.src, '^.*/', '')::uuid
 $$;
-revoke all on function public.daily_post_has_picture(jsonb) from public, anon, authenticated, service_role;
+revoke all on function public.daily_post_picture(jsonb) from public, anon, authenticated, service_role;
 
 drop function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text);
 
 create function public.list_daily_posts(p_app_user_id uuid, p_category text default null, p_before timestamptz default null,
   p_before_id uuid default null, p_limit integer default 10, p_locale public.content_locale default 'ko', p_creator text default null,
-  p_with_total boolean default false)
+  p_cards boolean default false)
 returns jsonb language sql stable security definer set search_path='' as $$
-  with readable as materialized (
+  with posts as materialized (
     select n.id, n.slug, n.display_published_at, c.slug as celebrity_slug, c.image_url as celebrity_image,
       coalesce(cl.name, c.slug) as celebrity_name, l.title, l.body_json,
       (select jsonb_agg(jsonb_build_array(i.category, i.brand, i.name) order by i.category, i.brand, i.name)
-        from public.notice_items i where i.notice_id = n.id and i.is_public and i.creator_confirmed_at is not null) as bundle
+        from public.notice_items i where i.notice_id = n.id and i.is_public and i.creator_confirmed_at is not null) as bundle,
+      case when p_cards then public.daily_post_picture(l.body_json) end as picture
     from public.celebrity_notices n
     join public.celebrities c on c.id = n.celebrity_id and c.status = 'published' and c.archived_at is null
     join public.celebrity_notice_localizations l on l.notice_id = n.id and l.locale = p_locale
@@ -40,6 +54,9 @@ returns jsonb language sql stable security definer set search_path='' as $$
       and exists (select 1 from public.notice_items i where i.notice_id = n.id and i.is_public and i.creator_confirmed_at is not null)
       and public.creator_listed(c.id)
       and public.fan_web_content_target(p_app_user_id, 'notice', n.id, p_locale) is not null
+  ), readable as materialized (
+    -- With p_cards a post without a picture is not in the list at all: not in the rows, the creators, `hasMore` or `total`.
+    select * from posts where picture is not null or not p_cards
   ), feed as materialized (
     -- The same items posted again by the same creator within 24 hours (one video on two platforms) show once: the newest.
     select r.* from readable r
@@ -66,22 +83,21 @@ returns jsonb language sql stable security definer set search_path='' as $$
         'likeCount', (select count(*) from public.celebrity_notice_likes r
           join public.app_users u on u.id = r.app_user_id and u.status = 'active' where r.notice_id = p.id),
         'viewerLiked', exists (select 1 from public.celebrity_notice_likes r where r.notice_id = p.id and r.app_user_id = p_app_user_id),
-        'coverSize', (select jsonb_build_object('width', t.width, 'height', t.height) from public.video_thumbnails t
-          where t.notice_id = p.id order by t.created_at desc, t.id limit 1),
         'commentCount', (select count(*) from public.celebrity_notice_comments x
           where x.notice_id = p.id and public.fan_web_content_target(p_app_user_id, 'notice_comment', x.id, p_locale) is not null),
         'items', (select coalesce(jsonb_agg(public.notice_item_json(i, false) order by i.sort_order, i.created_at), '[]'::jsonb)
           from public.notice_items i where i.notice_id = p.id and i.is_public and i.creator_confirmed_at is not null)
-      ) order by p.display_published_at desc, p.id desc) from page p), '[]'::jsonb),
+      ) || case when p_cards then jsonb_build_object('picture', p.picture)
+        else jsonb_build_object('coverSize', (select jsonb_build_object('width', t.width, 'height', t.height) from public.video_thumbnails t
+          where t.notice_id = p.id order by t.created_at desc, t.id limit 1)) end order by p.display_published_at desc, p.id desc) from page p), '[]'::jsonb),
     -- The face rail: only creators with a post here, the latest post first.
     'creators', coalesce((select jsonb_agg(jsonb_build_object('slug', g.celebrity_slug, 'name', g.name, 'image', g.image) order by g.latest desc, g.celebrity_slug)
       from (select celebrity_slug, max(celebrity_name) as name, max(celebrity_image) as image, max(display_published_at) as latest
         from feed group by celebrity_slug) g), '[]'::jsonb),
     'hasMore', (select count(*) from candidates) > least(greatest(coalesce(p_limit, 10), 1), 20)
   )
-  -- Every card under the same creator and kind, whatever the page: a post the server leaves out for want of a picture is not
-  -- counted. Only on request: an app built before it refuses an unknown key.
-  || case when p_with_total then jsonb_build_object('total', (select count(*) from matching m where public.daily_post_has_picture(m.body_json))) else '{}'::jsonb end
+  -- Every card under the same creator and kind, whatever the page.
+  || case when p_cards then jsonb_build_object('total', (select count(*) from matching)) else '{}'::jsonb end
 $$;
 
 revoke all on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text, boolean) from public, anon, authenticated, service_role;
