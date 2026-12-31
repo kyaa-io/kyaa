@@ -686,11 +686,13 @@ for (const press of ['tap', 'Enter']) {
     console.log(width, height, 'sections', sections.join(' '), 'screen', screen);
     assert.ok(sections.every((value) => Math.abs(value - screen) <= 1), `every section is one screen at ${width}x${height}`);
   }
-  await page.locator('.layers').scrollIntoViewIfNeeded();
-  await page.locator('.layers.is-flowing').waitFor();
   for (const [width, height] of [[390, 664], [375, 667], [360, 740]]) {
     await page.setViewportSize({ width, height });
     await waitForLayout(page);
+    // Resize can move the diagram out of view. Re-enter it before sampling its animation.
+    await page.locator('.layers').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.service--community').getAnimations()
+      .some((animation) => animation.animationName === 'rise'));
     const gaps = await page.evaluate(() => {
       const root = document.querySelector('.layer--root');
       const proof = document.querySelector('.layer--proof');
