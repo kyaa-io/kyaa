@@ -7,13 +7,13 @@ import { ArrowUpRight, Coffee, MapPin, Shirt, Sparkle } from "@/components/fan-u
 import { FanItemRow, FanItemThumb } from "@/components/fan-ui/fan-item-row";
 import { FanTag } from "@/components/fan-ui/fan-tag";
 import { FanText } from "@/components/fan-ui/fan-text";
-import type { ItemCategory, PublicItem } from "../domain/post-items";
+import { itemPhotoSrc, type ItemCategory, type PublicItem } from "../domain/post-items";
 import { CreatorComment, type PostCreator } from "./creator-comment";
 import styles from "./post-items.module.css";
 
 export const categoryIcon = { fashion: Shirt, food: Coffee, beauty: Sparkle, place: MapPin } as const satisfies Record<ItemCategory, unknown>;
 
-const thumb = (item: PublicItem, size: 64 | 96) => <FanItemThumb src={item.imageUrl} size={size} fallback={<FanIcon icon={categoryIcon[item.category]} size={24} />} />;
+const thumb = (item: PublicItem, size: 64 | 96) => <FanItemThumb src={itemPhotoSrc(item.imageUrl)} original={item.imageUrl} size={size} fallback={<FanIcon icon={categoryIcon[item.category]} size={24} />} />;
 
 /** Brand (with the ad mark), name and price range beside the photo (Figma ItemCard 2:79). A part without a value is not drawn. */
 function ItemFacts({ item, locale }: { item: PublicItem; locale: AppLocale }) {

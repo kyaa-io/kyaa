@@ -1,0 +1,8 @@
+{
+  "changes": [
+    "게시물의 아이템 창에서 상품 사진이 늦게 뜨거나 빈 칸으로 보이던 것을 바로잡았고, 사진을 받는 동안에는 분류 그림이 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/yuna/notices/instagram-794336dc5924c31a",
+  "images": ["release-notes/images/2026-12-31-post-item-thumb.png"]
+}
