@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminItemInputSchema, publicItemsSchema } from "./post-items";
+import { adminItemInputSchema, itemPhotoSrc, publicItemsSchema } from "./post-items";
 import { hasPhoto, splitSourceLine } from "./source-line";
 
 const base = { category: "fashion", name: "코듀로이 재킷", isPublic: false, isAd: false, creatorConfirmed: false } as const;
@@ -52,5 +52,12 @@ describe("source line", () => {
   it("finds a photo anywhere in the post", () => {
     expect(hasPhoto({ type: "doc", content: [{ type: "paragraph" }, { type: "image", attrs: { src: "/a.webp" } }] })).toBe(true);
     expect(hasPhoto({ type: "doc", content: [{ type: "paragraph" }] })).toBe(false);
+  });
+});
+
+describe("item photo address", () => {
+  it("asks Cider's image server for a small copy and leaves every other address as stored", () => {
+    expect(itemPhotoSrc("https://img1.shopcider.com/product/a.jpg")).toBe("https://img1.shopcider.com/product/a.jpg?x-oss-process=image/resize,w_288");
+    for (const url of ["https://img1.shopcider.com/product/a.jpg?v=2", "https://img1.shopcider.com.example/a.jpg", "https://shop.example/a.jpg", undefined]) expect(itemPhotoSrc(url)).toBe(url);
   });
 });

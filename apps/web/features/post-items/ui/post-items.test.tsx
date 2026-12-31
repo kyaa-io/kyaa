@@ -88,6 +88,20 @@ describe("post items on a post", () => {
     expect(within(dialog).getByRole("button", { name: /벨티드 재킷/ })).toHaveFocus();
     expect(container).toBeTruthy();
   });
+  it("holds the photo box with the kind's icon until the photo arrives, and keeps the icon when it fails", () => {
+    draw(info([{ ...jacket, imageUrl: "https://img.example/a.webp" }, { ...jacket, id: ad.id, imageUrl: "https://img.example/b.webp" }]));
+    fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
+    const [first, second] = [...document.querySelectorAll<HTMLElement>("[data-item-thumb]")];
+    expect(first).toHaveAttribute("data-loading");
+    expect(first.querySelector("svg")).not.toBeNull();
+    fireEvent.load(first.querySelector("img")!);
+    expect(first).not.toHaveAttribute("data-loading");
+    expect(first.querySelector("svg")).toBeNull();
+    fireEvent.error(second.querySelector("img")!);
+    expect(second).toHaveAttribute("data-item-thumb", "icon");
+    expect(second.querySelector("img")).toBeNull();
+    expect(second.querySelector("svg")).not.toBeNull();
+  });
   it("leaves out what an item has no value for", () => {
     draw(info([ad]));
     fireEvent.click(screen.getByRole("button", { name: /뷰티/ }));

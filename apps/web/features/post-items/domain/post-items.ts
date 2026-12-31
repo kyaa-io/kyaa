@@ -56,6 +56,11 @@ export const adminItemInputSchema = z.object({
 export type AdminItemInput = z.infer<typeof adminItemInputSchema>;
 export const adminItemsInputSchema = z.object({ items: z.array(adminItemInputSchema).max(MAX_ITEMS_PER_POST) }).strict();
 
+/** Cider's image server sends a 9 MB original unless a width is asked for (3× the widest item photo box, 96). */
+export function itemPhotoSrc(url: string | undefined): string | undefined {
+  return url && /^https:\/\/img1\.shopcider\.com\/[^?#]+$/.test(url) ? `${url}?x-oss-process=image/resize,w_288` : url;
+}
+
 /** Instagram's own address for a post, used for the "view original" button. */
 export function itemSourceHref(info: Pick<PublicItems, "sourceUrl">): string | null {
   if (!info.sourceUrl) return null;
