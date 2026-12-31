@@ -22,6 +22,7 @@ insert into daily_case values
 create function pg_temp.case_id(n int) returns uuid language sql as $$ select ('0d0d0d0d-0101-4000-8000-0000000007'||lpad(n::text,2,'0'))::uuid $$;
 
 insert into public.celebrities(id,slug,status,image_url,roles,primary_role,published_at) select pg_temp.case_id(99),'daily-cards-test','published','/favicon.ico',roles,primary_role,published_at from public.celebrities where slug='yuna';
+insert into public.celebrity_localizations(celebrity_id,locale,name,summary,image_alt) select pg_temp.case_id(99), l::public.content_locale, 'daily cards test', 'test', 'test' from unnest(array['ko','en']) l;
 insert into public.celebrity_notices(id,celebrity_id,slug,publication_status,pinned,published_at,ever_published_at,revision,notice_kind,post_type,visibility,source_published_at)
   select pg_temp.case_id(n), pg_temp.case_id(99), 'daily-case-'||slug, 'published', false, t.at, t.at, 1, 'standard', 'artist_post', visibility, t.at
   from daily_case cross join lateral (select timestamptz '2026-12-30 12:00+09' - make_interval(hours => n) as at) t;
