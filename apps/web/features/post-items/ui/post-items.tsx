@@ -72,11 +72,13 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
   const [placeIndex, setPlaceIndex] = useState(0);
   const [itemId, setItemId] = useState<string | null>(null);
   const [returnTo, setReturnTo] = useState<string | null>(null);
+  /** The open place was chosen from the list of every item, so its card leads back there. */
+  const [placeFromList, setPlaceFromList] = useState(false);
   const sheetBody = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
   const [map, setMap] = useState<{ place: MapPlace; action: MapAppAction } | null>(null);
   const [coverOriginal, setCoverOriginal] = useState<string | null>(null);
   const cover = useMemo(() => ({ coverOriginal, setCoverOriginal }), [coverOriginal]);
-  const openGroup = useCallback((category: Group | null) => { setPlaceIndex(0); setItemId(null); setReturnTo(null); setGroup(category); }, []);
+  const openGroup = useCallback((category: Group | null) => { setPlaceIndex(0); setItemId(null); setReturnTo(null); setPlaceFromList(false); setGroup(category); }, []);
   const t = postItemCopy(locale);
   const groups = info ? byCategory(info.items) : [];
   const openGroupItems = group === "every" ? dailyCategoryOrder.flatMap(category => info?.items.filter(item => item.category === category) ?? []) : group === "all" ? (info?.items.filter(item => item.category !== "place") ?? []) : groups.find(entry => entry.category === group)?.items ?? [];
@@ -86,9 +88,9 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
   const place = group === "place" ? openGroupItems[shownPlace] : undefined, several = openGroupItems.length > 1;
   const opened = group && group !== "place" ? openGroupItems.find(item => item.id === itemId) : undefined;
   // The row and the back button replace each other inside one dialog; focus follows.
-  useEffect(() => { if (itemId) back.current?.focus(); }, [itemId]);
+  useEffect(() => { if (itemId || placeFromList) back.current?.focus(); }, [itemId, placeFromList]);
   useEffect(() => { if (returnTo) sheetBody.current?.querySelector<HTMLElement>(`[data-item-id="${returnTo}"]`)?.focus(); }, [returnTo]);
-  const closeItem = () => { setReturnTo(itemId); setItemId(null); };
+  const closeItem = () => { if (place) openGroup("every"); setReturnTo(place ? place.id : itemId); setItemId(null); };
   const placeTitle = <>{t("place")}{several && <> <FanText role="meta" className={styles.placeCount}>{shownPlace + 1}/{openGroupItems.length}</FanText></>}</>;
   const placeCard = place && <PlaceCard item={place} items={info!.items} locale={locale} creator={creator} onOpenMap={openMap}
     pager={several ? { onPrevious: shownPlace > 0 ? () => setPlaceIndex(shownPlace - 1) : undefined, onNext: shownPlace < openGroupItems.length - 1 ? () => setPlaceIndex(shownPlace + 1) : undefined } : undefined} />;
@@ -97,14 +99,14 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
   return <PostItemsContext.Provider value={value}><CoverOriginalContext.Provider value={cover}>
     {children}
     {info && <>
-      <FanSheet open={group !== null && openGroupItems.length > 0 && !(placeInRail && group === "place")} onOpenChange={open => { if (!open) setGroup(null); }} title={group === "place" ? placeTitle : opened && group
-        ? <span className={styles.backTitle}><FanIconButton ref={back} aria-label={t("backToList")} onClick={closeItem}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>{groupTitle}</span>
-        : groupTitle} closeLabel={t("close")} side={sheetItems ? "bottom" : "auto"}>
+      <FanSheet open={group !== null && openGroupItems.length > 0 && !(placeInRail && group === "place")} onOpenChange={open => { if (!open) setGroup(null); }} title={(group === "place" ? placeFromList : opened)
+        ? <span className={styles.backTitle}><FanIconButton ref={back} aria-label={t("backToList")} onClick={closeItem}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>{group === "place" ? placeTitle : groupTitle}</span>
+        : group === "place" ? placeTitle : groupTitle} closeLabel={t("close")} side={sheetItems ? "bottom" : "auto"}>
         {placeCard
           ? <div data-figma-node="18:1044">{placeCard}</div>
           : <div ref={sheetBody}>{opened
             ? <ItemDetail key={opened.id} item={opened} locale={locale} creator={creator} />
-            : <SheetRows items={openGroupItems} locale={locale} onOpen={item => { if (item.category === "place") openItem(item); else { setReturnTo(null); setItemId(item.id); } }} />}</div>}
+            : <SheetRows items={openGroupItems} locale={locale} onOpen={item => { if (item.category === "place") { openItem(item); setPlaceFromList(true); } else { setReturnTo(null); setItemId(item.id); } }} />}</div>}
       </FanSheet>
       {map && <MapAppSheet open onOpenChange={open => { if (!open) setMap(null); }} place={map.place} action={map.action} locale={locale} />}
     </>}

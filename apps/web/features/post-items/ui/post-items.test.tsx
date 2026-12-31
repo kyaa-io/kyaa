@@ -288,10 +288,27 @@ describe("counts over a photo of the 일상 list", () => {
     fireEvent.click(sheet.getByText("카페 엘리나"));
     expect(document.querySelector("[data-place-card]")).not.toBeNull();
   });
+  it("leads from a place card back to the list it was chosen from, where another item can be opened", () => {
+    drawCounts([jacket, cafe, bakery]);
+    fireEvent.click(screen.getByRole("button", { name: "장소 2 · 패션 1" }));
+    const list = () => screen.getByRole("dialog", { name: "장소 2 · 패션 1" });
+    fireEvent.click(within(list()).getByText("카페 엘리나"));
+    expect(screen.getByRole("dialog", { name: /간 곳 1\/2$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "목록으로" })).toHaveFocus();
+    // The row of the place last looked at gets the focus.
+    fireEvent.click(screen.getByRole("button", { name: "다음 장소" }));
+    fireEvent.click(screen.getByRole("button", { name: "목록으로" }));
+    expect(document.querySelector("[data-place-card]")).toBeNull();
+    expect(document.activeElement).toHaveAttribute("data-item-id", bakery.id);
+    fireEvent.click(within(list()).getByText("벨티드 재킷"));
+    fireEvent.click(screen.getByRole("button", { name: "목록으로" }));
+    expect(within(list()).getByText("성수 베이커리")).toBeInTheDocument();
+  });
   it("opens the place card at once when the post has only places", () => {
     drawCounts([cafe, bakery]);
     fireEvent.click(screen.getByRole("button", { name: "장소 2" }));
     expect(screen.getByRole("dialog", { name: "간 곳 1/2" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "목록으로" })).toBeNull();
   });
   it("folds the kinds that do not fit the card into one number, and still reads them all out", () => {
     const wide = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) { return (this.textContent ?? "").length * 10; });
