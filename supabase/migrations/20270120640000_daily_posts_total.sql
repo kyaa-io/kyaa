@@ -3,6 +3,24 @@
 begin;
 set local lock_timeout='5s';
 
+-- Whether the server draws a card for this body: the same rule as `dailyFeed` (splitLeadMedia after attachSourceCovers), which
+-- leaves out a post with no photo and no video cover. A photo is any image node with an address. A cover is a top-level line that
+-- is only an Instagram or TikTok post address with a readable mirrored cover. Change this together with those two.
+create function public.daily_post_has_picture(p_body jsonb) returns boolean language sql stable security definer set search_path='' as $$
+  select jsonb_path_exists(p_body, 'strict $.** ? (@.type == "image" && @.attrs.src.type() == "string")')
+    or public.read_public_video_thumbnails(array(
+      select line.href from jsonb_array_elements(p_body->'content') paragraph
+      cross join lateral (
+        select regexp_replace(string_agg(child->>'text', '' order by at), '^\s+|\s+$', '', 'g') as href,
+          bool_and(child->>'type' = 'text') as only_text
+        from jsonb_array_elements(paragraph->'content') with ordinality as children(child, at)
+      ) line
+      where paragraph->>'type' = 'paragraph' and line.only_text
+        and line.href ~ '^https://(www\.)?(instagram\.com/([A-Za-z0-9._]{1,30}/)?(p|reel)/[A-Za-z0-9_-]+|tiktok\.com/@[A-Za-z0-9_.]+/video/[0-9]+)/?$'
+    )) <> '{}'::jsonb
+$$;
+revoke all on function public.daily_post_has_picture(jsonb) from public, anon, authenticated, service_role;
+
 drop function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text);
 
 create function public.list_daily_posts(p_app_user_id uuid, p_category text default null, p_before timestamptz default null,
@@ -61,8 +79,9 @@ returns jsonb language sql stable security definer set search_path='' as $$
         from feed group by celebrity_slug) g), '[]'::jsonb),
     'hasMore', (select count(*) from candidates) > least(greatest(coalesce(p_limit, 10), 1), 20)
   )
-  -- Every post under the same creator and kind, whatever the page. Only on request: an app built before it refuses an unknown key.
-  || case when p_with_total then jsonb_build_object('total', (select count(*) from matching)) else '{}'::jsonb end
+  -- Every card under the same creator and kind, whatever the page: a post the server leaves out for want of a picture is not
+  -- counted. Only on request: an app built before it refuses an unknown key.
+  || case when p_with_total then jsonb_build_object('total', (select count(*) from matching m where public.daily_post_has_picture(m.body_json))) else '{}'::jsonb end
 $$;
 
 revoke all on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text, boolean) from public, anon, authenticated, service_role;

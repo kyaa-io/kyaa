@@ -18,7 +18,8 @@ function firstLine(document: JSONContent): string {
   return "";
 }
 
-/** The rows of `list_daily_posts` as feed cards. A post with no photo and no video cover is left out; the cursor still moves past it. */
+/** The rows of `list_daily_posts` as feed cards. A post with no photo and no video cover is left out; the cursor still moves past it.
+ * `total` counts by the same rule in SQL (`daily_post_has_picture`): change both together. */
 export async function dailyFeed(raw: unknown, rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>) {
   const data = dailyRowsSchema.parse(raw);
   const bodies = await attachSourceCovers(data.items.map(item => parseNoticeDocument(item.body) as JSONContent), rpc);
