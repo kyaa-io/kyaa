@@ -22,11 +22,11 @@ describe("CHZZK LIVE sync", () => {
       repository: { write, read: vi.fn() },
       clientId: "d0a97006-cbfa-40c4-ab11-9cade2c44ac1",
       clientSecret: "a".repeat(43),
-      observe: vi.fn(async () => ({ complete: false, observations: [
+      observe: vi.fn(async () => ({ complete: false, pages: 3, observations: [
         { state: "live" as const, channelId: liveChannel, observedAt, title: "공식 LIVE" },
         { state: "unavailable" as const, channelId: offlineChannel, observedAt },
       ] })),
-    })).resolves.toEqual({ complete: false, live: 1, offline: 0 });
+    })).resolves.toEqual({ complete: false, live: 1, offline: 0, pages: 3, durationMs: expect.any(Number) });
     expect(write).toHaveBeenCalledWith([
       { state: "live", channelId: liveChannel, observedAt, title: "공식 LIVE" },
     ]);
@@ -39,7 +39,7 @@ describe("CHZZK LIVE sync", () => {
       repository: { write, read: vi.fn() },
       clientId: "d0a97006-cbfa-40c4-ab11-9cade2c44ac1",
       clientSecret: "a".repeat(43),
-      observe: vi.fn(async () => ({ complete: true, observations: [
+      observe: vi.fn(async () => ({ complete: true, pages: 3, observations: [
         { state: "live" as const, channelId: liveChannel, observedAt, title: "공식 LIVE" },
         { state: "offline" as const, channelId: offlineChannel, observedAt },
       ] })),

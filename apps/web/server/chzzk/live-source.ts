@@ -35,6 +35,8 @@ type SourceOptions = Readonly<{
 export type ChzzkLiveScan = Readonly<{
   complete: boolean;
   observations: ChzzkLiveObservation[];
+  /** LIVE list pages read in this scan; the list grows with the number of channels on air. */
+  pages: number;
 }>;
 
 async function readBoundedJson(response: Response): Promise<unknown> {
@@ -79,8 +81,8 @@ async function fetchPage(next: string | null, options: SourceOptions, timeoutMs:
 export async function fetchChzzkLiveObservations(channelIds: readonly string[], options: SourceOptions): Promise<ChzzkLiveScan> {
   const targets = [...new Set(channelIds.filter((value) => chzzkChannelIdSchema.safeParse(value).success))];
   const observedAt = (options.now ?? (() => new Date()))().toISOString();
-  const unavailable = (): ChzzkLiveScan => ({ complete: false, observations: targets.map((channelId) => chzzkLiveObservationSchema.parse({ state: "unavailable", channelId, observedAt })) });
-  if (!targets.length) return { complete: true, observations: [] };
+  const unavailable = (): ChzzkLiveScan => ({ complete: false, pages: 0, observations: targets.map((channelId) => chzzkLiveObservationSchema.parse({ state: "unavailable", channelId, observedAt })) });
+  if (!targets.length) return { complete: true, pages: 0, observations: [] };
   if (!safeCredentials(options)) return unavailable();
 
   const targetSet = new Set(targets);
@@ -88,20 +90,25 @@ export async function fetchChzzkLiveObservations(channelIds: readonly string[], 
   const seenCursors = new Set<string>();
   const deadline = Date.now() + SCAN_TIMEOUT_MS;
   let next: string | null = null;
+  let pages = 0;
   try {
     for (;;) {
       const remainingMs = deadline - Date.now();
       if (remainingMs <= 0) break;
       const result = await fetchPage(next, options, remainingMs);
+      pages += 1;
       for (const row of result.content.data) {
         if (!targetSet.has(row.channelId) || liveTitles.has(row.channelId)) continue;
         const title = (row.liveTitle?.trim() || row.channelName?.trim() || row.channelId).slice(0, 160);
         liveTitles.set(row.channelId, title);
       }
       next = result.content.page.next;
-      if (next === null) {
+      // The official API has no per-channel LIVE lookup and pages only by cursor, so the list is read in order.
+      // Once every target is found live, no later page can change a result.
+      if (next === null || liveTitles.size === targets.length) {
         return {
           complete: true,
+          pages,
           observations: targets.map((channelId) => chzzkLiveObservationSchema.parse(liveTitles.has(channelId)
             ? { state: "live", channelId, observedAt, title: liveTitles.get(channelId)! }
             : { state: "offline", channelId, observedAt })),
@@ -113,6 +120,7 @@ export async function fetchChzzkLiveObservations(channelIds: readonly string[], 
   } catch { /* Preserve fresh prior storage for every target not positively observed live. */ }
   return {
     complete: false,
+    pages,
     observations: targets.map((channelId) => chzzkLiveObservationSchema.parse(liveTitles.has(channelId)
       ? { state: "live", channelId, observedAt, title: liveTitles.get(channelId)! }
       : { state: "unavailable", channelId, observedAt })),

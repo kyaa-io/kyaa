@@ -76,6 +76,18 @@ describe("official CHZZK LIVE source", () => {
     expect(result.observations.map(item => item.state)).toEqual(["live", "offline"]);
   });
 
+  it("stops reading once every target is found live", async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response([{ channelId: liveChannel, liveTitle: "정제니 LIVE" }], "cursor-2"));
+
+    const result = await fetchChzzkLiveObservations([liveChannel], { clientId, clientSecret, fetcher, now });
+
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ complete: true, pages: 1, observations: [
+      { state: "live", channelId: liveChannel, observedAt: now().toISOString(), title: "정제니 LIVE" },
+    ] });
+  });
+
   it("still stops at the scan deadline without claiming a target offline", async () => {
     const clock = vi.spyOn(Date, "now").mockReturnValueOnce(0).mockReturnValue(45_000);
     const fetcher = vi.fn<typeof fetch>();
