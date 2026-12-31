@@ -45,6 +45,16 @@
   "reason": "공통 주요 메뉴 이름 — 모든 언어에서 번역하지 않음(DESIGN.md 공통 주요 메뉴, f000ecc5c, 사용자 결정)"
  },
  {
+  "detector": "hangul-leak",
+  "keyEquals": "hangul:일상",
+  "reason": "공통 주요 메뉴 이름 — 모든 언어에서 번역하지 않음(DESIGN.md 공통 주요 메뉴, 사용자 결정 MENU-LANG-1124)"
+ },
+ {
+  "detector": "hangul-leak",
+  "keyEquals": "hangul:덕질",
+  "reason": "공통 주요 메뉴 이름 — 모든 언어에서 번역하지 않음(DESIGN.md 공통 주요 메뉴, 사용자 결정 MENU-LANG-1124)"
+ },
+ {
   "detector": "media-ratio",
   "lang": "ko",
   "keyEquals": "edge:age-assets/688f2dd42fb2435f02361a90b9f66319ea2aa0692f7e156b986142e48848c4d8.webp",
