@@ -333,7 +333,8 @@ async function refresh() {
   if (!snapshot || !isNewerOrSameSnapshot(snapshot, newest)) return markStale();
   newest = snapshot;
   paint(snapshot);
-  ringDue ||= stats.dataset.state !== 'live';
+  // Only a connection made with motion allowed owes a ring: the setting may change before its first block shows.
+  if (stats.dataset.state !== 'live') ringDue = !reducedMotion.matches;
   stats.dataset.state = 'live';
   checkedAt = Date.now();
   statsPause.hidden = false;

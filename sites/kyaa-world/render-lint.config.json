@@ -32,7 +32,9 @@
     "type-hierarchy": {},
     "card-row": {
       "tolerance": 1
-    }
+    },
+    "text-overlap": {},
+    "digit-baseline": {}
   },
   "screens": [
     {

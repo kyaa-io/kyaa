@@ -16,14 +16,19 @@ const dashboard = () => ({ onchain: { state: 'available', asOf: new Date().toISO
   proof: { blockNumber: '45200000', hubAddress: '0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956' },
   metrics: { lifecycleTransactions: 27414, uniqueActiveWallets: 7413, passportCredentials: 750 } } });
 
-async function open(t, reducedMotion) {
+// With `holdBlock` the page is left connected, its first block unanswered until `release`.
+async function open(t, reducedMotion, { holdBlock = false } = {}) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({ reducedMotion });
   let block = 45200000;
+  let release;
+  const gate = new Promise((done) => { release = done; });
+  if (!holdBlock) release();
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== 'kyaa.test') {
+      if (url.search.includes('eth_block_number')) await gate;
       return route.fulfill(json(url.search.includes('eth_block_number') ? { result: `0x${(block += 1).toString(16)}` } : { result: [], items: [], next_page_params: null }));
     }
     if (url.pathname === '/api/live-dashboard') return route.fulfill(json(dashboard()));
@@ -37,11 +42,13 @@ async function open(t, reducedMotion) {
     document.addEventListener('animationstart', (event) => { if (event.animationName === 'beacon') window.rings += 1; }, true);
     document.addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: '.live__dot i { animation-duration: 30s !important; }' })));
   });
+  const asked = holdBlock && page.waitForRequest(/eth_block_number/);
   await page.goto('http://kyaa.test/');
   await page.locator('#stats[data-state="live"]').waitFor();
   await page.locator('.stats__tiles').scrollIntoViewIfNeeded();
-  await page.locator('#stats-block:not([data-empty])').waitFor();
-  return page;
+  if (holdBlock) await asked;
+  else await page.locator('#stats-block:not([data-empty])').waitFor();
+  return Object.assign(page, { release });
 }
 
 // Long enough for a ring that would come back to have started.
@@ -73,6 +80,15 @@ test('figures that connected with less motion asked for send no ring when motion
   const page = await open(t, 'reduce');
   await settle(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await settle(page);
+  assert.equal(await rings(page), 0);
+});
+
+test('less motion at connection still means no ring when motion returns before the first block shows', { skip }, async (t) => {
+  const page = await open(t, 'reduce', { holdBlock: true });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  page.release();
+  await page.locator('#stats-block:not([data-empty])').waitFor();
   await settle(page);
   assert.equal(await rings(page), 0);
 });
