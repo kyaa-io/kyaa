@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "일상 목록의 사진 아래에 그 게시물에서 본 아이템 이름 하나와 나머지 개수를 보여 드려요.",
+    "일상에서 분류를 고르면 게시물이 몇 개인지 칩 아래에 나타나요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/daily",
+  "images": ["release-notes/images/2027-01-01-daily-lead-line-390.png", "release-notes/images/2027-01-01-daily-lead-line-1440.png"]
+}

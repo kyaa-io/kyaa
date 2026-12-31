@@ -41,6 +41,8 @@ export function DailyPostItem({ post, locale, returnTo, category, figmaNode }: {
   const more = lead?.more ? t("more", lead.more) : "";
   const leadText = lead ? [lead.isAd ? t("ad") : "", lead.name, more].filter(Boolean).join(" ") : "";
   const href = dailyPostHref(post, locale, returnTo);
+  /** 카드 부품 안의 정보 줄(132:159)은 카드마다 다른 인스턴스 id 를 갖는다. */
+  const leadNode = figmaNode?.split(" ").map(node => `I${node};132:159`).join(" ");
   return <li className={styles.post} data-row="" data-daily-post={post.id} data-figma-node={figmaNode}>
     <PostItemsProvider info={info} locale={locale} hasPhoto sheetItems dailyBuy creator={{ slug: post.celebritySlug, name, image: post.celebrityImage }}>
       <div className={styles.media}>
@@ -50,11 +52,11 @@ export function DailyPostItem({ post, locale, returnTo, category, figmaNode }: {
       </div>
     </PostItemsProvider>
     {/* The picture's link already reads these words; this one only lets the line be pressed. A card with no item keeps the line's height, so a row's authors stay level. */}
-    {lead ? <Link className={styles.lead} href={href} tabIndex={-1} aria-hidden="true" data-daily-lead="">
+    {lead ? <Link className={styles.lead} href={href} tabIndex={-1} aria-hidden="true" data-daily-lead="" data-figma-node={leadNode}>
       {lead.isAd && <FanTag tone="notice" size="sm">{t("ad")}</FanTag>}
       <FanText role="label" className={styles.leadName}>{lead.name}</FanText>
       {more && <FanText role="meta" className={styles.leadMore}>{more}</FanText>}
-    </Link> : <span className={styles.lead} data-daily-lead="" />}
+    </Link> : <span className={styles.lead} data-daily-lead="" data-figma-node={leadNode} />}
     <Link className={styles.author} href={`${creatorHomeHref(post.celebritySlug)}?locale=${locale}` as Route}>
       <span className={styles.face}><CreatorAvatar slug={post.celebritySlug} src={post.celebrityImage} size={32} photos={undefined} /></span>
       <FanText role="item">{name}</FanText>

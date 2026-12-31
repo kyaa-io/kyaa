@@ -22,9 +22,9 @@ import { dailyPageSchema, type DailyCreator, type DailyPage } from "../domain/da
 import { DailyPostItem } from "./daily-post";
 import styles from "./daily.module.css";
 
-/** 시안의 얼굴·칩·카드 자리(390 106:312 · 1440 106:532). 자리마다 하나씩 견준다. */
+/** 시안의 얼굴 자리(390 106:312 · 1440 106:532)와 카드 자리(390 132:4190 · 1440 132:4577). 자리마다 하나씩 견준다. */
 const FACE_NODES = ["106:316 106:536", "106:317 106:537", "106:318 106:538"];
-const CARD_NODES = ["106:382 106:627", "106:407 106:652", "106:432 106:677", "106:457 106:702", "106:482 106:727", "106:507 106:752"];
+const CARD_NODES = ["132:4382 132:4976", "132:4416 132:5006", "132:4450 132:5040", "132:4484 132:5074", "132:4514 132:5104", "132:4544 132:5134"];
 const parsePage = (value: unknown) => dailyPageSchema.parse(value);
 /** How many pages each list had open, so going back draws the same length again and the browser can return to the same place. */
 const opened = new Map<string, number>();
@@ -85,7 +85,7 @@ export function DailyScreen({ locale, creator, category }: { locale: AppLocale; 
   const href = (slug: string | null, kind: ItemCategory | null) => `/daily?${slug ? `creator=${slug}&` : ""}${kind ? `category=${kind}&` : ""}locale=${locale}`;
   return <div className={styles.screen} data-daily-screen="">
     <div className={styles.title}><FanHeading as="h1">{t("title")}</FanHeading></div>
-    <section className={styles.intro} aria-labelledby="daily-intro" data-block="daily-intro" data-daily-intro="" data-figma-node="106:367 106:612">
+    <section className={styles.intro} aria-labelledby="daily-intro" data-block="daily-intro" data-daily-intro="" data-figma-node="132:4192 132:4579">
       <FanHeading as="h2" id="daily-intro" variant="personal-page">{t("introTitle")}</FanHeading>
       <FanText as="p" role="body">{t("introBody")}</FanText>
     </section>
@@ -101,14 +101,14 @@ export function DailyScreen({ locale, creator, category }: { locale: AppLocale; 
         items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null, category), figmaNode: "106:315 106:535" },
           ...faces.map((entry, at) => ({ key: entry.slug, name: creatorName(entry.slug, locale, entry.name), image: { slug: entry.slug, src: entry.image }, href: href(entry.slug, category), figmaNode: FACE_NODES[at] }))]} />
     </div>}
-    <div className={styles.kinds} data-figma-node="106:370 106:615">
+    <div className={styles.kinds} data-figma-node="132:4199 132:4586">
       <FanTabs variant="chip" label={t("kinds")} current={category ?? "all"} items={[{ key: "all", label: t("all"), href: href(creator, null) },
         ...dailyCategoryOrder.map(kind => ({ key: kind, label: kindName(kind, locale), href: href(creator, kind) }))]} />
     </div>
     {/* The line stays in the page on 전체 too, empty, so a screen reader hears the number when a kind is chosen. */}
-    <div role="status" className={category && total !== null ? styles.count : undefined} data-daily-count="">
+    <div role="status" className={category && total !== null ? styles.count : undefined} data-daily-count="" data-figma-node="132:4574 132:5258">
       {category && (total === undefined ? <FanSkeleton width={64} height={16} /> : total !== null && <FanText role="meta">{t("count", total)}</FanText>)}
     </div>
-    <ul className={styles.list} data-figma-node="106:381 106:626"><DailyPageCards key={list} index={0} cursor={null} locale={locale} creator={creator} category={category} returnTo={href(creator, category)} onFirstPage={onFirstPage} /></ul>
+    <ul className={styles.list} data-figma-node="132:4205 132:4592"><DailyPageCards key={list} index={0} cursor={null} locale={locale} creator={creator} category={category} returnTo={href(creator, category)} onFirstPage={onFirstPage} /></ul>
   </div>;
 }
