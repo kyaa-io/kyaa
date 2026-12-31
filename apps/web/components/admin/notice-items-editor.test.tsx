@@ -79,6 +79,7 @@ describe("admin post items editor", () => {
     fireEvent.click(await open([{ ...jacket, ...photo }]));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(fetchMock.mock.calls.map(([url]) => new URL(url, "https://admin.test").searchParams.get("images"))).toEqual(["1", "1"]);
+    expect(fetchMock.mock.calls.every(([url]) => new URL(url, "https://admin.test").searchParams.get("source") === "1")).toBe(true);
     expect(sent()[0]).toMatchObject(photo);
   });
 

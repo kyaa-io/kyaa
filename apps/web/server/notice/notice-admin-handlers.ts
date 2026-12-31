@@ -115,13 +115,17 @@ export function createNoticeListHandlers(getDeps: () => NoticeListDeps) {
 export type NoticeItemsDeps = {
   authorize: NoticeHandlerDeps["authorize"];
   repository: {
-    listItems(actor: NoticeActor, celebrityId: string, noticeId: string): Promise<unknown>;
-    saveItems(actor: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[]): Promise<unknown>;
+    listItems(actor: NoticeActor, celebrityId: string, noticeId: string, withSource: boolean): Promise<unknown>;
+    saveItems(actor: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[], withSource: boolean): Promise<unknown>;
   };
 };
-/** An editor opened before photos existed parses with a strict schema that rejects the photo keys, so only an editor that asks (`images=1`) gets them. */
+const wantsSource = (request: Request) => new URL(request.url).searchParams.get("source") === "1";
+/** Older strict editors opt in to each set of response fields independently. */
 function itemsFor(request: Request, value: unknown) {
   const data = adminItemsSchema.parse(value);
+  if (!wantsSource(request)) {
+    for (const item of data.items) delete item.sourceKind;
+  }
   if (new URL(request.url).searchParams.get("images") === "1") return data;
   return { items: data.items.map(({ imageUrl: _imageUrl, imageSourceUrl: _imageSourceUrl, ...item }) => item) };
 }
@@ -138,11 +142,11 @@ export function createNoticeItemsHandlers(getDeps: () => NoticeItemsDeps) {
   };
   return {
     GET: (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }) =>
-      run(request, context, (deps, session, ids) => deps.repository.listItems(session, ids.id, ids.noticeId).then(value => itemsFor(request, value))),
+      run(request, context, (deps, session, ids) => deps.repository.listItems(session, ids.id, ids.noticeId, wantsSource(request)).then(value => itemsFor(request, value))),
     PUT: (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }) =>
       run(request, context, async (deps, session, ids, correlationId) => {
         const input = adminItemsInputSchema.parse(await boundedJson(request, 64 * 1024));
-        return itemsFor(request, await deps.repository.saveItems(session, correlationId, ids.id, ids.noticeId, input.items));
+        return itemsFor(request, await deps.repository.saveItems(session, correlationId, ids.id, ids.noticeId, input.items, wantsSource(request)));
       }),
   };
 }

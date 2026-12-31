@@ -24,8 +24,25 @@ returns jsonb language sql immutable set search_path='' as $$
     || case when p_admin and i.image_source_url is not null then jsonb_build_object('imageSourceUrl',i.image_source_url) else '{}'::jsonb end
 $$;
 
-create or replace function public.save_notice_items(p_actor_app_user_id uuid, p_actor_admin_allowlist_id uuid, p_correlation_id uuid,
-  p_celebrity_id uuid, p_notice_id uuid, p_items jsonb)
+-- Replace the signatures atomically so calls without the option are unambiguous.
+drop function public.read_admin_notice_items(uuid, uuid, uuid, uuid);
+drop function public.save_notice_items(uuid, uuid, uuid, uuid, uuid, jsonb);
+
+create function public.read_admin_notice_items(p_actor_app_user_id uuid, p_actor_admin_allowlist_id uuid, p_celebrity_id uuid, p_notice_id uuid, p_with_source boolean default false)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+  perform public.assert_channel_reader(p_actor_app_user_id, p_actor_admin_allowlist_id, p_celebrity_id);
+  if not exists (select 1 from public.celebrity_notices where id = p_notice_id and celebrity_id = p_celebrity_id) then
+    raise exception 'NOTICE_ITEMS_NOT_FOUND' using errcode = 'P0002';
+  end if;
+  return jsonb_build_object('items', (select coalesce(jsonb_agg(
+    case when p_with_source then public.notice_item_json(i, true)
+         else public.notice_item_json(i, true) - 'sourceKind' end order by i.sort_order, i.created_at), '[]'::jsonb)
+    from public.notice_items i where i.notice_id = p_notice_id));
+end $$;
+
+create function public.save_notice_items(p_actor_app_user_id uuid, p_actor_admin_allowlist_id uuid, p_correlation_id uuid,
+  p_celebrity_id uuid, p_notice_id uuid, p_items jsonb, p_with_source boolean default false)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
   v_before jsonb;
@@ -95,8 +112,18 @@ begin
   insert into public.audit_logs(actor_app_user_id, actor_admin_allowlist_id, action, entity_type, entity_id, correlation_id, before_after_summary)
     values (p_actor_app_user_id, p_actor_admin_allowlist_id, 'notice.items.saved', 'celebrity_notice', p_notice_id::text, p_correlation_id,
       jsonb_build_object('before', jsonb_array_length(v_before), 'after', jsonb_array_length(v_after)));
+  -- Revisions always retain the source. Only filter the response to an older editor.
+  if p_with_source is not true then
+    select coalesce(jsonb_agg(value - 'sourceKind' order by ordinality), '[]'::jsonb)
+      into v_after from jsonb_array_elements(v_after) with ordinality;
+  end if;
   return jsonb_build_object('items', v_after);
 end $$;
+
+revoke all on function public.read_admin_notice_items(uuid, uuid, uuid, uuid, boolean) from public, anon, authenticated;
+revoke all on function public.save_notice_items(uuid, uuid, uuid, uuid, uuid, jsonb, boolean) from public, anon, authenticated;
+grant execute on function public.read_admin_notice_items(uuid, uuid, uuid, uuid, boolean) to service_role;
+grant execute on function public.save_notice_items(uuid, uuid, uuid, uuid, uuid, jsonb, boolean) to service_role;
 
 notify pgrst, 'reload schema';
 commit;

@@ -21,12 +21,12 @@ describe("admin post items", () => {
     const { api, repository, authorize } = handlers();
     expect((await api.GET(new Request("https://admin.test/items", { headers: { authorization: "Bearer t" } }), context)).status).toBe(200);
     expect(authorize).toHaveBeenCalledWith(expect.objectContaining({ authorization: "Bearer t", celebrityId: channel }));
-    expect(repository.listItems).toHaveBeenCalledWith(expect.objectContaining({ appUserId }), channel, notice);
+    expect(repository.listItems).toHaveBeenCalledWith(expect.objectContaining({ appUserId }), channel, notice, false);
   });
   it("replaces the list with the checked input", async () => {
     const { api, repository } = handlers();
     expect((await api.PUT(put({ items: [item] }), context)).status).toBe(200);
-    expect(repository.saveItems).toHaveBeenCalledWith(expect.objectContaining({ appUserId }), expect.any(String), channel, notice, [expect.objectContaining({ name: "재킷", brand: null, linkUrl: null })]);
+    expect(repository.saveItems).toHaveBeenCalledWith(expect.objectContaining({ appUserId }), expect.any(String), channel, notice, [expect.objectContaining({ name: "재킷", brand: null, linkUrl: null })], false);
   });
   it("refuses a public item without the creator's confirmation and unknown fields", async () => {
     const { api, repository } = handlers();
@@ -58,6 +58,25 @@ describe("admin post items", () => {
       all.repository.saveItems.mockResolvedValue({ items: [{ ...stored, ...photo }] });
       return all;
     };
+
+    it("serves a creator row to strict pre-source editors on GET and PUT", async () => {
+      const { api, repository } = handlers();
+      const row = { ...stored, ...photo, sourceKind: "creator", creatorConfirmedNote: "Test evidence" };
+      repository.listItems.mockResolvedValue({ items: [row] });
+      repository.saveItems.mockResolvedValue({ items: [row] });
+      const oldSchema = adminItemSchema.omit({ sourceKind: true }).strict();
+      for (const query of ["?images=1", "?images=1&source=1"]) {
+        const read = await (await api.GET(new Request("https://admin.test/items" + query), context)).json();
+        const saved = await (await api.PUT(put({ items: [item] }, query), context)).json();
+        const requested = query.includes("source=1");
+        expect(repository.listItems.mock.calls.at(-1)?.at(-1)).toBe(requested);
+        expect(repository.saveItems.mock.calls.at(-1)?.at(-1)).toBe(requested);
+        for (const response of [read, saved]) {
+          if (requested) expect(response.items[0]).toEqual(row);
+          else expect(oldSchema.parse(response.items[0])).toEqual({ ...stored, ...photo, creatorConfirmedNote: "Test evidence" });
+        }
+      }
+    });
 
     it("are left out for an editor that does not ask, on read and on save", async () => {
       const { api } = setup();

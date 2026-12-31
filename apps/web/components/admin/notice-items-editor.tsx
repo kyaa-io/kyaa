@@ -32,7 +32,7 @@ function firstProblem(drafts: readonly Draft[]): { row: number; field: "name" | 
  * A row is public only after publication review. A row left out of the list on save is removed. */
 export function NoticeItemsEditor({ celebrityName, celebrityId, noticeId, apiBase, canEdit, locale, getAccessToken }: { celebrityName: string; celebrityId: string; noticeId: string; apiBase: string; canEdit: boolean; locale: "ko" | "en"; getAccessToken: () => Promise<string | null> }) {
   const t = noticeItemsEditorCopy(locale);
-  const url = `${apiBase}/${celebrityId}/notices/${noticeId}/items?images=1`;
+  const url = `${apiBase}/${celebrityId}/notices/${noticeId}/items?images=1&source=1`;
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
