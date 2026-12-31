@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "widths": [
+    390,
+    1440
+  ],
+  "roles": {
+    "container": ".stats, .hero__frame, .panel",
+    "card": ".card, .stat, .service",
+    "action": ".btn, .pill, .round, button",
+    "primary": ".btn",
+    "heading": "h1, h2, h3",
+    "body": "p, li",
+    "ignore": ".sr-only, .skip-link"
+  },
+  "rules": {
+    "cta-align": {
+      "maxOffset": 2,
+      "capWidth": 320
+    },
+    "cta-gap": {
+      "min": 12,
+      "minSmall": 8
+    },
+    "touch-size": {
+      "min": 44
+    },
+    "overflow": {},
+    "image-ratio": {
+      "tolerance": 0.03
+    },
+    "type-hierarchy": {},
+    "card-row": {
+      "tolerance": 1
+    },
+    "text-overlap": {},
+    "digit-baseline": {}
+  },
+  "screens": [
+    {
+      "id": "landing",
+      "path": "/",
+      "sources": [
+        "index.html",
+        "styles.css",
+        "app.js"
+      ]
+    }
+  ],
+  "allow": [
+    {
+      "rule": "text-overlap",
+      "screen": "landing",
+      "match": "article.card > p.count × img",
+      "reason": "False positive: the count sits on its own opaque pill over the photo. Remove when IMPROVE-RENDERLINT-OPAQUE-TEXT-0101 is installed",
+      "until": "2027-01-08"
+    },
+    {
+      "rule": "touch-size",
+      "screen": "landing",
+      "match": "[data-outbound-placement].link",
+      "reason": "R7 shows the next item peeking at the edge of a sideways strip; it is full size once swiped into view",
+      "until": "2027-06-27"
+    },
+    {
+      "rule": "touch-size",
+      "screen": "landing",
+      "match": ".shot",
+      "reason": "R7 shows the next item peeking at the edge of a sideways strip; it is full size once swiped into view",
+      "until": "2027-06-27"
+    },
+    {
+      "rule": "touch-size",
+      "screen": "landing",
+      "match": "hankyung.com (opens",
+      "reason": "R7 shows the next item peeking at the edge of a sideways strip; it is full size once swiped into view",
+      "until": "2027-06-27"
+    }
+  ]
+}

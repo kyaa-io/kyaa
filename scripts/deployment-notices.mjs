@@ -198,8 +198,8 @@ export function checkNotes(base, head, pullRequest = false) {
               (meta.tool === 'local-login' && !loopback)) ||
           !Number.isFinite(Date.parse(meta.capturedAt)) || createHash('sha256').update(png).digest('hex') !== meta.sha256)
         throw new Error('INVALID_CAPTURE_RECEIPT: ' + path);
-      // 정적 사이트 캡처는 커밋된 파일 그대로를 띄운 화면이라 예시 데이터 안내 문장을 요구하지 않는다.
-      local ||= loopback && !site;
+      // 정적 사이트 캡처는 커밋된 파일 그대로를 띄운 화면이라 예시 데이터 안내 문장을 요구하지 않는다. 영수증에 mock(고정 응답) 표시가 있으면 요구한다.
+      local ||= site ? meta.mock !== undefined : loopback;
     }
     if (note.images?.length && (changes.filter(line => line === disclosure).length !== Number(local) ||
         changes.some(line => line !== disclosure && /(?:예시|로컬).*화면|화면.*(?:예시|로컬)/.test(line))))

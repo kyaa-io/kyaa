@@ -116,6 +116,8 @@ for (const { name, receipt = {}, size = [1440, 900], tree = 'head', changes = []
   { name: 'rejects a static site receipt without a capture time', receipt: { capturedAt: undefined }, error: 'INVALID_CAPTURE_RECEIPT' },
   { name: 'rejects a site-shot receipt renamed to an app tool', receipt: { tool: 'local-login' }, error: 'INVALID_CAPTURE_RECEIPT' },
   { name: 'rejects the sample-data sentence on a static site capture', changes: [localDisclosure], error: 'INVALID_CAPTURE_DISCLOSURE' },
+  { name: 'accepts a static site capture with made-up answers that says so', receipt: { mock: { file_sha256: 'e'.repeat(64) } }, changes: [localDisclosure] },
+  { name: 'requires the sample-data sentence for a static site capture with made-up answers', receipt: { mock: { file_sha256: 'e'.repeat(64) } }, error: 'INVALID_CAPTURE_DISCLOSURE' },
 ]) {
   test(`CLI check ${name}`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'notice-site-capture-'));
