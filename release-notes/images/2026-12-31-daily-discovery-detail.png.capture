@@ -1,1 +1,1 @@
-{"tool":"local-login","url":"http://localhost:3131/c/knowingstudy/notices/lifestyle-demo-1223","mode":"guest","capturedAt":"2026-12-31T12:28:55.027Z","sha256":"c356d85b255680b949c81e30e65af8466f41d94b279600fba7aca6360a018365","appFlags":{"KYAA_DAILY_TAB":"true"}}
+{"tool":"local-login","url":"http://localhost:3131/daily","mode":"guest","capturedAt":"2026-12-31T12:59:04.642Z","sha256":"59f7e8ec208603b66cae16639b5abf44a0e65ddd5b883568c9c3dfcde68cbf96","appFlags":{"CHEMI_ASK_AI":"false","CHEMI_TAB":"true","KYAA_DAILY_TAB":"true"}}
