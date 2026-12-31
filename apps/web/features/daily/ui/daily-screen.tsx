@@ -85,30 +85,32 @@ export function DailyScreen({ locale, creator, category }: { locale: AppLocale; 
   const href = (slug: string | null, kind: ItemCategory | null) => `/daily?${slug ? `creator=${slug}&` : ""}${kind ? `category=${kind}&` : ""}locale=${locale}`;
   return <div className={styles.screen} data-daily-screen="">
     <div className={styles.title}><FanHeading as="h1">{t("title")}</FanHeading></div>
-    <section className={styles.intro} aria-labelledby="daily-intro" data-block="daily-intro" data-daily-intro="" data-figma-node="132:3043 132:3428 132:4192 132:4579 132:6094 132:6181">
-      <FanHeading as="h2" id="daily-intro" variant="personal-page">{t("introTitle")}</FanHeading>
-      <FanText as="p" role="body">{t("introBody")}</FanText>
-    </section>
+    <div className={`${styles.introRow} ${styles.full}`} data-figma-node="132:3043 132:3428 132:4192 132:4579 132:6094 132:6181">
+      <section className={styles.intro} aria-labelledby="daily-intro" data-block="daily-intro" data-daily-intro="">
+        <FanHeading as="h2" id="daily-intro" variant="personal-page">{t("introTitle")}</FanHeading>
+        <FanText as="p" role="body">{t("introBody")}</FanText>
+      </section>
+    </div>
     {/* 390 은 얼굴 28 칩 한 줄, 768부터는 얼굴 줄. 한쪽은 CSS 로 감춰 읽기 도구에도 하나만 남는다. */}
-    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.faces} data-figma-node="132:3045 132:4194 132:6096">
+    {(!Array.isArray(creators) || creators.length > 1) && <div className={`${styles.faces} ${styles.full}`} data-figma-node="132:3045 132:4194 132:6096">
       {creators === null ? <FanSkeleton shape="block" height={44} /> : <FanTabs variant="chip" label={t("title")} current={creator ?? "all"} items={[{ key: "all", label: t("all"), href: href(null, category) },
         ...faces.map(entry => ({ key: entry.slug, href: href(entry.slug, category), label: <span className={styles.faceChip}>
           <CreatorAvatar slug={entry.slug} src={entry.image} size={28} photos={undefined} />{creatorName(entry.slug, locale, entry.name)}
         </span> }))]} />}
     </div>}
-    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.rail} data-figma-node="132:3430 132:4581 132:6183">
+    {(!Array.isArray(creators) || creators.length > 1) && <div className={`${styles.rail} ${styles.full}`} data-figma-node="132:3430 132:4581 132:6183">
       <FanAvatarRail locale={locale} label={t("title")} current={creator ?? "all"} loading={creators === null ? 3 : 0}
         items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null, category), figmaNode: "106:315 106:535" },
           ...faces.map((entry, at) => ({ key: entry.slug, name: creatorName(entry.slug, locale, entry.name), image: { slug: entry.slug, src: entry.image }, href: href(entry.slug, category), figmaNode: FACE_NODES[at] }))]} />
     </div>}
-    <div className={styles.kinds} data-figma-node="132:3050 132:3435 132:4199 132:4586 132:6101 132:6188">
+    <div className={`${styles.kinds} ${styles.full}`} data-figma-node="132:3050 132:3435 132:4199 132:4586 132:6101 132:6188">
       <FanTabs variant="chip" label={t("kinds")} current={category ?? "all"} items={[{ key: "all", label: t("all"), href: href(creator, null) },
         ...dailyCategoryOrder.map(kind => ({ key: kind, label: kindName(kind, locale), href: href(creator, kind) }))]} />
     </div>
     {/* The line stays in the page on 전체 too, empty, so a screen reader hears the number when a kind is chosen. */}
-    <div role="status" className={category && total !== null ? styles.count : undefined} data-daily-count="" data-figma-node="132:4574 132:5258">
+    <div role="status" className={category && total !== null ? `${styles.count} ${styles.full}` : undefined} data-daily-count="" data-figma-node="132:4574 132:5258">
       {category && (total === undefined ? <FanSkeleton width={64} height={16} /> : total !== null && <FanText role="meta">{t("count", total)}</FanText>)}
     </div>
-    <ul className={styles.list} data-figma-node="132:3056 132:3441 132:4205 132:4592 132:6175 132:6194"><DailyPageCards key={list} index={0} cursor={null} locale={locale} creator={creator} category={category} returnTo={href(creator, category)} onFirstPage={onFirstPage} /></ul>
+    <ul className={`${styles.list} ${styles.full}`} data-figma-node="132:3056 132:3441 132:4205 132:4592 132:6175 132:6194"><DailyPageCards key={list} index={0} cursor={null} locale={locale} creator={creator} category={category} returnTo={href(creator, category)} onFirstPage={onFirstPage} /></ul>
   </div>;
 }

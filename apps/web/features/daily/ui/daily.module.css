@@ -1,7 +1,10 @@
 /* 일상 탭. 시안 s79RelFmx3tDgvQk2vufDu 106:3 (390 106:312 · 1440 106:532). 좌우 끝선은 셸의 여백을 따른다. */
 .screen { min-width: 0; padding-bottom: var(--space-12); }
 .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.intro { display: grid; gap: var(--space-2); margin-top: var(--space-3); padding: var(--fan-card-pad); border-radius: var(--radius-card); background: var(--color-accent-soft); }
+/* 시안의 구역은 화면 폭 전체이고 좌우 여백이 그 안에 있다. */
+.screen .full { margin-inline: var(--fan-shell-bleed, 0); padding-inline: var(--shell-inset, 0); }
+.introRow { padding-top: var(--space-3); }
+.intro { display: grid; gap: var(--space-2); padding: var(--fan-card-pad); border-radius: var(--radius-card); background: var(--color-accent-soft); }
 .intro > p { margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
 /* 390: 목록 머리는 케미 탭 크기(제목 18/700, 설명 13/18, 크리에이터는 얼굴 28 칩, Figma 118:40). */
 @media (width < 48rem) {
@@ -54,7 +57,7 @@
   }
 }
 @media (min-width: 48rem) {
-  .intro { margin-top: var(--space-5); }
+  .introRow { padding-top: var(--space-5); }
   .faces { display: none; }
   .rail { display: block; padding-block: var(--space-5) var(--space-4); }
   .kinds { padding-bottom: var(--space-4); }
