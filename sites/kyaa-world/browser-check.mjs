@@ -786,8 +786,10 @@ for (const press of ['tap', 'Enter']) {
   const open = async (reducedMotion, trend = 'ok', viewport = { width: 1440, height: 900 }) => {
     const explorer = { trend, trendGate: null, historyGate: null, fromBlocks: [] };
     const context = await browser.newContext({ viewport, reducedMotion });
-    await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+    await context.route('**/api/live-dashboard', (route) => route.fulfill(explorer.down ? json({}, 500) : json(dashboard)));
     await context.route('**/live/stats-monthly.json', (route) => route.fulfill(json({ monthlyActiveWallets: 4064, aggregatedAt: new Date().toISOString() })));
+    // Every ring the Live dot sends out, as it starts.
+    await context.addInitScript(() => { window.rings = []; document.addEventListener('animationstart', (event) => { if (event.animationName === 'beacon') window.rings.push(event.target.getAnimations().map((a) => [a.effect.getTiming().iterations, a.effect.getTiming().duration])); }, true); });
     let block = 0x2b1b290;
     await context.route('https://sepolia-explorer.giwa.io/**', async (route) => {
       const url = route.request().url();
@@ -872,9 +874,25 @@ for (const press of ['tap', 'Enter']) {
   assert.deepEqual(dress, { live: 0, liveWeight: '400', names: 1, giwa: 1, builtOn: false, copyright: 0, text: '© 2027 KYAA Protocol' });
   // A tile has its chart or its pattern, never both.
   assert.deepEqual(await totalTile(page), DRAWN);
-  // The Live dot sends out one ring for a new block, never a loop, and nothing of the tiles moves when no figure changed.
-  const ring = await page.waitForFunction(() => { const rings = document.querySelector('.live__dot').getAnimations({ subtree: true }); return rings.length ? rings.map((a) => [a.animationName, a.effect.getTiming().iterations, a.effect.getTiming().duration]) : null; });
-  assert.deepEqual(await ring.jsonValue(), [['beacon', 1, 600]]);
+  // The Live dot sends out one short ring when the figures connect, never for the blocks after it, and nothing of the
+  // tiles moves when no figure changed.
+  const rings = () => page.evaluate(() => window.rings);
+  const nextBlock = async () => { const seen = await page.locator('#stats-block').textContent(); await page.waitForFunction((before) => document.querySelector('#stats-block').textContent !== before, seen); };
+  await page.waitForFunction(() => window.rings.length);
+  await nextBlock();
+  await nextBlock();
+  assert.deepEqual(await rings(), [[[1, 200]]]);
+  // It connects again after the figures could not be confirmed: one more.
+  explorer.down = true;
+  await setVisibility(page, 'hidden');
+  await setVisibility(page, 'visible');
+  await page.locator('#stats[data-state="stale"]').waitFor();
+  explorer.down = false;
+  await setVisibility(page, 'hidden');
+  await setVisibility(page, 'visible');
+  await page.waitForFunction(() => window.rings.length === 2);
+  await nextBlock();
+  assert.equal((await rings()).length, 2);
   await page.waitForTimeout(1500);
   assert.deepEqual(await page.locator('.stats__tiles').evaluate((node) => node.getAnimations({ subtree: true }).length), 0);
   // The line was drawn, and then the older hub cannot be read again (the tab comes back, so both counts run again as

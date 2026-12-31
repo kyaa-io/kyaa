@@ -130,6 +130,9 @@ function tick() {
 // could pass for the newest without being it: no answer, the stats off screen, the tab hidden.
 const blockEl = document.getElementById('stats-block');
 const liveDot = stats.querySelector('.live__dot');
+let ringDue = false; // set when the figures connect, or connect again after they could not be confirmed
+// A ring that ran is taken away, or a pause and resume would run it again.
+liveDot.addEventListener('animationend', (event) => event.target.remove());
 let onScreen = false;
 let blockVisit = null;
 let cleared = 0; // counts removals, so an answer asked for before one is dropped
@@ -160,8 +163,9 @@ async function watchBlock() {
         const last = 'empty' in blockEl.dataset ? null : blockEl.textContent;
         blockEl.textContent = `GIWA block ${formatCount(block)}`;
         delete blockEl.dataset.empty;
-        // A ring goes out from the Live dot for each new block, once (styles.css).
-        if (blockEl.textContent !== last) liveDot.replaceChildren(document.createElement('i'));
+        // One ring goes out from the Live dot with the first block of a connection (styles.css).
+        if (ringDue) liveDot.replaceChildren(document.createElement('i'));
+        ringDue = false;
         rollDigits(blockEl, last);
       }
     }
@@ -323,6 +327,7 @@ async function refresh() {
   if (!snapshot || !isNewerOrSameSnapshot(snapshot, newest)) return markStale();
   newest = snapshot;
   paint(snapshot);
+  ringDue ||= stats.dataset.state !== 'live';
   stats.dataset.state = 'live';
   checkedAt = Date.now();
   statsPause.hidden = false;

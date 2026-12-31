@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "kyaa 소개 페이지 통계 칸의 작은 그래프가 칸 아래쪽에 붙지 않고 여백을 두고 서요.",
+    "통계 숫자가 바뀔 때의 반응이 빨라졌고, Live 점은 처음 연결되거나 끊겼다가 다시 연결될 때만 퍼져요.",
+    "안내 사진은 GIWA에 연결하지 않고 찍어서 그래프 자리가 비어 있어요."
+  ],
+  "path": "/",
+  "images": ["release-notes/images/2026-12-31-kyaa-world-stats-finish-desktop.png"]
+}

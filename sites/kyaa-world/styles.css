@@ -122,9 +122,10 @@
   --kwc-footer-side: max(var(--kw-page-margin), calc((100% - var(--kwc-page-max)) / 2 + var(--kw-page-margin)));
   --kwc-social-bleed: -12px;
   --kwc-logo-bleed: -8px;
-  --kwc-roll-duration: 0.6s;
+  /* A change answers in --motion-slow of DESIGN.md (200ms); only the first coming in of a figure takes longer. */
+  --kwc-roll-duration: 0.2s;
   --kwc-roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --kwc-beat-duration: 0.6s;
+  --kwc-beat-duration: 0.2s;
   --kwc-enter-duration: 0.6s;
   /* The four tones of the figures' icons and charts: the tile colours, dark enough to read on them (8-2 E12). */
   --kwc-tone-pink: #c2185b;
@@ -133,6 +134,9 @@
   /* The red of the GIWA brand kit (GIWA_Symbol_Red). */
   --kwc-giwa-red: #ff0000;
   --kwc-stat-icon: 28px;
+  /* A tile's padding, and the same less its border: what its chart stands on. */
+  --kwc-stat-pad: var(--space-4);
+  --kwc-stat-foot: calc(var(--kwc-stat-pad) - var(--kw-border-strong));
   /* Beside its icon in half a phone the number is 28, not the 32 of --kw-number-size. */
   --kwc-stat-number: 28px;
   /* What stands above a chart: the tile's 16, the number, the name and two gaps of 4. */
@@ -180,6 +184,7 @@
     --kwc-tile-height: 112px;
     --kwc-stat-icon: 20px;
     --kwc-stat-words: 66px;
+    --kwc-stat-pad: var(--space-3);
     --kwc-service-height: 44px;
     --kwc-stem: 20px;
     --kwc-panel-height: 348px;
@@ -336,7 +341,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stats__tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
 .stats__tiles > li { position: relative; min-width: 0; }
 /* The figure's own icon beside it, its name under both, and the chart or the pattern along the bottom. */
-.stat { position: relative; overflow: hidden; height: 100%; border: var(--kw-border-strong) solid transparent; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--kwc-tile-height); padding: calc(var(--space-4) - var(--kw-border-strong)); border-radius: var(--radius-card); }
+.stat { position: relative; overflow: hidden; height: 100%; border: var(--kw-border-strong) solid transparent; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--kwc-tile-height); padding: var(--kwc-stat-foot); border-radius: var(--radius-card); }
 .stat--pink { background: linear-gradient(135deg, var(--kw-tint-pink) 40%, var(--kw-bg-service-pink)); }
 .stat--lavender { background: linear-gradient(135deg, var(--kw-tint-lavender) 40%, var(--kw-bg-service-lavender)); }
 .stat--butter { background: linear-gradient(135deg, var(--kw-tint-butter) 40%, var(--kw-bg-pill) 160%); }
@@ -359,7 +364,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stat__art--monthly { background-image: url(/assets/pattern-monthly.svg); }
 .stat__art--passports { background-image: url(/assets/pattern-passports.svg); }
 .stat:not(:has(.stat__chart > path)) > .stat__art { opacity: 0.4; }
-.stat > .stat__chart { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - var(--kwc-stat-words)); overflow: visible; }
+/* The chart stands on the tile's own padding, clear of its round corners. */
+.stat > .stat__chart { position: absolute; left: 0; right: 0; bottom: var(--kwc-stat-foot); width: 100%; height: calc(100% - var(--kwc-stat-words) - var(--kwc-stat-foot)); overflow: visible; }
 .stat--pink .stat__chart { color: var(--kwc-tone-pink); }
 .stat--lavender .stat__chart { color: var(--kwc-tone-lavender); }
 .stat--mint .stat__chart { color: var(--kwc-tone-mint); }
@@ -717,7 +723,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
      its own under the name, and starts below it. */
   .stat__range { display: none; }
   .stat:has([data-chart="total"] > path) .stat__range { display: block; grid-column: 1 / -1; }
-  .stat > .stat__chart[data-chart="total"] { height: calc(100% - var(--kwc-stat-words) - var(--fan-metadata-leading)); }
+  .stat > .stat__chart[data-chart="total"] { height: calc(100% - var(--kwc-stat-words) - var(--kwc-stat-foot) - var(--fan-metadata-leading)); }
 }
 
 /* Below 1280 the PC title is the section title size: 58px would be larger than the frame had at these widths. */
@@ -779,7 +785,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .stats__head { flex-direction: column-reverse; justify-content: flex-start; gap: var(--space-2); }
   .stats__head .live { min-height: 0; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
   .stats__lead { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); text-wrap: balance; }
-  .stat { column-gap: var(--space-1); padding: calc(var(--space-3) - var(--kw-border-strong)) calc(var(--space-2) - var(--kw-border-strong)); }
+  .stat { column-gap: var(--space-1); padding: var(--kwc-stat-foot) calc(var(--space-2) - var(--kw-border-strong)); }
   .stat::after { top: var(--space-2); right: var(--space-2); }
   .stat__label { grid-column: 1 / -1; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
   .stat__value { font-size: var(--kwc-stat-number); line-height: var(--kwc-stat-number); }
@@ -912,7 +918,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .wave .section__title .br-m { display: none; }
   /* No height to spare for a line of its own: the span stands in the empty corner over the start of the line, which is 8 lower. */
   .stat:has([data-chart="total"] > path) .stat__range { height: 0; }
-  .stat > .stat__chart[data-chart="total"] { height: calc(100% - var(--kwc-stat-words) - var(--space-2)); }
+  .stat > .stat__chart[data-chart="total"] { height: calc(100% - var(--kwc-stat-words) - var(--kwc-stat-foot) - var(--space-2)); }
   .ecosystem { --kw-section-head-gap: var(--space-4); }
   .layer--root, .layer--proof { padding-block: 0; gap: 0; }
   .layer--base { padding-block: 0 var(--space-1); gap: 0; }
