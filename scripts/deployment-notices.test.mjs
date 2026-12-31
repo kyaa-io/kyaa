@@ -177,6 +177,31 @@ test('plain Korean message includes exact change, approved link and Korean compl
   assert.throws(() => formatNotice([], status.created_at), /RELEASE_NOTE_REQUIRED/);
 });
 
+for (const serverImports of [false, true]) {
+  test(serverImports ? 'a server-imported script still requires a notice' : 'a manual canary-only change needs no notice', () => {
+    const cwd = process.cwd(), dir = mkdtempSync(join(tmpdir(), 'notice-canary-'));
+    const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
+    try {
+      process.chdir(dir);
+      git('init', '-q'); git('config', 'user.name', 'Test'); git('config', 'user.email', 'test@example.invalid');
+      mkdirSync('scripts');
+      const file = 'scripts/verify-websocket-canary.mjs';
+      writeFileSync(file, 'export const limit = 1;');
+      if (serverImports) {
+        mkdirSync('apps/web/server', { recursive: true });
+        writeFileSync('apps/web/server/index.mjs', `import { limit } from '../../../${file}';`);
+      }
+      git('add', '.'); git('commit', '-qm', 'base');
+      const base = git('rev-parse', 'HEAD');
+      writeFileSync(file, 'export const limit = 2;');
+      git('commit', '-qam', 'change script only');
+      const head = git('rev-parse', 'HEAD');
+      if (serverImports) assert.throws(() => checkNotes(base, head), /RELEASE_NOTE_REQUIRED/);
+      else assert.deepEqual(checkNotes(base, head), []);
+    } finally { process.chdir(cwd); rmSync(dir, { recursive: true, force: true }); }
+  });
+}
+
 test('real git range requires newly added immutable note files', () => {
   const cwd = process.cwd(), dir = mkdtempSync(join(tmpdir(), 'byus-notice-check-'));
   const git = (...args) => execFileSync(process.env.GIT_EXECUTABLE || 'git', args, { cwd: dir, encoding: 'utf8' }).trim();

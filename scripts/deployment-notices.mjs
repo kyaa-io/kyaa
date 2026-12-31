@@ -39,6 +39,19 @@ const NOTE_FILE = /^release-notes\/[a-z0-9-]+\.json$/;
 // until their hold is removed; the first production release after that removal sends them. DEV notices ignore holds.
 export const NOTICE_HOLDS_PATH = 'scripts/deployment-notice-holds.json';
 
+// Only reviewed, unbundled checks qualify. Never exempt scripts by filename prefix.
+function isCheckOnlyScript(file, head) {
+  if (file !== 'scripts/verify-websocket-canary.mjs') return false;
+  try {
+    git('grep', '-l', '-F', '-e', 'verify-websocket-canary', '-e', 'security:ws-canary',
+      head, '--', 'apps/', 'packages/', 'sites/');
+    return false;
+  } catch (error) {
+    if (error.status === 1) return true; // git grep found no references
+    throw error;
+  }
+}
+
 function readNoteEntries(base, head) {
   if (!SHA.test(base) || !SHA.test(head)) throw new Error('INVALID_COMMIT');
   git('merge-base', '--is-ancestor', base, head);
@@ -50,10 +63,10 @@ function readNoteEntries(base, head) {
     return { file, note: validateNote(JSON.parse(git('show', `${head}:${file}`))) };
   });
   validateImages(head, notes.map(entry => entry.note));
-  const changedFiles = git('diff', '--name-only', base, head).split('\n');
+  const changedFiles = git('diff', '--name-only', '--no-renames', base, head).split('\n');
   const runtimeChanged = changedFiles.some(file =>
     /^(apps\/|sites\/kyaa-wave\/|scripts\/|supabase\/migrations\/|contracts\/src\/|\.github\/workflows\/|package(?:-lock)?\.json$|vercel\.json$)/.test(file) &&
-    file !== NOTICE_HOLDS_PATH && file !== 'scripts/deployment-notices.mjs' &&
+    file !== NOTICE_HOLDS_PATH && file !== 'scripts/deployment-notices.mjs' && !isCheckOnlyScript(file, head) &&
     !/(?:\.(?:test|spec)\.|\.md$|(?:^|\/)(?:tests?|e2e|__tests__)\/)/.test(file));
   if (!notes.length && runtimeChanged && !pendingRecordNotes(base).length) throw new Error('RELEASE_NOTE_REQUIRED');
   return notes;
