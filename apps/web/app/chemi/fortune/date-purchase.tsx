@@ -111,6 +111,7 @@ export function DatePurchase({
     <section id="fortune-date" className={`${styles.panel} ${styles.purchase}`}>
       <FanHeading as="h2">{uiText("anotherDate")}{standardPrice !== undefined && <> · <MileageAmount value={standardPrice} locale={locale} /></>}</FanHeading>
       <BirthDateField
+        align="center"
         label={uiText("date")}
         value={text}
         onChange={reset}

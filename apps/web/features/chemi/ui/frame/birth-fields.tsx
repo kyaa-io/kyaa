@@ -19,7 +19,7 @@ export function timeLabel(time: BirthTime, copy: MyBirthCopy) {
 
 /** 생년월일: 숫자 8자리를 치면 점이 붙고, 비어 있는 동안(자리표시자)은 body 400, 값이 들어가면 item 700으로 바뀐다. '휠로 고르기'로 같은 값을 휠에서 고른다. 오류는 입력 아래 한 줄.
  * 생일이 아닌 날짜(운세를 볼 날짜)는 `wheel`로 휠의 제목·해 범위를 준다. */
-export function BirthDateField({ label, value, onChange, error, copy, autoFocus, wheel, disabled }: Readonly<{
+export function BirthDateField({ label, value, onChange, error, copy, autoFocus, wheel, disabled, align = "start" }: Readonly<{
   label: string;
   value: string;
   onChange: (text: string) => void;
@@ -28,9 +28,11 @@ export function BirthDateField({ label, value, onChange, error, copy, autoFocus,
   autoFocus?: boolean;
   wheel?: DateWheelRange;
   disabled?: boolean;
+  align?: "start" | "center";
 }>) {
   const id = useId();
   const [picker, setPicker] = useState<BirthPickerTarget | null>(null);
+  const alignedClass = align === "center" ? ` ${styles.centeredText}` : "";
   return <div className={styles.field}>
     <div className={styles.label}>
       <FanText role="label"><label htmlFor={id}>{label}</label></FanText>
@@ -39,7 +41,7 @@ export function BirthDateField({ label, value, onChange, error, copy, autoFocus,
     <FanText as="div" role={value ? "item" : "body"}>
     <input
       id={id}
-      className={styles.input}
+      className={`${styles.input}${alignedClass}`}
       type="text"
       inputMode="numeric"
       autoComplete={wheel ? "off" : "bday"}
@@ -53,7 +55,7 @@ export function BirthDateField({ label, value, onChange, error, copy, autoFocus,
       onChange={(event) => onChange(formatBirthDigits(event.target.value))}
     />
     </FanText>
-    {error ? <FanText as="p" role="meta" className={styles.error} id={`${id}-error`}>{error}</FanText> : null}
+    {error ? <FanText as="p" role="meta" className={`${styles.error}${alignedClass}`} id={`${id}-error`}>{error}</FanText> : null}
     <BirthPicker target={picker} copy={copy} onClose={() => setPicker(null)} />
   </div>;
 }
