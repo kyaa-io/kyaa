@@ -49,6 +49,13 @@
   ],
   "allow": [
     {
+      "rule": "text-overlap",
+      "screen": "landing",
+      "match": "article.card > p.count × img",
+      "reason": "False positive: the count sits on its own opaque pill over the photo. Remove when IMPROVE-RENDERLINT-OPAQUE-TEXT-0101 is installed",
+      "until": "2027-01-08"
+    },
+    {
       "rule": "touch-size",
       "screen": "landing",
       "match": "[data-outbound-placement].link",
