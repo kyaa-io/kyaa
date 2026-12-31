@@ -5,7 +5,7 @@
 -- Same arguments, rows, order and JSON. Each replace is asserted so a changed definition fails the migration
 -- instead of leaving a read unpatched. A definition that already has the change is left as it is, so the file
 -- can be run again when the result of a commit was not received. create or replace (via the stored definition) keeps the grants.
--- Rollback: supabase/rollback/20270120632000_creator_feed_own_rows.sql.
+-- Rollback: supabase/rollback/20270120635000_creator_feed_own_rows.sql.
 begin;
 set local lock_timeout='5s';
 

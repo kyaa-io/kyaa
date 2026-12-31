@@ -1,4 +1,4 @@
--- Removes the scan restriction and the build-once subqueries added by 20270120632000_creator_feed_own_rows.sql (reads return the same rows, slower).
+-- Removes the scan restriction and the build-once subqueries added by 20270120635000_creator_feed_own_rows.sql (reads return the same rows, slower).
 begin;
 set local lock_timeout='5s';
 
