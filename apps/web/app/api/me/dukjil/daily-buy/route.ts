@@ -1,3 +1,5 @@
+import { loadServerEnv } from "@/server/config/env";
+import { requestHashSecret } from "@/server/inquiries/fanmeeting-route";
 import { dailyTabEnabled } from "@/features/daily/domain/availability";
 import { adClickRewardEnabled } from "@/features/home/domain/availability";
 import { createDukjilRouteHandlers } from "@/server/dukjil/dependencies";
@@ -15,6 +17,6 @@ export async function GET(request: Request) {
 // Guest clicks and clicks with rewards disabled are still counted.
 export async function POST(request: Request) {
   if (!dailyTabEnabled()) return unavailable();
-  try { return await createDukjilRouteHandlers().dailyBuy(request, adClickRewardEnabled()); }
+  try { return await createDukjilRouteHandlers().dailyBuy(request, adClickRewardEnabled(), requestHashSecret(loadServerEnv())); }
   catch (error) { return dukjilFailure(error); }
 }
