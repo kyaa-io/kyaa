@@ -83,6 +83,45 @@ describe("automatic display translation", () => {
     render(<TranslatedText text="아부다비" locale="en" />);
     await screen.findByText("Abu Dhabi"); expect(fetcher).toHaveBeenCalledTimes(2);
   });
+  const held = () => Response.json({ translatedText: "사디야트", cached: false, fallback: true, pending: true });
+  it("updates a text already on screen when another view of the same text gets the translation", async () => {
+    const fetcher = vi.fn().mockImplementationOnce(async () => held())
+      .mockImplementation(async () => Response.json({ translatedText: "Sadiyat", cached: true })); vi.stubGlobal("fetch", fetcher);
+    const view = (card: boolean) => <><div data-testid="chip"><TranslatedText text="사디야트" locale="en" controls={false} /></div>{card && <TranslatedText text="사디야트" locale="en" controls={false} />}</>;
+    const { rerender } = render(view(false));
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1)); await act(async () => {});
+    expect(screen.getByTestId("chip")).toHaveTextContent("사디야트");
+    rerender(view(true));
+    await waitFor(() => expect(screen.getAllByText("Sadiyat")).toHaveLength(2));
+    rerender(view(false));
+    expect(screen.getByTestId("chip")).toHaveTextContent("Sadiyat"); expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("asks again by itself while the text stays on screen, until the translation is stored", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn().mockImplementationOnce(async () => held()).mockImplementationOnce(async () => held())
+        .mockImplementation(async () => Response.json({ translatedText: "Sadiyat", cached: true })); vi.stubGlobal("fetch", fetcher);
+      render(<TranslatedText text="사디야트" locale="en" controls={false} />);
+      await act(async () => { await vi.advanceTimersByTimeAsync(5_000); }); expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(screen.getByText("사디야트")).toBeInTheDocument();
+      await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+      expect(screen.getByText("Sadiyat")).toBeInTheDocument();
+      await act(async () => { await vi.advanceTimersByTimeAsync(600_000); }); expect(fetcher).toHaveBeenCalledTimes(3);
+    } finally { vi.useRealTimers(); }
+  });
+  it("stops asking once a claim must have expired, and as soon as the text leaves the screen", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn().mockImplementation(async () => held()); vi.stubGlobal("fetch", fetcher);
+      const first = render(<TranslatedText text="사디야트" locale="en" controls={false} />);
+      await act(async () => { await vi.advanceTimersByTimeAsync(300_000); }); expect(fetcher).toHaveBeenCalledTimes(6);
+      await act(async () => { await vi.advanceTimersByTimeAsync(900_000); }); expect(fetcher).toHaveBeenCalledTimes(7);
+      first.unmount(); fetcher.mockClear();
+      const second = render(<TranslatedText text="사디야트" locale="en" controls={false} />);
+      await act(async () => {}); second.unmount();
+      await act(async () => { await vi.advanceTimersByTimeAsync(900_000); }); expect(fetcher).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
+  });
   it("falls back to the original text on a 503, shows no error, and stops asking for the next texts", async () => {
     context.auth.authenticated = false;
     const fetcher = vi.fn().mockImplementation(async () => Response.json({ error: { code: "TRANSLATION_UNAVAILABLE" } }, { status: 503 })); vi.stubGlobal("fetch", fetcher);

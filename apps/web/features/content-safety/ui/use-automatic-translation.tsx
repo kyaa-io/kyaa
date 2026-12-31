@@ -15,6 +15,11 @@ type Target = { targetType: TargetType; targetId: string; sourceRevision: number
 export type AutomaticTranslation = { observeElement: (node: HTMLElement | null) => void; eligible: boolean; showing: boolean; texts: readonly string[]; busy: boolean; error: string; toggle: () => void };
 type Result = { key: string; texts?: readonly string[]; error?: string; busy?: boolean };
 const requests = new Map<string, Promise<readonly string[]>>();
+/** Every mounted text hears about a finished translation, so one view's answer also reaches the views of the same text that are already on screen. */
+const finishedListeners = new Set<(key: string, texts: readonly string[]) => void>();
+/** While another request still holds these texts, a text on screen asks again after these pauses. Together they outlast the
+ *  5 minutes a claim lives (`shared_translation_requests.expires_at`), so a claim whose owner failed is taken over; then it stops. */
+const PENDING_RETRY_MS = [5_000, 15_000, 30_000, 60_000, 90_000, 120_000];
 /** After the display endpoint answers that it is unavailable (for example no translation key is set), automatic attempts stop for a while,
  *  also across reloads of the same tab, so one missing setting is not requested and logged as a 503 for every text on every page.
  *  A reader who presses the translate button is always tried. The original text stays on screen either way. */
@@ -70,14 +75,15 @@ function requestTranslation(input: { force?: boolean; personal?: boolean; authen
         return [parsed.translatedText];
       }
       if (!raw || typeof raw !== "object") throw new Error("TRANSLATION_FAILED");
-      // Another request is still translating these texts: rejecting keeps this answer out of `requests`, so the next view asks again.
+      // Another request is still translating these texts: rejecting keeps this answer out of `requests`, so it is asked again (see PENDING_RETRY_MS).
       if ("pending" in raw && raw.pending === true) throw new Error("TRANSLATION_PENDING");
       const values = "translatedTexts" in raw ? raw.translatedTexts : "translatedText" in raw ? [raw.translatedText] : null;
       if (!Array.isArray(values) || values.length !== input.texts.length || values.some(text => typeof text !== "string" || !text.trim() || text.length > 100_000)) throw new Error("TRANSLATION_FAILED");
       return values as string[];
     })();
     requests.set(input.key, pending);
-    pending.catch(() => { if (requests.get(input.key) === pending) requests.delete(input.key); });
+    pending.then(texts => finishedListeners.forEach(listener => listener(input.key, texts)),
+      () => { if (requests.get(input.key) === pending) requests.delete(input.key); });
     if (requests.size > 200) requests.delete(requests.keys().next().value!);
   }
   return pending;
@@ -111,12 +117,24 @@ export function useAutomaticTranslation({ texts, locale, target, enabled = true,
   }, [element, key, ready, eligible, enabled]);
 
   useEffect(() => {
+    const listener = (finishedKey: string, finished: readonly string[]) => { if (finishedKey === key) setState({ key, texts: finished }); };
+    finishedListeners.add(listener);
+    return () => { finishedListeners.delete(listener); };
+  }, [key]);
+
+  useEffect(() => {
     if (!enabled || !ready || !eligible || visibleFor !== key || pressedFor.current === key) return;
     let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     setState({ key, busy: true });
     // An automatic attempt that fails stays silent: the original text is shown and the error appears only after the reader presses the translate button.
-    void load().then(result => { if (active) setState({ key, texts: result }); }, () => { if (active) setState(previous => previous.key === key && previous.error ? previous : { key }); });
-    return () => { active = false; };
+    const attempt = (retries: number) => void load().then(result => { if (active) setState({ key, texts: result }); }, (error: unknown) => {
+      if (!active) return;
+      setState(previous => previous.key === key && previous.error ? previous : { key });
+      if (error instanceof Error && error.message === "TRANSLATION_PENDING" && retries < PENDING_RETRY_MS.length) timer = setTimeout(() => attempt(retries + 1), PENDING_RETRY_MS[retries]);
+    });
+    attempt(0);
+    return () => { active = false; clearTimeout(timer); };
   }, [key, ready, eligible, visibleFor, enabled]);
   const retry = async () => {
     pressedFor.current = key;
