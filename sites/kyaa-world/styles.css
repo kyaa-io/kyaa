@@ -888,6 +888,10 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .live { display: flex; flex-wrap: nowrap; column-gap: var(--space-1); }
   .live__block::before { content: "·"; content: "·" / ""; margin-right: var(--space-1); }
 }
+/* The narrowest phones with the line on one row: it is a size smaller, so its longest words keep clear of the panel's padding. */
+@media (min-width: 375px) and (max-width: 380px) {
+  .stats__head .live { font-size: var(--kwc-badge-size); }
+}
 /* A tall phone: more room between the words and taller WAVE photos. */
 @media (max-width: 479px) and (min-height: 820px) {
   :root { --kw-section-head-gap: var(--space-6); }
