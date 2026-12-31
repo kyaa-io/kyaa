@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "일상 탭 맨 위에 어떤 곳인지 알려 주는 소개 배너가 생겼어요.",
+    "사진을 같은 크기로 맞춰 휴대폰에서는 한 줄에 두 장, 넓은 화면에서는 여섯 장씩 볼 수 있어요.",
+    "장소, 패션, 뷰티, 푸드 중 하나를 골라 그 정보가 있는 게시물만 볼 수 있어요.",
+    "사진 위 표시는 아이템 수 대신 장소 1 · 패션 2처럼 종류와 개수를 알려 줘요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/daily",
+  "images": [
+    "release-notes/images/daily-discovery-r1-1231-390.png",
+    "release-notes/images/daily-discovery-r1-1231-place-390.png",
+    "release-notes/images/daily-discovery-r1-1231-1440.png"
+  ]
+}

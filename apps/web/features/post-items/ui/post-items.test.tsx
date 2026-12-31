@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PublicItem, PublicItems } from "../domain/post-items";
-import { PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
+import { PostItemsCounts, PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
 
 /** What the screen translation answers; empty leaves every text as stored (also the failure case). */
 const translated = vi.hoisted(() => new Map<string, string>());
@@ -264,5 +264,58 @@ describe("post items on a post", () => {
     fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
     fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
     expect(screen.getByText("엘리나의 한마디")).toBeInTheDocument();
+  });
+});
+
+describe("counts over a photo of the 일상 list", () => {
+  const drawCounts = (items: PublicItem[], locale: "ko" | "en" = "ko", first?: "fashion" | "beauty") => render(<PostItemsProvider info={info(items)} locale={locale} hasPhoto sheetItems><PostItemsCounts first={first} /></PostItemsProvider>);
+  it("names each kind and how many, places first", () => {
+    drawCounts([jacket, { ...jacket, id: "00000000-0000-4000-8000-000000000006" }, cafe]);
+    expect(screen.getByRole("button", { name: "장소 1 · 패션 2" })).toHaveTextContent("장소 1 · 패션 2");
+    cleanup();
+    drawCounts([jacket, cafe], "en");
+    expect(screen.getByRole("button", { name: "Place 1 · Fashion 1" })).toBeInTheDocument();
+  });
+  it("puts the kind being filtered by first and keeps the others", () => {
+    drawCounts([cafe, ad, jacket], "ko", "beauty");
+    expect(screen.getByRole("button", { name: "뷰티 1 · 장소 1 · 패션 1" })).toBeInTheDocument();
+  });
+  it("opens every item of a mixed post in one list, and a place from there on its card", () => {
+    drawCounts([jacket, cafe]);
+    fireEvent.click(screen.getByRole("button", { name: "장소 1 · 패션 1" }));
+    const sheet = within(screen.getByRole("dialog", { name: "장소 1 · 패션 1" }));
+    expect(sheet.getByText("벨티드 재킷")).toBeInTheDocument();
+    fireEvent.click(sheet.getByText("카페 엘리나"));
+    expect(document.querySelector("[data-place-card]")).not.toBeNull();
+  });
+  it("leads from a place card back to the list it was chosen from, where another item can be opened", () => {
+    drawCounts([jacket, cafe, bakery]);
+    fireEvent.click(screen.getByRole("button", { name: "장소 2 · 패션 1" }));
+    const list = () => screen.getByRole("dialog", { name: "장소 2 · 패션 1" });
+    fireEvent.click(within(list()).getByText("카페 엘리나"));
+    expect(screen.getByRole("dialog", { name: /간 곳 1\/2$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "목록으로" })).toHaveFocus();
+    // The row of the place last looked at gets the focus.
+    fireEvent.click(screen.getByRole("button", { name: "다음 장소" }));
+    fireEvent.click(screen.getByRole("button", { name: "목록으로" }));
+    expect(document.querySelector("[data-place-card]")).toBeNull();
+    expect(document.activeElement).toHaveAttribute("data-item-id", bakery.id);
+    fireEvent.click(within(list()).getByText("벨티드 재킷"));
+    fireEvent.click(screen.getByRole("button", { name: "목록으로" }));
+    expect(within(list()).getByText("성수 베이커리")).toBeInTheDocument();
+  });
+  it("opens the place card at once when the post has only places", () => {
+    drawCounts([cafe, bakery]);
+    fireEvent.click(screen.getByRole("button", { name: "장소 2" }));
+    expect(screen.getByRole("dialog", { name: "간 곳 1/2" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "목록으로" })).toBeNull();
+  });
+  it("folds the kinds that do not fit the card into one number, and still reads them all out", () => {
+    const wide = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) { return (this.textContent ?? "").length * 10; });
+    const card = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(130);
+    drawCounts([cafe, jacket, ad, { ...ad, id: "00000000-0000-4000-8000-000000000007" }]);
+    const tag = screen.getByRole("button", { name: "장소 1 · 패션 1 · 뷰티 2" });
+    wide.mockRestore(); card.mockRestore();
+    expect(tag).toHaveTextContent(/^장소 1 외 3$/);
   });
 });
