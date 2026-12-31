@@ -1,4 +1,4 @@
-import { STAT_KEYS, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, MONTHLY_STATS_PATH, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, WATCH_MS, liveTotal, loadNewRecords, LATEST_BLOCK_URL, parseBlockNumber } from './lib.mjs';
+import { STAT_KEYS, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, loadTotalTrend, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, MONTHLY_STATS_PATH, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, WATCH_MS, liveTotal, loadNewRecords, LATEST_BLOCK_URL, parseBlockNumber } from './lib.mjs';
 
 const POLL_MS = 30000;
 const ACTIVITY_MS = 300000;
@@ -37,11 +37,13 @@ const explorerJson = (signal, ms) => (url) => requestJson(url, ms, signal, { cre
 // plays once, and only for numbers the chain really changed.
 const rollFrom = new Map();
 const seen = new IntersectionObserver((entries) => {
-  for (const { target, isIntersecting } of entries) {
-    target.dataset.seen = String(isIntersecting);
-    if (isIntersecting) roll(target);
+  for (const { target, isIntersecting, intersectionRatio } of entries) {
+    // Its first edge on the screen brings a figure in; it rolls only where most of it can be seen.
+    if (isIntersecting) enter(target);
+    target.dataset.seen = String(intersectionRatio >= 0.5);
+    if (intersectionRatio >= 0.5) roll(target);
   }
-}, { threshold: 1 });
+}, { threshold: [0, 0.5] });
 stats.querySelectorAll('[data-stat]').forEach((el) => seen.observe(el));
 
 // The visible digits are hidden from assistive tech; the plain text beside them carries the value once.
@@ -68,34 +70,23 @@ function setMissing(el) {
 }
 
 function roll(el) {
+  enter(el);
   const previous = rollFrom.get(el);
   rollFrom.delete(el);
-  if (!counted.has(el)) countUp(el);
-  else rollDigits(el, previous);
+  rollDigits(el, previous);
 }
 
-// The first time a figure is seen it counts up from 0, once. The plain text beside it is the real value throughout.
-const counted = new WeakSet();
-function countUp(el) {
-  const next = el.textContent;
-  const value = Number(next.replaceAll(',', ''));
-  if (!/\d/.test(next)) return;
-  counted.add(el);
-  if (reducedMotion.matches || value === 0) return;
-  const started = performance.now();
-  let shown = next;
-  const step = (now) => {
-    if (el.textContent !== shown) return; // a newer figure is already in place
-    const rest = 1 - Math.min(1, Math.max(0, now - started) / 1000);
-    shown = el.textContent = formatCount(Math.round(value * (1 - rest ** 3)));
-    if (rest) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+// The first real value comes in whole, once (styles.css), and does not roll. The loading mark and "Not available" just
+// stand there.
+function enter(el) {
+  if ('entered' in el.dataset || !/\d/.test(el.textContent)) return;
+  el.dataset.entered = '';
+  rollFrom.delete(el);
 }
 
 function rollDigits(el, previous) {
   const next = el.textContent;
-  if (!previous || previous === next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!previous || previous === next || reducedMotion.matches) return;
   el.replaceChildren(...changedDigits(previous, next).map(({ char, previous: before, changed }) => {
     if (!changed) return char;
     const digit = Object.assign(document.createElement('span'), { className: 'roll' });
@@ -229,13 +220,6 @@ function drawGrowth(key, counts) {
   chart(key, shape('chart__area', `M${line}V40H0z`), shape('chart__line', `M${line}`), shape('chart__end', `M97 ${34 - grown / sum * 28}h0`));
 }
 
-// A light crosses the tiles when the figures have just been confirmed.
-function beat() {
-  delete tiles.dataset.beat;
-  if (reducedMotion.matches || !onScreen) return;
-  requestAnimationFrame(() => { tiles.dataset.beat = ''; });
-}
-
 // Announce later changes only, not the first paint.
 function announceChanges() {
   stats.querySelectorAll('.stat').forEach((tile) => { tile.setAttribute('aria-live', 'polite'); tile.setAttribute('aria-atomic', 'true'); });
@@ -256,15 +240,15 @@ async function refreshActivity() {
   counting = visit;
   countedAt = Date.now();
   recountDue = false;
-  let activity = null;
-  try {
-    activity = await loadActivity(explorerJson(signal, 15000), FALLBACK_HUB_ADDRESS);
-  } catch { /* Explorer unreachable: keep what is on screen. */ }
+  const fetchJson = explorerJson(signal, 15000);
+  // Explorer unreachable: null, and what is on screen stays.
+  const [activity, trend] = await Promise.all([loadActivity(fetchJson, FALLBACK_HUB_ADDRESS), loadTotalTrend(fetchJson)].map((answer) => answer.catch(() => null)));
   if (signal.aborted) return;
   counting = null;
+  if (trend) drawGrowth('total', trend);
+  else recountDue = true;
   if (activity) {
     for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
-    drawGrowth('total', activity.quarterDays);
     drawBars('daily', activity.hours);
     drawBars('weekly', activity.dayWallets);
   }
@@ -334,7 +318,6 @@ async function refresh() {
   checkedAt = Date.now();
   statsPause.hidden = false;
   tick();
-  beat();
   startWatch();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
 }
@@ -365,7 +348,8 @@ document.addEventListener('visibilitychange', () => {
   schedule();
 });
 
-// The button beside the Live line stops the line and the figures.
+// A press anywhere on the panel but its links stops the line and the figures, and the next one starts them again. The
+// button does the same from the keyboard.
 function setStatsPaused(next) {
   paused = next;
   stats.toggleAttribute('data-paused', paused);
@@ -376,7 +360,9 @@ function setStatsPaused(next) {
   schedule();
   tick();
 }
-statsPause.addEventListener('click', () => setStatsPaused(!paused));
+stats.addEventListener('click', (event) => {
+  if (!statsPause.hidden && !event.target.closest('a')) setStatsPaused(!paused);
+});
 reducedMotion.addEventListener('change', tick);
 Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
 schedule();
@@ -468,12 +454,18 @@ let flowOnScreen = false;
 let flowPaused = false;
 function applyFlow() {
   diagram.classList.toggle('is-flowing', flowOnScreen && !flowPaused);
+  diagram.classList.toggle('is-paused', flowPaused);
   flowPause.hidden = reducedMotion.matches;
   flowPause.setAttribute('aria-pressed', String(flowPaused));
   flowPause.textContent = flowPaused ? 'Play motion' : 'Pause motion';
 }
 new IntersectionObserver(([entry]) => { flowOnScreen = entry.isIntersecting; applyFlow(); }, { threshold: 0.2 }).observe(diagram);
-flowPause.addEventListener('click', () => { flowPaused = !flowPaused; applyFlow(); });
+// A press on the diagram, away from its services and their panels, does what the keyboard's button does.
+diagram.addEventListener('click', (event) => {
+  if (event.target.closest('.service, .panels')) return;
+  flowPaused = !flowPaused;
+  applyFlow();
+});
 reducedMotion.addEventListener('change', applyFlow);
 applyFlow();
 

@@ -125,7 +125,8 @@
   --kwc-logo-bleed: -8px;
   --kwc-roll-duration: 1s;
   --kwc-roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --kwc-beat-duration: 1.2s;
+  --kwc-beat-duration: 1s;
+  --kwc-enter-duration: 0.6s;
   /* The four tones of the figures' icons and charts: the tile colours, dark enough to read on them (8-2 E12). */
   --kwc-tone-pink: #c2185b;
   --kwc-tone-lavender: #5b3fd6;
@@ -179,7 +180,7 @@
     --kwc-hero-lead-max: 326px;
     --kwc-tile-height: 112px;
     --kwc-stat-icon: 20px;
-    --kwc-stat-words: 70px;
+    --kwc-stat-words: 66px;
     --kwc-service-height: 44px;
     --kwc-stem: 20px;
     --kwc-panel-height: 348px;
@@ -277,7 +278,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .hero__lead { max-width: var(--kwc-hero-lead-max); font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); }
 .hero .btn:focus-visible { outline-color: var(--kw-text-on-media); }
 /* No visible pause buttons (TG 203885, 204366): the keyboard reaches them, less motion asked for stops everything, and
-   a tap on the picture pauses the video. */
+   a tap on the picture, the stats panel or the diagram pauses it. */
 .hero__frame[data-motion="on"] { cursor: pointer; }
 .hero__pause { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 1; }
 .stats__pause, .flow-pause { position: absolute; top: 0; right: 0; z-index: var(--z-arrow); }
@@ -352,7 +353,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stat__art--weekly { background-image: url(/assets/pattern-weekly.svg); }
 .stat__art--monthly { background-image: url(/assets/pattern-monthly.svg); }
 .stat__art--passports { background-image: url(/assets/pattern-passports.svg); }
-.stat > .stat__art--wallets, .stat > .stat__art--monthly, .stat > .stat__art--passports { opacity: 0.4; }
+.stat:not(:has(.stat__chart > path)) > .stat__art { opacity: 0.4; }
 .stat > .stat__chart { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - var(--kwc-stat-words)); overflow: visible; }
 .stat--pink .stat__chart { color: var(--kwc-tone-pink); }
 .stat--lavender .stat__chart { color: var(--kwc-tone-lavender); }
@@ -360,28 +361,31 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stat__chart path { vector-effect: non-scaling-stroke; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .stat__chart .chart__area, .stat__chart .chart__bar { fill: currentColor; stroke: none; }
 .stat__chart .chart__area { opacity: 0.18; }
-.stat__chart .chart__bar { opacity: 0.45; }
-.stat__chart .chart__bar--last { opacity: 1; }
+/* Past bars are lighter but solid, 3:1 on the tile, so the pattern never shows through them. */
+.stat__chart .chart__bar:not(.chart__bar--last) { fill: color-mix(in srgb, currentColor 80%, var(--color-surface)); }
 .stat__chart .chart__end { stroke-width: 10; }
 /* The whole tile opens its explorer page: the ↗ is always there, hover, focus and press add the ink border. */
 .stat:hover, .stat:focus-visible, .stat:active { border-color: var(--kw-border-ink); }
 .stat::after { content: "↗"; content: "↗" / ""; position: absolute; top: var(--space-3); right: var(--space-3); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
-/* A light crosses the six tiles each time the figures are confirmed; a tile whose figure changed lights its ring. */
+/* A tile answers its own figure only: when it changes, a light crosses the tile, its ring lights and the end of its
+   chart pulses, once. */
 .stat::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, var(--color-surface), transparent); opacity: 0; }
 .stats__tiles > li::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .stats[data-state="live"]:not([data-paused]) .live__dot::before, .stats[data-state="live"]:not([data-paused]) .live__dot::after { animation: beacon calc(2 * var(--kwc-pulse-duration)) ease-out infinite; }
   .stats[data-state="live"]:not([data-paused]) .live__dot::after { animation-delay: var(--kwc-pulse-duration); }
-  .stats[data-state="live"]:not([data-paused]) .chart__end, .stats[data-state="live"]:not([data-paused]) .chart__bar--last { animation: glow calc(2 * var(--kwc-pulse-duration)) ease-in-out infinite; }
-  .stats__tiles[data-beat] .stat::before { animation: shine var(--kwc-beat-duration) ease-in-out; }
-  .stats__tiles[data-beat] > :nth-child(3n + 2) .stat::before { animation-delay: calc(var(--kwc-beat-duration) / 8); }
-  .stats__tiles[data-beat] > :nth-child(3n) .stat::before { animation-delay: calc(var(--kwc-beat-duration) / 4); }
+  .stat__visual[data-entered] { animation: enter var(--kwc-enter-duration) var(--kwc-roll-ease) backwards; }
+  .stats__tiles > :nth-child(3n + 2) .stat__visual { animation-delay: calc(var(--kwc-enter-duration) / 6); }
+  .stats__tiles > :nth-child(3n) .stat__visual { animation-delay: calc(var(--kwc-enter-duration) / 3); }
+  .stat:has([data-changed])::before { animation: shine var(--kwc-beat-duration) ease-in-out; }
+  .stat:has([data-changed]) :is(.chart__end, .chart__bar--last) { animation: glow var(--kwc-pulse-duration) ease-in-out; }
   .stats__tiles > li:has([data-changed])::after { animation: ring var(--kwc-beat-duration) ease-out; }
 }
 .stats[data-state="live"][data-paused] .live__dot { background: var(--kw-text-ink-muted); }
 @keyframes beacon { 0% { opacity: 0.6; transform: none; } 100% { opacity: 0; transform: scale(2.6); } }
 @keyframes glow { 50% { opacity: 0.35; } }
 @keyframes shine { 0% { opacity: 0.8; transform: translateX(-100%) skewX(-20deg); } 100% { opacity: 0.8; transform: translateX(350%) skewX(-20deg); } }
+@keyframes enter { from { opacity: 0; transform: translateY(40%); } }
 @keyframes ring { 15%, 50% { opacity: 1; } 100% { opacity: 0; } }
 /* A number that really changed: only its changed digits roll once from the old value to the new one. */
 .roll { display: inline-block; position: relative; clip-path: inset(0); }
@@ -450,6 +454,13 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .is-flowing .service:focus-visible::after { animation: none; }
   .is-flowing .service { animation: rise var(--kwc-flow-cycle) ease-out infinite; animation-delay: var(--at); }
   .is-flowing .giwa__shape::after { content: ""; position: absolute; top: -50%; bottom: -50%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, var(--kwc-giwa-shine) 20%, var(--kwc-giwa-shine) 80%, transparent); transform: translateX(-130%) skewX(-20deg); animation: sweep var(--kwc-flow-cycle) ease-in-out infinite; }
+}
+/* Stopped by the visitor: the two dots rest on their lines, in the grey of the stopped Live dot. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-paused :is(.run--root, .run--base) i { opacity: 1; }
+  .is-paused .run--root i { transform: translateY(50%); }
+  .is-paused .run--base i { transform: translateY(-50%); }
+  .is-paused .run i::before { background: var(--kw-text-ink-muted); box-shadow: none; }
 }
 .run--down {
   --way: to-down;
@@ -685,7 +696,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 
 /* The title stands clear at the top: of the height the smaller diagram leaves, the least goes above it. */
 @media (min-width: 1280px), (max-width: 479px) {
-  .ecosystem { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto 3fr auto 4fr; gap: 0; }
+  .ecosystem { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 2fr auto 2fr auto 3fr; gap: 0; }
   .ecosystem > .section__title { grid-row: 2; margin-bottom: var(--kw-section-head-gap); }
   .ecosystem > .layers { grid-row: 4; justify-self: stretch; }
 }
@@ -763,7 +774,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .stat { column-gap: var(--space-1); padding: calc(var(--space-3) - var(--kw-border-strong)) calc(var(--space-2) - var(--kw-border-strong)); }
   .stat::after { top: var(--space-2); right: var(--space-2); }
   .stat__label { grid-column: 1 / -1; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
-  .stat__value { font-size: var(--kwc-stat-number); }
+  .stat__value { font-size: var(--kwc-stat-number); line-height: var(--kwc-stat-number); }
   .stat > .stat__art { left: 0; height: calc(100% - var(--kwc-stat-words)); }
   .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
@@ -836,8 +847,10 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   :root {
     --kwc-screen: calc(100svh - var(--kw-nav-height));
     --kw-hero-height: 100svh;
-    /* 368 is the header, everything of the stats screen but the three rows of figures, and a tenth left empty. */
-    --kwc-tile-height: clamp(120px, calc((100svh - 368px) / 3), 180px);
+    /* 380 is the header, everything of the stats screen but the three rows of figures, and the room around the panel. */
+    --kwc-tile-height: clamp(100px, calc((100svh - 380px) / 3), 172px);
+    /* The diagram is a sixth lower than it was (TG 204368): slimmer rows further apart. */
+    --kwc-service-height: 40px;
     /* The screen less 8 above and below, the 100 of heading and its 16 gap. */
     --kwc-gallery-height: calc(var(--kwc-screen) - 2 * var(--space-2) - var(--kw-section-head-gap) - 100px);
     /* The longest column is 40 of borders and gaps and 5.23 of its width in pictures (108 at 584). */
@@ -854,11 +867,21 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .mosaic__column > li, .mosaic__link { display: flex; flex-direction: column; }
   .mosaic__column > li, .mosaic__link, .mosaic__link img { flex: 1 1 auto; }
   .card { flex-basis: calc(100% - var(--space-8)); }
+  .stats { gap: var(--space-3); }
+  .stats__head { gap: var(--space-1); }
+  .layer--root, .layer--proof { padding-block: var(--space-2); }
+  .layer--base { padding-block: var(--space-1) var(--space-2); }
+  /* A row is tapped over the gap around it too: 44px or more. */
+  .service::before { content: ""; position: absolute; inset: calc(-1 * (var(--space-1) + var(--kw-border-strong))) 0; }
+}
+/* The Live line and the block share one line where they fit. */
+@media (min-width: 375px) and (max-width: 479px) {
+  .live { display: flex; flex-wrap: nowrap; }
+  .live__block::before { content: "·"; content: "·" / ""; }
 }
 /* A tall phone: more room between the words and taller WAVE photos. */
 @media (max-width: 479px) and (min-height: 820px) {
   :root { --kw-section-head-gap: var(--space-6); }
-  .ecosystem { --kw-section-head-gap: var(--space-8); }
   .wave .section__head { gap: var(--space-4); }
   .card__photo { aspect-ratio: 4 / 3; }
 }
@@ -866,14 +889,16 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 @media (max-width: 479px) and (max-height: 819px) {
   :root {
     --kwc-stem: var(--space-3);
-    --kwc-service-height: var(--kwc-hit);
+    --kwc-service-height: 32px;
+    --kwc-giwa-width: 84px;
+    --kwc-giwa-height: 20px;
     --kwc-gallery-height: calc(var(--kwc-screen) - 2 * var(--space-2) - var(--kw-section-head-gap) - 88px);
   }
   .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .wave .section__title .br-m { display: none; }
   .ecosystem { --kw-section-head-gap: var(--space-4); }
-  .layer--root, .layer--proof { padding-block: var(--space-1); gap: 0; }
-  .layer--base { padding-block: var(--space-1); gap: 0; }
+  .layer--root, .layer--proof { padding-block: 0; gap: 0; }
+  .layer--base { padding-block: 0 var(--space-1); gap: 0; }
   .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
   /* A 12px connector leaves 8px when the first card rises. Keep all three arrowheads inside their connectors. */
   .layer--root::before, .layer--proof::before, .layer--base::after {
@@ -884,7 +909,11 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .layer--root::before { top: calc(100% + 2 * var(--kw-border-strong)); }
   .layer--proof::before { bottom: calc(100% + 2 * var(--kw-border-strong)); }
   .layer--base::after { bottom: calc(100% + 2 * var(--kw-border-strong)); }
-  .services { gap: var(--space-1); }
+  .services { gap: var(--space-3); }
+  .service { padding-block: 0; }
+  .service::before { inset-block: calc(-1 * (var(--space-1) + 2 * var(--kw-border-strong))); }
+  .service__head img, .service__chevron { width: var(--kwc-glyph); height: var(--kwc-glyph); }
+  .service__name { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
 }
 
 /* A wider 390 frame zooms the picture: from 480 the focus moves down it, so the title stays under the chin. */
@@ -916,7 +945,9 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 @media (max-width: 374px) {
   :root {
     --kwc-stat-icon: 16px;
-    --kwc-stat-words: 88px;
+    --kwc-stat-words: 84px;
+    /* Two lines of name leave a chart its height only from here. */
+    --kwc-tile-height: max(120px, calc((100svh - 380px) / 3));
   }
   .stat::after { right: var(--space-1); }
 }

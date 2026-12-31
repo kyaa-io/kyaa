@@ -189,19 +189,18 @@ async function walkRecords(fetchPage, hubAddress, now, days, pageLimit, visit) {
   return false;
 }
 
+// The slot an age falls in, counted back from now; an age on the far edge belongs to the oldest slot.
+const slot = (list, age, span) => Math.min(list.length - 1, Math.max(0, list.length - 1 - Math.floor(age / span)));
+
 // Successful record, invalidate and correct transactions of the last 24 hours, and the distinct wallets written to in the
-// last 7 days. The same walk gives their history, oldest first: transactions by hour (24) and by quarter day (28), and the
-// distinct wallets of each day (7).
+// last 7 days. The same walk gives their history, oldest first: transactions by hour (24) and the distinct wallets of each
+// day (7).
 export async function loadActivity(fetchPage, hubAddress, now = Date.now()) {
   let daily = 0;
   const weekly = new Set();
   const hours = Array(24).fill(0);
-  const quarterDays = Array(28).fill(0);
   const dayWallets = Array.from({ length: 7 }, () => new Set());
-  // The slot an age falls in, counted back from now; an age on the far edge belongs to the oldest slot.
-  const slot = (list, age, span) => Math.min(list.length - 1, Math.max(0, list.length - 1 - Math.floor(age / span)));
   const complete = await walkRecords(fetchPage, hubAddress, now, 7, ACTIVITY_PAGE_LIMIT, (wallet, age) => {
-    quarterDays[slot(quarterDays, age, DAY_MS / 4)] += 1;
     if (age <= DAY_MS) {
       daily += 1;
       hours[slot(hours, age, DAY_MS / 24)] += 1;
@@ -210,7 +209,30 @@ export async function loadActivity(fetchPage, hubAddress, now = Date.now()) {
     weekly.add(wallet);
     dayWallets[slot(dayWallets, age, DAY_MS)].add(wallet);
   });
-  return complete ? { daily, weekly: weekly.size, hours, quarterDays, dayWallets: dayWallets.map((wallets) => wallets.size) } : null;
+  return complete ? { daily, weekly: weekly.size, hours, dayWallets: dayWallets.map((wallets) => wallets.size) } : null;
+}
+
+// The last block written before a moment.
+export function blockBeforeUrl(time) {
+  return `${EXPLORER_BASE}/api?${new URLSearchParams({ module: 'block', action: 'getblocknobytime', timestamp: Math.floor(time / 1000), closest: 'before' })}`;
+}
+
+// How the total grew in the last 7 days, by quarter day (28), oldest first: the native transactions of both hubs, read
+// from the same events and judged the same way as the total itself. Null when any part could not be read.
+export async function loadTotalTrend(fetchJson, now = Date.now()) {
+  const from = Number((await fetchJson(blockBeforeUrl(now - 7 * DAY_MS)))?.result?.blockNumber);
+  if (!Number.isSafeInteger(from)) return null;
+  const records = new Map();
+  for (const hub of ALL_HUBS) {
+    const found = await loadNewRecords(fetchJson, hub, from, records);
+    if (!found) return null;
+    for (const record of found.records) records.set(record.hash, record);
+  }
+  const quarterDays = Array(28).fill(0);
+  for (const { native, time } of records.values()) {
+    if (native && now - time <= 7 * DAY_MS) quarterDays[slot(quarterDays, now - time, DAY_MS / 4)] += 1;
+  }
+  return quarterDays;
 }
 
 // 30 days are a few hundred explorer pages, too many for a visitor's browser: stats-job/ counts them hourly.

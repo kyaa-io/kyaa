@@ -25,6 +25,9 @@ const FULL_BLOCK = 0x2b1b282;
 const at = (hash, block, seconds) => ({ ...record(hash), blockNumber: `0x${block.toString(16)}`, timeStamp: `0x${(Math.floor(now / 1000) + seconds).toString(16)}` });
 RECORDS.full = [at('0xended', FULL_BLOCK - 1, 0), ...Array.from({ length: 1000 }, (_, i) => at(`0xf${i}`, FULL_BLOCK, 1)), at('0xafter', FULL_BLOCK + 1, 2)];
 RECORDS.full[0].topics = ['0x715b27f1fb39ae4614943b2f07a7d16613eda73380af3c03f4c93164877848c6', '0xlost'];
+// The trend of the total: the block of seven days ago, and what each hub wrote since.
+const WEEK_BLOCK = '40000000';
+const isTrend = (url) => url.includes(`fromBlock=${WEEK_BLOCK}`);
 const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
 
 const engine = process.env.BROWSER || 'chromium';
@@ -66,6 +69,8 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
       return route.fulfill(json({ result: blockFails ? null : `0x${(0x2b1b290 + asked.length).toString(16)}` })).catch(() => {});
     }
     asked.push(url.pathname === '/api' ? url.searchParams.get('address') : 'history');
+    if (url.searchParams.get('action') === 'getblocknobytime') return route.fulfill(json({ result: { blockNumber: WEEK_BLOCK } }));
+    if (isTrend(url.href)) return route.fulfill(json({ result: [] }));
     if (url.pathname !== '/api') { counts.push(Date.now()); return route.fulfill(json({ items: [], next_page_params: null })); }
     // The older hub is asked every 30 s only; the two-second loop is the current one.
     const current = url.searchParams.get('address')?.toLowerCase() === FALLBACK_HUB_ADDRESS.toLowerCase();
@@ -79,7 +84,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
     return route.fulfill(json({ result })).catch(() => {});
   });
 
-  const isWatch = (request) => request.url().includes('action=getLogs') && request.url().toLowerCase().includes('0xbd9991a26d');
+  const isWatch = (request) => request.url().includes('action=getLogs') && request.url().toLowerCase().includes('0xbd9991a26d') && !isTrend(request.url());
   page.on('request', (request) => { if (isWatch(request)) { open.now += 1; open.most = Math.max(open.most, open.now); } });
   for (const end of ['requestfinished', 'requestfailed']) page.on(end, (request) => { if (isWatch(request)) open.now -= 1; });
 
@@ -158,7 +163,14 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   await page.evaluate(() => document.activeElement?.blur());
   assert.equal(await pause.textContent(), 'Pause updates');
   assert.deepEqual(await pause.evaluate((node) => { const style = getComputedStyle(node); return [style.opacity, style.pointerEvents, style.visibility]; }), ['0', 'none', 'visible']);
+  // A press on the panel beside its tiles does the same for a mouse or a finger, and the next one undoes it.
   await page.locator('#stats-title').click();
+  assert.match(await liveLine(), /^\s*Paused · Updated \d\d:\d\d/);
+  assert.notEqual(await page.locator('.live__dot').evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(180, 35, 24)');
+  assert.equal(await page.locator('#stats').evaluate((node) => node.getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity).length), 0);
+  await page.locator('#stats-title').click();
+  await page.locator('#stats-badge-text').filter({ hasText: /^Live · Updated \d+s ago$/ }).waitFor();
+  await fresh.waitFor();
   await page.keyboard.press(TAB);
   assert.deepEqual(await pause.evaluate((node) => [node === document.activeElement, getComputedStyle(node).opacity, node.offsetHeight >= 44]), [true, '1', true]);
   await page.keyboard.press('Enter');
@@ -247,6 +259,10 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
 
   answer = 'record';
   await page.locator('[data-stat="total"] .roll').first().waitFor({ state: 'attached', timeout: 5000 });
+  // Only the tile whose figure changed answers, once: its light, its ring and the end of its chart.
+  const answers = await page.locator('.stats__tiles').evaluate((node) => node.getAnimations({ subtree: true }).filter((a) => !/^roll|^enter/.test(a.animationName))
+    .map((a) => [a.animationName, a.effect.getTiming().iterations, (a.effect.target.closest('li')).querySelector('[data-stat]').dataset.stat].join()).sort());
+  assert.deepEqual(answers, ['glow,1,total', 'ring,1,total', 'shine,1,total']);
   await page.waitForTimeout(2500);
   assert.equal(await total.textContent(), '27,415');
   await page.waitForTimeout(4500);
@@ -427,6 +443,18 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await page.locator('.layers.is-flowing').waitFor();
   assert.deepEqual([await motion.textContent(), await motion.getAttribute('aria-pressed')], ['Pause motion', 'false']);
   assert.ok(await loops() > 0);
+  // A press on the diagram beside its services stops it too, and it shows: two grey dots rest on the lines.
+  const rests = () => page.locator('.run i').evaluateAll((nodes) => nodes.filter((node) => node.checkVisibility({ opacityProperty: true }) && getComputedStyle(node).opacity === '1').length);
+  await page.locator('.layer--proof .layer__name').click();
+  assert.deepEqual([await loops(), await rests(), await motion.getAttribute('aria-pressed')], [0, 2, 'true']);
+  await page.locator('.service').first().click();
+  await page.locator('.panel:visible').first().click();
+  assert.equal(await motion.getAttribute('aria-pressed'), 'true', 'a service and its panel are not the switch');
+  await page.locator('.service').first().click();
+  if (shots) await page.locator('#ecosystem').screenshot({ path: `${shots}/diagram-paused-${width}x${height}.png` });
+  await page.locator('.layer--root .layer__name').click();
+  await page.locator('.layers.is-flowing').waitFor();
+  assert.equal(await motion.getAttribute('aria-pressed'), 'false');
   // A lit card does not cover the keyboard's focus outline.
   await page.locator('.service').first().focus();
   await page.keyboard.press(`Shift+${TAB}`);
@@ -682,6 +710,12 @@ for (const press of ['tap', 'Enter']) {
     const screen = await page.evaluate(() => innerHeight - document.querySelector('.nav').offsetHeight);
     console.log(width, height, 'sections', sections.join(' '), 'screen', screen);
     assert.ok(sections.every((value) => Math.abs(value - screen) <= 1), `every section is one screen at ${width}x${height}`);
+    // Each service row answers a tap over 44px or more, its gap included, and over nobody else's row.
+    const taps = await page.evaluate(() => {
+      scrollTo({ top: document.querySelector('#ecosystem').offsetTop - document.querySelector('.nav').offsetHeight, behavior: 'instant' });
+      return [...document.querySelectorAll('.service')].map((row) => { const box = row.getBoundingClientRect(); return Array.from({ length: 160 }, (_, i) => box.top - 24 + i / 2).filter((y) => row.contains(document.elementFromPoint(box.x + box.width / 4, y))).length / 2; });
+    });
+    assert.ok(taps.every((tall) => tall >= 43.5), `service rows tapped over ${taps}`);
   }
   for (const [width, height] of [[390, 664], [375, 667], [360, 740]]) {
     await page.setViewportSize({ width, height });
@@ -743,13 +777,16 @@ for (const press of ['tap', 'Enter']) {
 // ---- The figures' dress and the lowest layer (DESIGN.md 8-2 E12), with a made-up history of four transactions. ----
 {
   const sent = (hours, digit) => ({ timestamp: new Date(now - hours * 3600e3 - 60e3).toISOString(), status: 'ok', raw_input: '0x7a3256ac', decoded_input: { parameters: [{ name: 'request', value: ['0x', '1', '10', '1', '1', `0x${digit.repeat(40)}`] }] } });
-  const open = async (reducedMotion) => {
+  const open = async (reducedMotion, trendFails = false) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
     await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
     await context.route('**/live/stats-monthly.json', (route) => route.fulfill(json({ monthlyActiveWallets: 4064, aggregatedAt: new Date().toISOString() })));
     await context.route('https://sepolia-explorer.giwa.io/**', (route) => {
       const url = route.request().url();
       if (url.includes('eth_block_number')) return route.fulfill(json({ result: '0x2b1b290' }));
+      if (url.includes('getblocknobytime')) return trendFails ? route.fulfill(json({}, 429)) : route.fulfill(json({ result: { blockNumber: WEEK_BLOCK } }));
+      // One record of each hub, five days and one hour ago.
+      if (isTrend(url)) return route.fulfill(json({ result: [url.includes(FALLBACK_HUB_ADDRESS) ? at('0xone', 2, -3600) : at('0xtwo', 1, -5 * 86400)] }));
       return route.fulfill(json(url.includes('/api?') ? { result: [] } : { items: [sent(1, 'a'), sent(5, 'b'), sent(30, 'a'), sent(100, 'c')], next_page_params: null }));
     });
     const page = await context.newPage();
@@ -762,7 +799,8 @@ for (const press of ['tap', 'Enter']) {
   const { context, page } = await open('no-preference');
   await page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
   await page.locator('.stats__tiles').scrollIntoViewIfNeeded();
-  // Counting up ends on the figures that were read, and the text for screen readers is never anything else.
+  // The figures come in whole, never as other numbers on the way, and only opacity and transform move.
+  assert.deepEqual(await page.locator('.stat__visual').evaluateAll((nodes) => [...new Set(nodes.flatMap((node) => node.getAnimations()).flatMap((a) => a.effect.getKeyframes().flatMap((frame) => Object.keys(frame))))].filter((key) => !['offset', 'computedOffset', 'easing', 'composite', 'opacity', 'transform'].includes(key))), []);
   await page.waitForFunction((want) => [...document.querySelectorAll('.stat__visual')].map((node) => node.textContent).join() === want, real.join(), { timeout: 8000 }).catch(async () => assert.deepEqual(await shown(page), real));
   assert.deepEqual(await page.locator('.stat__text').allTextContents(), real);
   // Charts stand only where a history exists: one bar an hour, one a day, the total as a line. The rest have a pattern.
@@ -770,6 +808,25 @@ for (const press of ['tap', 'Enter']) {
   assert.deepEqual(await page.locator('.stat__range').evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.checkVisibility({ visibilityProperty: true })])), [['7-day trend', true], ['Last 24 hours', true], ['Last 7 days', true]]);
   const sizes = await page.locator('[data-chart="daily"] path').evaluateAll((nodes) => nodes.map((node) => node.getBBox().height));
   assert.deepEqual(sizes.flatMap((size, hour) => (size > 1 ? [hour] : [])), [18, 22], 'the two transactions of today stand at their hours');
+  // The line of the total rises at the records of both hubs.
+  const line = await page.locator('[data-chart="total"] .chart__line').getAttribute('d');
+  const rises = line.slice(1).split('L').map((point) => Number(point.split(' ')[1])).flatMap((y, i, all) => (i && y < all[i - 1] ? [i - 1] : []));
+  assert.deepEqual(rises, [7, 27]);
+  // Every bar stands 3:1 or better against its tile, also at the darker end of the slope.
+  const contrast = await page.evaluate(() => {
+    const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const light = (colour) => {
+      paint.fillStyle = colour; paint.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...paint.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    return Object.entries({ daily: '--kw-bg-service-lavender', weekly: '--kw-bg-service-mint' }).map(([key, tone]) => {
+      const bar = getComputedStyle(document.querySelector(`[data-chart="${key}"] .chart__bar`));
+      return bar.opacity === '1' ? (light(getComputedStyle(document.documentElement).getPropertyValue(tone)) + 0.05) / (light(bar.fill) + 0.05) : 0;
+    });
+  });
+  console.log('bars against their tiles', contrast.map((value) => value.toFixed(2)).join(' '));
+  assert.ok(contrast.every((value) => value >= 3));
   assert.equal(await page.locator('.stat__icon').evaluateAll((nodes) => nodes.filter((node) => node.naturalWidth).length), 6);
   const dress = await page.evaluate(() => {
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
@@ -783,6 +840,12 @@ for (const press of ['tap', 'Enter']) {
   });
   assert.deepEqual(dress, { live: 0, liveWeight: '400', names: 1, giwa: 1, builtOn: false, copyright: 0, text: '© 2027 KYAA Protocol' });
   await context.close();
+  // Without both hubs' records the total has its pattern only, as strong as the tiles that never have a chart.
+  const bare = await open('no-preference', true);
+  await bare.page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
+  assert.deepEqual(await bare.page.evaluate(() => [document.querySelector('[data-chart="total"]').children.length, ...['total', 'wallets'].map((key) => getComputedStyle(document.querySelector(`.stat__art--${key}`)).opacity)]), [0, '0.4', '0.4']);
+  assert.equal(await bare.page.locator('.stat__range').first().evaluate((node) => node.checkVisibility({ visibilityProperty: true })), false);
+  await bare.context.close();
   // Reduced motion: the same figures and charts at once, and nothing of the stats moves.
   const still = await open('reduce');
   await still.page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
@@ -790,7 +853,7 @@ for (const press of ['tap', 'Enter']) {
   assert.deepEqual(await shown(still.page), real);
   assert.equal(await still.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
   await still.context.close();
-  console.log('the figures count up to what was read; charts only from a history; GIWA once; still under reduced motion');
+  console.log('the figures come in as they were read; charts only from a history, that of the total from both hubs; GIWA once; still under reduced motion');
 }
 
 // Reduced motion: no video, no control, no diagram movement.

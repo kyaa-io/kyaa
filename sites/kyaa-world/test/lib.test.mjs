@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, hubLogsUrl, loadNewRecords, LOG_LIMIT, liveTotal, TILE_LINKS, parseBlockNumber } from '../lib.mjs';
+import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, loadTotalTrend, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, hubLogsUrl, loadNewRecords, LOG_LIMIT, liveTotal, TILE_LINKS, parseBlockNumber } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -131,7 +131,6 @@ test('loadActivity counts 24 h transactions and distinct 7 day wallets over page
   const at = (length, counts) => Array.from({ length }, (_, i) => counts[i] ?? 0);
   assert.deepEqual(result, { daily: 3, weekly: 3,
     hours: at(24, { 22: 1, 21: 1, 19: 1 }), // 1, 2 and 4 hours ago
-    quarterDays: at(28, { 27: 3, 22: 1 }), // and 30 hours ago
     dayWallets: at(7, { 6: 2, 5: 1 }) });
   assert.equal(asked.length, 2);
   assert.match(asked[1], /filter=to&block_number=2$/);
@@ -219,6 +218,27 @@ test('new records are read to the end however many there are, and a transaction 
   assert.equal(found.records.length, 4001);
   assert.equal(found.fromBlock, 4001);
   assert.ok(asked.length > 12);
+});
+
+test('the trend of the total: native transactions of both hubs in the last 7 days, once each, as the total counts them', async () => {
+  const second = Date.parse('2026-12-31T00:00:00Z') / 1000;
+  const hoursAgo = (hours) => second - hours * 3600;
+  const hubs = {
+    [FALLBACK_HUB_ADDRESS]: [log('0xold', hoursAgo(169)), log('0x1', hoursAgo(100)), log('0x2', hoursAgo(1)), log('0x3', hoursAgo(1), RECORDED, { origin: 1 }), log('0x4', hoursAgo(1), LINKED)],
+    [LEGACY_HUB_ADDRESS]: [log('0x5', hoursAgo(1), CORRECTED, { id: '0xnative' }), log('0x6', hoursAgo(1), INVALIDATED, { id: '0ximported' })],
+  };
+  const fetchJson = async (url) => {
+    const query = new URL(url).searchParams;
+    if (query.get('action') === 'getblocknobytime') return { result: { blockNumber: String(query.get('timestamp') - 3600 * 2) } };
+    if (query.has('topic1')) return { result: [log('0x0', 1, RECORDED, { origin: query.get('topic1') === '0xnative' ? 0 : 1 })] };
+    return { result: hubs[query.get('address')] };
+  };
+  const trend = await loadTotalTrend(fetchJson, second * 1000);
+  assert.equal(trend.length, 28);
+  assert.deepEqual(trend.flatMap((count, i) => (count ? [[i, count]] : [])), [[11, 1], [27, 2]]);
+  // One hub unread, or the first block unknown: no trend rather than half of one.
+  assert.equal(await loadTotalTrend(async (url) => (url.includes(LEGACY_HUB_ADDRESS) ? null : fetchJson(url)), second * 1000), null);
+  assert.equal(await loadTotalTrend(async (url) => (url.includes('getblocknobytime') ? { result: null } : fetchJson(url)), second * 1000), null);
 });
 
 test('an answer that cannot be complete counts nothing', async () => {
