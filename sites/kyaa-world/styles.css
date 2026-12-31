@@ -767,6 +767,15 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .layer--root, .layer--proof { padding-block: var(--space-1); gap: 0; }
   .layer--base { padding-block: var(--space-1); gap: 0; }
   .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  /* A 12px connector leaves 8px when the first card rises. Keep all three arrowheads inside their connectors. */
+  .layer--root::before, .layer--proof::before, .layer--base::after {
+    left: calc(50% - var(--space-1) / 2);
+    width: var(--space-1);
+    height: var(--space-1);
+  }
+  .layer--root::before { top: calc(100% + 2 * var(--kw-border-strong)); }
+  .layer--proof::before { bottom: calc(100% + 2 * var(--kw-border-strong)); }
+  .layer--base::after { bottom: calc(100% + var(--kw-border-strong)); }
   .services { gap: var(--space-1); }
 }
 

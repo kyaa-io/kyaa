@@ -33,6 +33,7 @@ const browser = await playwright[engine].launch();
 console.log('engine', engine, browser.version());
 // Like Safari on a Mac, WebKit's plain Tab passes over buttons and links: Option+Tab walks them.
 const TAB = engine === 'webkit' ? 'Alt+Tab' : 'Tab';
+const waitForLayout = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   const context = await browser.newContext({ viewport: { width, height }, ...(videoDir && width === 390 ? { recordVideo: { dir: videoDir, size: { width, height } } } : {}) });
   const page = await context.newPage();
@@ -465,7 +466,9 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   for (const [width, height] of [...grid, [375, 667], [390, 664], [414, 736]]) {
     await page.setViewportSize({ width, height });
     // app.js sizes the screens a frame after a resize: measure after it, not with the zoom of the last window.
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await waitForLayout(page);
+    // A resize event can arrive after the first frame. Wait for fitScreens to switch modes too.
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-fit') === matchMedia('(min-width: 1280px)').matches);
     const at = await page.evaluate(() => {
       const frame = document.querySelector('.hero__frame').getBoundingClientRect();
       const copy = document.querySelector('.hero__text').getBoundingClientRect();
@@ -675,12 +678,58 @@ for (const press of ['tap', 'Enter']) {
   const page = await context.newPage();
   await page.goto(base, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  for (const [width, height] of [[375, 667], [390, 664], [390, 740], [390, 819], [390, 820], [390, 844], [430, 932]]) {
+  for (const [width, height] of [[360, 740], [375, 667], [390, 664], [390, 740], [390, 819], [390, 820], [390, 844], [430, 932]]) {
     await page.setViewportSize({ width, height });
+    await waitForLayout(page);
     const sections = await page.evaluate(() => [...document.querySelectorAll('.hero, .stats-screen, .section')].map((node) => Math.round(node.getBoundingClientRect().height)));
     const screen = await page.evaluate(() => innerHeight - document.querySelector('.nav').offsetHeight);
     console.log(width, height, 'sections', sections.join(' '), 'screen', screen);
     assert.ok(sections.every((value) => Math.abs(value - screen) <= 1), `every section is one screen at ${width}x${height}`);
+  }
+  await page.locator('.layers').scrollIntoViewIfNeeded();
+  await page.locator('.layers.is-flowing').waitFor();
+  for (const [width, height] of [[390, 664], [375, 667], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await waitForLayout(page);
+    const gaps = await page.evaluate(() => {
+      const root = document.querySelector('.layer--root');
+      const proof = document.querySelector('.layer--proof');
+      const giwa = document.querySelector('.layer--base');
+      const community = document.querySelector('.service--community');
+      const connect = document.querySelector('.service--connect');
+      const rise = community.getAnimations().find((animation) => animation.animationName === 'rise');
+      rise.pause();
+      const { delay, duration } = rise.effect.getTiming();
+
+      // Pseudo-elements have no DOMRect. Lay out a transparent copy in the same containing block.
+      const measure = (host, pseudo, upper, lower) => {
+        const style = getComputedStyle(host, pseudo);
+        const copy = document.createElement('span');
+        for (const property of ['position', 'top', 'bottom', 'left', 'width', 'height', 'transform', 'transform-origin']) {
+          copy.style.setProperty(property, style.getPropertyValue(property));
+        }
+        copy.style.visibility = 'hidden';
+        host.append(copy);
+        const arrow = copy.getBoundingClientRect();
+        copy.remove();
+        return [arrow.top - upper.getBoundingClientRect().bottom, lower.getBoundingClientRect().top - arrow.bottom];
+      };
+
+      return [0, delay + duration * 0.05].map((time) => {
+        rise.currentTime = time;
+        return {
+          communityLift: new DOMMatrix(getComputedStyle(community).transform).m42,
+          gaps: [
+            ...measure(root, '::before', root, community),
+            ...measure(proof, '::before', connect, proof),
+            ...measure(giwa, '::after', proof, giwa),
+          ],
+        };
+      });
+    });
+    console.log(`${width}x${height} arrowhead gaps (px):`, JSON.stringify(gaps));
+    assert.deepEqual(gaps.map(({ communityLift }) => communityLift), [0, -4], 'measure at rest and at the full card lift');
+    assert.ok(gaps.every(({ gaps }) => gaps.every((gap) => gap > 0)), `arrowheads stay outside boxes at ${width}x${height}`);
   }
   // A low laptop window keeps the hair of the middle cut and the cheeks of the right one: neither is lifted.
   for (const [width, height, lifted] of [[1280, 639, false], [1280, 839, false], [1439, 700, false], [1280, 840, true], [1440, 700, true]]) {
