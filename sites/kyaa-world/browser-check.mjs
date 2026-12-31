@@ -152,18 +152,16 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   await fresh.waitFor();
   console.log(width, 'block line: place kept, hidden after leaving, hidden tab and a failed answer');
 
-  // The button is in sight without focus, takes a tap, covers nothing, and stops the line, the dot and every request;
-  // the keyboard starts them again.
+  // No button is in sight (TG 204366). The keyboard still reaches it: it stops the line, the dot and every request, and
+  // starts them again.
   const pause = page.locator('.stats__pause');
   await page.evaluate(() => document.activeElement?.blur());
   assert.equal(await pause.textContent(), 'Pause updates');
-  assert.deepEqual(await pause.evaluate((node) => { const style = getComputedStyle(node); return [style.opacity, style.pointerEvents, style.visibility]; }), ['1', 'auto', 'visible']);
-  assert.ok(await pause.evaluate((node) => {
-    const pill = node.getBoundingClientRect();
-    const words = ['#stats-badge-text', '#stats-block', '#stats-title'].map((id) => { const range = document.createRange(); range.selectNodeContents(document.querySelector(id)); return range.getBoundingClientRect(); });
-    return pill.height >= 44 && words.every((box) => box.right <= pill.left || box.bottom <= pill.top || box.top >= pill.bottom);
-  }), 'the pause button is a full target and covers no words');
-  await pause.click();
+  assert.deepEqual(await pause.evaluate((node) => { const style = getComputedStyle(node); return [style.opacity, style.pointerEvents, style.visibility]; }), ['0', 'none', 'visible']);
+  await page.locator('#stats-title').click();
+  await page.keyboard.press(TAB);
+  assert.deepEqual(await pause.evaluate((node) => [node === document.activeElement, getComputedStyle(node).opacity, node.offsetHeight >= 44]), [true, '1', true]);
+  await page.keyboard.press('Enter');
   const still = await liveLine();
   assert.match(still, /^\s*Paused · Updated \d\d:\d\d/);
   await page.waitForTimeout(500);
@@ -172,9 +170,6 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   assert.equal(await liveLine(), still);
   assert.deepEqual(asked, []);
   assert.equal(await page.locator('.live__dot').evaluate((node) => getComputedStyle(node).animationName), 'none');
-  await page.locator('#stats-title').click();
-  await page.keyboard.press(TAB);
-  assert.equal(await pause.evaluate((node) => node === document.activeElement), true);
   assert.equal(await pause.textContent(), 'Resume updates');
   await page.keyboard.press('Enter');
   await page.locator('#stats-badge-text').filter({ hasText: /^Live · Updated \d+s ago$/ }).waitFor();
@@ -421,12 +416,14 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   assert.deepEqual([...new Set(flow.map((a) => a.name))].sort(), width < 1024 ? ['lit', 'rise', 'sweep', 'to-down', 'to-up'] : ['lit', 'rise', 'sweep', 'to-down', 'to-left', 'to-right', 'to-up'], 'no bus line on the phone frame');
   assert.ok(flow.every((a) => a.cycle === 4800));
   assert.deepEqual([...new Set(flow.flatMap((a) => a.moves))].filter((key) => !['offset', 'computedOffset', 'easing', 'composite', 'opacity', 'transform'].includes(key)), []);
-  // The pill stops the loop for good and starts it again.
+  // No pill is in sight; from the keyboard it stops the loop for good and starts it again.
   const motion = page.locator('.flow-pause');
   const loops = () => page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).length);
-  await motion.click();
+  assert.equal(await motion.evaluate((node) => getComputedStyle(node).opacity), '0');
+  await motion.focus();
+  await page.keyboard.press('Enter');
   assert.deepEqual([await motion.textContent(), await motion.getAttribute('aria-pressed'), await loops()], ['Play motion', 'true', 0]);
-  await motion.click();
+  await page.keyboard.press('Enter');
   await page.locator('.layers.is-flowing').waitFor();
   assert.deepEqual([await motion.textContent(), await motion.getAttribute('aria-pressed')], ['Pause motion', 'false']);
   assert.ok(await loops() > 0);
@@ -741,6 +738,58 @@ for (const press of ['tap', 'Enter']) {
   }
   console.log('one screen per phone section; low laptop cuts are not lifted');
   await context.close();
+}
+
+// ---- The figures' dress and the lowest layer (DESIGN.md 8-2 E12), with a made-up history of four transactions. ----
+{
+  const sent = (hours, digit) => ({ timestamp: new Date(now - hours * 3600e3 - 60e3).toISOString(), status: 'ok', raw_input: '0x7a3256ac', decoded_input: { parameters: [{ name: 'request', value: ['0x', '1', '10', '1', '1', `0x${digit.repeat(40)}`] }] } });
+  const open = async (reducedMotion) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
+    await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+    await context.route('**/live/stats-monthly.json', (route) => route.fulfill(json({ monthlyActiveWallets: 4064, aggregatedAt: new Date().toISOString() })));
+    await context.route('https://sepolia-explorer.giwa.io/**', (route) => {
+      const url = route.request().url();
+      if (url.includes('eth_block_number')) return route.fulfill(json({ result: '0x2b1b290' }));
+      return route.fulfill(json(url.includes('/api?') ? { result: [] } : { items: [sent(1, 'a'), sent(5, 'b'), sent(30, 'a'), sent(100, 'c')], next_page_params: null }));
+    });
+    const page = await context.newPage();
+    await page.goto(base, { waitUntil: 'load' });
+    await page.locator('#stats[data-state="live"]').waitFor();
+    return { context, page };
+  };
+  const shown = (page) => page.locator('.stat__visual').allTextContents();
+  const real = ['27,414', '2', '7,413', '3', '4,064', '750'];
+  const { context, page } = await open('no-preference');
+  await page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
+  await page.locator('.stats__tiles').scrollIntoViewIfNeeded();
+  // Counting up ends on the figures that were read, and the text for screen readers is never anything else.
+  await page.waitForFunction((want) => [...document.querySelectorAll('.stat__visual')].map((node) => node.textContent).join() === want, real.join(), { timeout: 8000 }).catch(async () => assert.deepEqual(await shown(page), real));
+  assert.deepEqual(await page.locator('.stat__text').allTextContents(), real);
+  // Charts stand only where a history exists: one bar an hour, one a day, the total as a line. The rest have a pattern.
+  assert.deepEqual(await page.locator('[data-chart]').evaluateAll((nodes) => nodes.map((node) => [node.dataset.chart, node.children.length])), [['total', 3], ['daily', 24], ['weekly', 7]]);
+  const sizes = await page.locator('[data-chart="daily"] path').evaluateAll((nodes) => nodes.map((node) => node.getBBox().height));
+  assert.deepEqual(sizes.flatMap((size, hour) => (size > 1 ? [hour] : [])), [18, 22], 'the two transactions of today stand at their hours');
+  assert.equal(await page.locator('.stat__icon').evaluateAll((nodes) => nodes.filter((node) => node.naturalWidth).length), 6);
+  const dress = await page.evaluate(() => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const layers = document.querySelector('.layers');
+    return {
+      live: Math.abs(Math.round(box('.stats__head').right - box('.live').right)), liveWeight: getComputedStyle(document.querySelector('.live')).fontWeight,
+      names: new Set([...document.querySelectorAll('.service__name')].map((node) => Math.round(node.getBoundingClientRect().top))).size,
+      giwa: layers.querySelectorAll('.giwa').length, builtOn: /built on/i.test(layers.innerText),
+      copyright: Math.abs(Math.round(box('.footer__bottom').right - box('.footer__copyright').right)), text: document.querySelector('.footer__copyright').textContent,
+    };
+  });
+  assert.deepEqual(dress, { live: 0, liveWeight: '400', names: 1, giwa: 1, builtOn: false, copyright: 0, text: '© 2027 KYAA Protocol' });
+  await context.close();
+  // Reduced motion: the same figures and charts at once, and nothing of the stats moves.
+  const still = await open('reduce');
+  await still.page.locator('[data-chart="weekly"] path').first().waitFor({ state: 'attached' });
+  await still.page.locator('.stats__tiles').scrollIntoViewIfNeeded();
+  assert.deepEqual(await shown(still.page), real);
+  assert.equal(await still.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
+  await still.context.close();
+  console.log('the figures count up to what was read; charts only from a history; GIWA once; still under reduced motion');
 }
 
 // Reduced motion: no video, no control, no diagram movement.

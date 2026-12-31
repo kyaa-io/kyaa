@@ -189,15 +189,28 @@ async function walkRecords(fetchPage, hubAddress, now, days, pageLimit, visit) {
   return false;
 }
 
-// Successful record, invalidate and correct transactions of the last 24 hours, and the distinct wallets written to in the last 7 days.
+// Successful record, invalidate and correct transactions of the last 24 hours, and the distinct wallets written to in the
+// last 7 days. The same walk gives their history, oldest first: transactions by hour (24) and by quarter day (28), and the
+// distinct wallets of each day (7).
 export async function loadActivity(fetchPage, hubAddress, now = Date.now()) {
   let daily = 0;
   const weekly = new Set();
+  const hours = Array(24).fill(0);
+  const quarterDays = Array(28).fill(0);
+  const dayWallets = Array.from({ length: 7 }, () => new Set());
+  // The slot an age falls in, counted back from now; an age on the far edge belongs to the oldest slot.
+  const slot = (list, age, span) => Math.min(list.length - 1, Math.max(0, list.length - 1 - Math.floor(age / span)));
   const complete = await walkRecords(fetchPage, hubAddress, now, 7, ACTIVITY_PAGE_LIMIT, (wallet, age) => {
-    if (age <= DAY_MS) daily += 1;
-    if (wallet) weekly.add(wallet);
+    quarterDays[slot(quarterDays, age, DAY_MS / 4)] += 1;
+    if (age <= DAY_MS) {
+      daily += 1;
+      hours[slot(hours, age, DAY_MS / 24)] += 1;
+    }
+    if (!wallet) return;
+    weekly.add(wallet);
+    dayWallets[slot(dayWallets, age, DAY_MS)].add(wallet);
   });
-  return complete ? { daily, weekly: weekly.size } : null;
+  return complete ? { daily, weekly: weekly.size, hours, quarterDays, dayWallets: dayWallets.map((wallets) => wallets.size) } : null;
 }
 
 // 30 days are a few hundred explorer pages, too many for a visitor's browser: stats-job/ counts them hourly.

@@ -33,16 +33,20 @@ const ONE_DECLARATION = {
   'N36|.panels__strip': 'the swipeable service panels of the 390 frame',
   'N36|.card__photo--strip': 'the three event photos of the R7 card',
 };
-// The hero scrim (1440 and 390 stops) keeps the white title readable on the artwork. With the logo beam below it is one of the two gradients.
+// The hero scrim (1440 and 390 stops) keeps the white title readable on the artwork. With the logo beam and the tiles below it is one of the three gradients.
 const isHeroScrim = (key) => key.startsWith('S1|background-image: linear-gradient(180deg, var(--kw-hero-scrim-0)');
 // The beam that crosses the GIWA logo (8-2 E8).
-const isLogoBeam = (key) => key.startsWith('S1|background: linear-gradient(90deg, transparent, var(--kw-bg-pill) 20%');
+const isLogoBeam = (key) => key.startsWith('S1|background: linear-gradient(90deg, transparent, var(--kwc-giwa-shine) 20%');
 
 export function lint(source) {
   const file = 'apps/web/app/kyaa-world/styles.css';
   const found = new Map([...scanCss(source, file), ...scanNCss(source, file), ...scanSpacing(file, source)]);
-  return [...found.keys()].filter((key) => !(key.split('|')[0] in WHOLE_RULE) && !(key in ONE_DECLARATION) && !isHeroScrim(key) && !isLogoBeam(key));
+  return [...found.keys()].filter((key) => !(key.split('|')[0] in WHOLE_RULE) && !(key in ONE_DECLARATION) && !isHeroScrim(key) && !isLogoBeam(key) && !isStatTile(key));
 }
+
+// The six tiles of the figures: a slope inside each tile's own tone, and the light that crosses them (8-2 E12).
+const isStatTile = (key) => /^S1\|background: linear-gradient\(135deg, var\(--kw-tint-(\w+)\) 40%, var\(--kw-bg-(service-\1\)|pill\) 160%)\)/.test(key)
+  || key === 'S1|background: linear-gradient(90deg, transparent, var(--color-surface), transparent)';
 
 // Raw values may only appear where a token gets its value.
 function rawColours(source) {
@@ -64,7 +68,8 @@ test('every token that is used is defined, and every defined token is used', () 
   const defined = new Set([...css.matchAll(/^\s*(--[\w-]+):/gm)].map(([, name]) => name));
   const used = new Set([...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name));
   assert.deepEqual([...used].filter((name) => !defined.has(name)), []);
-  assert.deepEqual([...defined].filter((name) => !used.has(name)), []);
+  // Figma still has this variable; the dark GIWA layer it was for is white since 12/31 (8-2 E12).
+  assert.deepEqual([...defined].filter((name) => !used.has(name)), ['--kw-text-on-media-muted']);
 });
 
 test('the lint really catches a raw colour, weight, radius, spacing, shadow and gradient', () => {

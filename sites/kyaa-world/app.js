@@ -70,6 +70,30 @@ function setMissing(el) {
 function roll(el) {
   const previous = rollFrom.get(el);
   rollFrom.delete(el);
+  if (!counted.has(el)) countUp(el);
+  else rollDigits(el, previous);
+}
+
+// The first time a figure is seen it counts up from 0, once. The plain text beside it is the real value throughout.
+const counted = new WeakSet();
+function countUp(el) {
+  const next = el.textContent;
+  const value = Number(next.replaceAll(',', ''));
+  if (!/\d/.test(next)) return;
+  counted.add(el);
+  if (reducedMotion.matches || value === 0) return;
+  const started = performance.now();
+  let shown = next;
+  const step = (now) => {
+    if (el.textContent !== shown) return; // a newer figure is already in place
+    const rest = 1 - Math.min(1, Math.max(0, now - started) / 1000);
+    shown = el.textContent = formatCount(Math.round(value * (1 - rest ** 3)));
+    if (rest) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function rollDigits(el, previous) {
   const next = el.textContent;
   if (!previous || previous === next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   el.replaceChildren(...changedDigits(previous, next).map(({ char, previous: before, changed }) => {
@@ -141,8 +165,10 @@ async function watchBlock() {
       if (signal.aborted) return;
       if (block === null || stats.dataset.state !== 'live') clearBlock();
       else if (before === cleared) {
+        const last = 'empty' in blockEl.dataset ? null : blockEl.textContent;
         blockEl.textContent = `GIWA block ${formatCount(block)}`;
         delete blockEl.dataset.empty;
+        rollDigits(blockEl, last);
       }
     }
     await new Promise((done) => setTimeout(done, WATCH_MS));
@@ -177,6 +203,39 @@ if (stored && Date.parse(stored.asOf) > Date.parse(newest.asOf)) {
   markStale();
 }
 
+// ---- Charts ---------------------------------------------------------------------------
+// Drawn only from transactions the explorer listed. The figures without such a history keep their pattern.
+const tiles = stats.querySelector('.stats__tiles');
+const shape = (className, d) => {
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('class', className);
+  path.setAttribute('d', d);
+  return path;
+};
+const chart = (key, ...shapes) => tiles.querySelector(`[data-chart="${key}"]`).replaceChildren(...shapes);
+function drawBars(key, counts) {
+  const most = Math.max(...counts, 1);
+  const wide = 100 / counts.length;
+  chart(key, ...counts.map((count, i) => {
+    const tall = count ? Math.max(2, count / most * 36) : 0.6; // an empty hour or day keeps a mark on the ground line
+    return shape(`chart__bar${i === counts.length - 1 ? ' chart__bar--last' : ''}`, `M${(i + 0.15) * wide} 40v${-tall}h${wide * 0.7}v${tall}z`);
+  }));
+}
+// How the total grew: the total now, less what came after each point.
+function drawGrowth(key, counts) {
+  const sum = counts.reduce((all, count) => all + count, 0) || 1;
+  let grown = 0;
+  const line = [0, ...counts].map((count, i) => `${i * 97 / counts.length} ${34 - (grown += count) / sum * 28}`).join('L');
+  chart(key, shape('chart__area', `M${line}V40H0z`), shape('chart__line', `M${line}`), shape('chart__end', `M97 ${34 - grown / sum * 28}h0`));
+}
+
+// A light crosses the tiles when the figures have just been confirmed.
+function beat() {
+  delete tiles.dataset.beat;
+  if (reducedMotion.matches || !onScreen) return;
+  requestAnimationFrame(() => { tiles.dataset.beat = ''; });
+}
+
 // Announce later changes only, not the first paint.
 function announceChanges() {
   stats.querySelectorAll('.stat').forEach((tile) => { tile.setAttribute('aria-live', 'polite'); tile.setAttribute('aria-atomic', 'true'); });
@@ -203,7 +262,12 @@ async function refreshActivity() {
   } catch { /* Explorer unreachable: keep what is on screen. */ }
   if (signal.aborted) return;
   counting = null;
-  if (activity) for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
+  if (activity) {
+    for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
+    drawGrowth('total', activity.quarterDays);
+    drawBars('daily', activity.hours);
+    drawBars('weekly', activity.dayWallets);
+  }
   else {
     recountDue = true;
     // A count that never arrived is shown as missing, never as 0 or an endless loading mark.
@@ -270,6 +334,7 @@ async function refresh() {
   checkedAt = Date.now();
   statsPause.hidden = false;
   tick();
+  beat();
   startWatch();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
 }
@@ -525,11 +590,14 @@ function fitScreens() {
   const frame = document.querySelector('.hero__frame');
   zoomTo(part('.hero__copy'), Math.max(1, Math.min(frame.clientHeight / 708, frame.clientWidth / 1280, 2)));
   // Sections of words and boxes. The narrowest width each may be laid out at keeps its rows from breaking.
-  for (const [selector, narrowest] of [['.stats-screen', 760], ['#ecosystem', 960]]) {
-    const section = document.querySelector(selector);
-    const nodes = [...section.children];
-    grow(nodes, section.clientWidth / narrowest, () => extent(nodes) <= target);
-  }
+  const statsScreen = document.querySelector('.stats-screen');
+  grow([...statsScreen.children], statsScreen.clientWidth / 960, () => extent([...statsScreen.children]) <= target * 0.94);
+  // The diagram takes four fifths of the height it could fill, its title standing clear above it.
+  const ecosystem = document.querySelector('#ecosystem');
+  const title = ecosystem.querySelector('.section__title');
+  zoomTo([title], Math.max(1, Math.min(screen / 828, ecosystem.clientWidth / 960, 2)));
+  const diagram = document.querySelector('.layers');
+  grow([diagram], ecosystem.clientWidth / 960, () => diagram.getBoundingClientRect().height <= (target - extent([title])) * 0.8);
   const fill = (selector, words, media, range) => {
     const section = document.querySelector(selector);
     const nodes = [...section.children];

@@ -128,7 +128,11 @@ test('loadActivity counts 24 h transactions and distinct 7 day wallets over page
   ];
   const asked = [];
   const result = await loadActivity(async (url) => { asked.push(url); return pages[asked.length - 1]; }, wallet('f'), NOW);
-  assert.deepEqual(result, { daily: 3, weekly: 3 });
+  const at = (length, counts) => Array.from({ length }, (_, i) => counts[i] ?? 0);
+  assert.deepEqual(result, { daily: 3, weekly: 3,
+    hours: at(24, { 22: 1, 21: 1, 19: 1 }), // 1, 2 and 4 hours ago
+    quarterDays: at(28, { 27: 3, 22: 1 }), // and 30 hours ago
+    dayWallets: at(7, { 6: 2, 5: 1 }) });
   assert.equal(asked.length, 2);
   assert.match(asked[1], /filter=to&block_number=2$/);
 });

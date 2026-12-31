@@ -89,7 +89,7 @@
   --kwc-icon: 24px;
   --kwc-glyph: 20px;
   --kwc-dot: 8px;
-  --kwc-logo-width: 58px;
+  --kwc-logo-width: 121px;
   --kwc-logo-height: 28px;
   --kwc-footer-logo-width: 58px;
   --kwc-footer-logo-height: 28px;
@@ -125,6 +125,25 @@
   --kwc-logo-bleed: -8px;
   --kwc-roll-duration: 1s;
   --kwc-roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kwc-beat-duration: 1.2s;
+  /* The four tones of the figures' icons and charts: the tile colours, dark enough to read on them (8-2 E12). */
+  --kwc-tone-pink: #c2185b;
+  --kwc-tone-lavender: #5b3fd6;
+  --kwc-tone-mint: #0b7a55;
+  /* The red of the GIWA brand kit (GIWA_Symbol_Red). */
+  --kwc-giwa-red: #ff0000;
+  --kwc-stat-icon: 28px;
+  /* Beside its icon in half a phone the number is 28, not the 32 of --kw-number-size. */
+  --kwc-stat-number: 28px;
+  /* What stands above a chart: the tile's 16, the number, the name and two gaps of 4. */
+  --kwc-stat-words: 84px;
+  --kwc-diagram-card: 128px;
+  --kwc-diagram-stem: 16px;
+  --kwc-diagram-drop: 24px;
+  --kwc-giwa-shine: #ffb3a6;
+  --kwc-stats-share: 90%;
+  --kwc-diagram-share: 80%;
+  --kwc-service-gap: 12px;
   --kwc-flow-cycle: 4.8s;
   --kwc-flow-dot: 16px;
   --kwc-flow-dot-offset: -9px;
@@ -155,12 +174,14 @@
     --kw-card-pad: 16px;
     --kw-panel-pad: 20px;
     --kw-section-head-gap: 16px;
-    --kwc-logo-width: 50px;
+    --kwc-logo-width: 104px;
     --kwc-logo-height: 24px;
     --kwc-hero-lead-max: 326px;
     --kwc-tile-height: 112px;
-    --kwc-service-height: 48px;
-    --kwc-stem: 24px;
+    --kwc-stat-icon: 20px;
+    --kwc-stat-words: 70px;
+    --kwc-service-height: 44px;
+    --kwc-stem: 20px;
     --kwc-panel-height: 348px;
     --kwc-gallery-height: 584px;
     --kwc-mosaic-column: 108px;
@@ -228,7 +249,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 /* Top nav */
 .nav { position: sticky; top: 0; z-index: var(--z-nav); background: var(--kw-bg-page); }
 .nav__inner { max-width: var(--kwc-page-max); margin: 0 auto; height: var(--kw-nav-height); padding: 0 var(--kw-page-margin); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
-.nav__brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--kwc-hit); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); }
+.nav__brand { display: inline-flex; align-items: center; min-height: var(--kwc-hit); }
 .nav__logo { width: var(--kwc-logo-width); height: var(--kwc-logo-height); }
 .nav__links { display: flex; gap: var(--space-8); }
 .nav__links a { display: inline-flex; align-items: center; min-height: var(--kwc-hit); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
@@ -255,10 +276,12 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .hero__title { font-size: var(--kw-display-size); line-height: var(--kw-display-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-display); }
 .hero__lead { max-width: var(--kwc-hero-lead-max); font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); }
 .hero .btn:focus-visible { outline-color: var(--kw-text-on-media); }
-/* No visible pause button (TG 203885): a tap on the picture pauses, and the keyboard reaches this one. */
+/* No visible pause buttons (TG 203885, 204366): the keyboard reaches them, less motion asked for stops everything, and
+   a tap on the picture pauses the video. */
 .hero__frame[data-motion="on"] { cursor: pointer; }
 .hero__pause { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 1; }
-.hero__pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.stats__pause, .flow-pause { position: absolute; top: 0; right: 0; z-index: var(--z-arrow); }
+.hero__pause:not(:focus-visible), .stats__pause:not(:focus-visible), .flow-pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 /* Two-part badges: the words | the partner's logo, on a hard ink shadow. */
 .partners { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-4); }
@@ -278,23 +301,19 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .section__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-title); }
 .section__lead { font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); color: var(--kw-text-ink-muted); }
 .ecosystem > .section__title { text-align: center; }
-/* Stops the diagram's repeating motion: on the title line on PC, under the diagram on the phone frame. */
-.ecosystem { position: relative; }
-.flow-pause { align-self: center; }
-@media (min-width: 1024px) { .flow-pause { position: absolute; top: 0; right: 0; } }
 
 /* Stats. On PC it has a screen to itself: centred in the height under the header, so the ecosystem starts below it. */
 @media (min-width: 1024px) {
   .stats-screen { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--kw-nav-height)); }
-  /* Six tiles from 1280: the narrower sides keep every name on one line. */
-  .stats .stat { padding-inline: calc(var(--space-2) - var(--kw-border-strong)); }
+  .stats { align-self: center; width: var(--kwc-stats-share); }
   .stats .stat__label { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
 }
-.stats { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--kw-panel-pad); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); background: var(--color-surface); }
-.stats__head { display: flex; align-items: center; gap: var(--space-3); }
-.stats__head .section__title { flex: none; }
-.stats__head .live { margin-left: auto; }
-.live { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stats { position: relative; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--kw-panel-pad); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); background: var(--color-surface); }
+.stats__head { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.stats__titles { display: flex; flex-direction: column; gap: var(--space-1); }
+.stats__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); color: var(--kw-text-ink-muted); }
+.stats__head .live { min-height: var(--kw-title-leading); }
+.live { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); font-size: var(--fan-body-size); line-height: var(--fan-body-leading); color: var(--kw-text-ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .live__block::before { content: "·"; content: "·" / ""; margin-right: var(--space-2); }
 /* Under 1280 the block number has a line of its own, clear of the dot, and its place is kept; beside the words nothing moves without it. */
 @media (max-width: 1279px) {
@@ -304,24 +323,64 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .live__block[data-empty] { visibility: hidden; }
 }
 @media (min-width: 1280px) { .live__block[data-empty] { display: none; } }
-.live__dot { width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
-.stats[data-state="live"] .live__dot { background: var(--color-error); animation: live-pulse var(--kwc-pulse-duration) ease-in-out infinite; }
-@keyframes live-pulse { 50% { opacity: 0.35; transform: scale(1.4); } }
-.stats[data-state="live"][data-paused] .live__dot { background: var(--kw-text-ink-muted); animation: none; }
-@media (prefers-reduced-motion: reduce) { .stats[data-state="live"] .live__dot { animation: none; } }
+.live__dot { position: relative; width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
+.stats[data-state="live"] .live__dot { background: var(--color-error); }
+/* Rings go out from the dot, as from a beacon, while the figures are live. */
+.live__dot::before, .live__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--color-error); opacity: 0; }
 .stats__tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
-.stat { position: relative; height: 100%; border: var(--kw-border-strong) solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: var(--kwc-tile-height); padding: calc(var(--kw-card-pad) - var(--kw-border-strong)) calc(var(--space-4) - var(--kw-border-strong)); border-radius: var(--radius-card); text-align: center; }
-.stat--pink { background: var(--kw-tint-pink); }
-.stat--lavender { background: var(--kw-tint-lavender); }
-.stat--butter { background: var(--kw-tint-butter); }
-.stat--mint { background: var(--kw-tint-mint); }
-.stat__value { font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-number); font-variant-numeric: tabular-nums; }
+.stats__tiles > li { position: relative; min-width: 0; }
+/* The figure's own icon beside it, its name under both, and the chart or the pattern along the bottom. */
+.stat { position: relative; overflow: hidden; height: 100%; border: var(--kw-border-strong) solid transparent; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--kwc-tile-height); padding: calc(var(--space-4) - var(--kw-border-strong)); border-radius: var(--radius-card); }
+.stat--pink { background: linear-gradient(135deg, var(--kw-tint-pink) 40%, var(--kw-bg-service-pink)); }
+.stat--lavender { background: linear-gradient(135deg, var(--kw-tint-lavender) 40%, var(--kw-bg-service-lavender)); }
+.stat--butter { background: linear-gradient(135deg, var(--kw-tint-butter) 40%, var(--kw-bg-pill) 160%); }
+.stat--mint { background: linear-gradient(135deg, var(--kw-tint-mint) 40%, var(--kw-bg-service-mint)); }
+.stat > * { position: relative; }
+.stat__icon { width: var(--kwc-stat-icon); height: var(--kwc-stat-icon); }
+.stat__value { grid-column: 2 / -1; font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-number); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat__visual { display: block; }
 .stat__visual[data-missing] { font-size: var(--kw-label-lg-size); letter-spacing: normal; }
+.stat__label { grid-column: 1 / 3; font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
+.stat__range { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--kw-text-ink-muted); }
+/* A pattern for each figure. Those without a published history show it strongly, in place of a chart. */
+.stat > .stat__art { position: absolute; inset: auto 0 0 56%; height: 70%; background-position: right bottom; background-size: contain; background-repeat: no-repeat; opacity: 0.12; }
+.stat__art--total { background-image: url(/assets/pattern-total.svg); }
+.stat__art--daily { background-image: url(/assets/pattern-daily.svg); }
+.stat__art--wallets { background-image: url(/assets/pattern-wallets.svg); }
+.stat__art--weekly { background-image: url(/assets/pattern-weekly.svg); }
+.stat__art--monthly { background-image: url(/assets/pattern-monthly.svg); }
+.stat__art--passports { background-image: url(/assets/pattern-passports.svg); }
+.stat > .stat__art--wallets, .stat > .stat__art--monthly, .stat > .stat__art--passports { opacity: 0.4; }
+.stat > .stat__chart { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - var(--kwc-stat-words)); overflow: visible; }
+.stat--pink .stat__chart { color: var(--kwc-tone-pink); }
+.stat--lavender .stat__chart { color: var(--kwc-tone-lavender); }
+.stat--mint .stat__chart { color: var(--kwc-tone-mint); }
+.stat__chart path { vector-effect: non-scaling-stroke; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.stat__chart .chart__area, .stat__chart .chart__bar { fill: currentColor; stroke: none; }
+.stat__chart .chart__area { opacity: 0.18; }
+.stat__chart .chart__bar { opacity: 0.45; }
+.stat__chart .chart__bar--last { opacity: 1; }
+.stat__chart .chart__end { stroke-width: 10; }
 /* The whole tile opens its explorer page: the ↗ is always there, hover, focus and press add the ink border. */
 .stat:hover, .stat:focus-visible, .stat:active { border-color: var(--kw-border-ink); }
 .stat::after { content: "↗"; content: "↗" / ""; position: absolute; top: var(--space-3); right: var(--space-3); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
-.stat__label { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
+/* A light crosses the six tiles each time the figures are confirmed; a tile whose figure changed lights its ring. */
+.stat::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, var(--color-surface), transparent); opacity: 0; }
+.stats__tiles > li::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .stats[data-state="live"]:not([data-paused]) .live__dot::before, .stats[data-state="live"]:not([data-paused]) .live__dot::after { animation: beacon calc(2 * var(--kwc-pulse-duration)) ease-out infinite; }
+  .stats[data-state="live"]:not([data-paused]) .live__dot::after { animation-delay: var(--kwc-pulse-duration); }
+  .stats[data-state="live"]:not([data-paused]) .chart__end, .stats[data-state="live"]:not([data-paused]) .chart__bar--last { animation: glow calc(2 * var(--kwc-pulse-duration)) ease-in-out infinite; }
+  .stats__tiles[data-beat] .stat::before { animation: shine var(--kwc-beat-duration) ease-in-out; }
+  .stats__tiles[data-beat] > :nth-child(3n + 2) .stat::before { animation-delay: calc(var(--kwc-beat-duration) / 8); }
+  .stats__tiles[data-beat] > :nth-child(3n) .stat::before { animation-delay: calc(var(--kwc-beat-duration) / 4); }
+  .stats__tiles > li:has([data-changed])::after { animation: ring var(--kwc-beat-duration) ease-out; }
+}
+.stats[data-state="live"][data-paused] .live__dot { background: var(--kw-text-ink-muted); }
+@keyframes beacon { 0% { opacity: 0.6; transform: none; } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes glow { 50% { opacity: 0.35; } }
+@keyframes shine { 0% { opacity: 0.8; transform: translateX(-100%) skewX(-20deg); } 100% { opacity: 0.8; transform: translateX(350%) skewX(-20deg); } }
+@keyframes ring { 15%, 50% { opacity: 1; } 100% { opacity: 0; } }
 /* A number that really changed: only its changed digits roll once from the old value to the new one. */
 .roll { display: inline-block; position: relative; clip-path: inset(0); }
 .roll::before { content: attr(data-prev); position: absolute; inset: 0; opacity: 0; animation: roll-out var(--kwc-roll-duration) var(--kwc-roll-ease); }
@@ -331,32 +390,32 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 @media (prefers-reduced-motion: reduce) { .roll::before, .roll__now { animation: none; } }
 
 /* Ecosystem diagram */
-.layers { display: flex; flex-direction: column; align-items: center; }
+.layers { position: relative; display: flex; flex-direction: column; align-items: center; }
 .layer { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-6) var(--space-4); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); background: var(--color-surface); text-align: center; }
 .layer--root { padding-inline: var(--space-12); }
 .layer--proof, .layer--base { align-self: stretch; }
 .layer__name { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-heading); }
 .layer__detail { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); color: var(--kw-text-ink-muted); }
-.layer--base { position: relative; margin-top: var(--kwc-drop); padding-block: var(--space-4); border-color: var(--kw-bg-ink); border-width: 0; background: var(--kw-bg-ink); color: var(--kw-text-on-media); }
-.layer--base .layer__detail { color: var(--kw-text-on-media-muted); }
+.layer--base { position: relative; gap: var(--space-2); margin-top: var(--kwc-drop); padding-block: var(--space-4); }
+.layer--base .layer__name { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); }
 .layer--proof { position: relative; }
 /* Connectors: a stem from the protocol, one bar across the five services, lines down to Proof and GIWA. */
 .layer--root + .services { margin-top: var(--kwc-stem); }
 .layer--root { position: relative; }
 .layer--root::after, .layer--base::before { content: ""; position: absolute; top: 100%; left: calc(50% - var(--kw-border-strong) / 2); width: var(--kw-border-strong); height: var(--kwc-stem); background: var(--kw-border-ink); }
 .layer--root::after { top: calc(100% + var(--kw-border-strong)); }
-.layer--base::before { top: auto; bottom: 100%; height: var(--kwc-drop); }
+.layer--base::before { top: auto; bottom: calc(100% + var(--kw-border-strong)); height: var(--kwc-drop); }
 /* Arrows: down from the protocol to Proof of Fandom, and up from GIWA into it. They stand still above the light dot. */
 .layer--root::before, .layer--proof::before, .layer--base::after { content: ""; position: absolute; left: calc(50% - var(--space-1)); width: var(--space-2); height: var(--space-2); border-right: var(--kw-border-strong) solid var(--kw-border-ink); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); transform: rotate(45deg); z-index: var(--z-arrow); }
 .layer--root::before { top: calc(100% + var(--space-1)); }
 .layer--proof::before { bottom: calc(100% + var(--space-2)); }
-.layer--base::after { bottom: calc(100% + var(--space-2)); transform: rotate(225deg); }
+.layer--base::after { bottom: calc(100% + var(--space-2) + var(--kw-border-strong)); transform: rotate(225deg); }
 /* Flow (DESIGN.md 8-2 E8): one light dot runs from the protocol to Proof of Fandom and one comes up from GIWA; each
    box lights as the dot reaches it. It repeats every cycle while the diagram is on screen. Only transform and opacity
    move. Without motion the dots and rings stay invisible and the arrows carry the direction. */
-.giwa { position: relative; width: var(--kwc-giwa-width); height: var(--kwc-giwa-height); margin-bottom: var(--space-1); }
+.giwa { position: relative; width: var(--kwc-giwa-width); height: var(--kwc-giwa-height); }
 .giwa__shape { position: absolute; inset: 0; overflow: hidden; -webkit-mask: url(/assets/logo-giwa.svg) center / 100% 100% no-repeat; mask: url(/assets/logo-giwa.svg) center / 100% 100% no-repeat; }
-.giwa__shape::before { content: ""; position: absolute; inset: 0; background: var(--kw-bg-pill); }
+.giwa__shape::before { content: ""; position: absolute; inset: 0; background: var(--kwc-giwa-red); }
 .run { position: absolute; z-index: 1; pointer-events: none; }
 .run i { position: absolute; inset: 0; opacity: 0; }
 .run i::before { content: ""; position: absolute; width: var(--kwc-flow-dot); height: var(--kwc-flow-dot); margin: var(--kwc-flow-dot-offset); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: 50%; background: var(--kw-bg-pill); box-shadow: 0 0 var(--space-2) var(--kw-bg-pill); }
@@ -371,7 +430,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .run--root { left: 50%; top: calc(100% + var(--kw-border-strong)); height: var(--kwc-stem); }
 .run--in { left: 50%; top: 0; height: var(--kwc-stem); }
 .run--out { left: 50%; bottom: 0; height: var(--kwc-drop); }
-.run--base { left: 50%; bottom: 100%; height: var(--kwc-drop); }
+.run--base { left: 50%; bottom: calc(100% + var(--kw-border-strong)); height: var(--kwc-drop); }
 .run--last { display: none; }
 .ring, .service::after { position: absolute; inset: calc(-1 * var(--kw-border-strong)); opacity: 0; pointer-events: none; }
 .ring { border-radius: var(--kw-radius-panel); box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink); }
@@ -388,8 +447,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   /* The lit ring would cover the keyboard's focus outline. */
   .is-flowing .service:focus-visible::after { animation: none; }
   .is-flowing .service { animation: rise var(--kwc-flow-cycle) ease-out infinite; animation-delay: var(--at); }
-  .is-flowing .giwa__shape::before { opacity: 0.78; }
-  .is-flowing .giwa__shape::after { content: ""; position: absolute; top: -50%; bottom: -50%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, var(--kw-bg-pill) 20%, var(--color-surface) 40% 65%, var(--kw-bg-pill) 85%, transparent); transform: translateX(-130%) skewX(-20deg); animation: sweep var(--kwc-flow-cycle) ease-in-out infinite; }
+  .is-flowing .giwa__shape::after { content: ""; position: absolute; top: -50%; bottom: -50%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, var(--kwc-giwa-shine) 20%, var(--kwc-giwa-shine) 80%, transparent); transform: translateX(-130%) skewX(-20deg); animation: sweep var(--kwc-flow-cycle) ease-in-out infinite; }
 }
 .run--down {
   --way: to-down;
@@ -409,13 +467,13 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 @keyframes lit { 0% { opacity: 0; } 5%, 13% { opacity: 1; } 24%, 100% { opacity: 0; } }
 @keyframes rise { 0% { transform: none; } 5%, 13% { transform: translateY(calc(-1 * var(--space-1))); } 24%, 100% { transform: none; } }
 @keyframes sweep { 0% { transform: translateX(-130%) skewX(-20deg); } 33.333%, 100% { transform: translateX(330%) skewX(-20deg); } }
-.services { align-self: stretch; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5); }
+.services { align-self: stretch; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--kwc-service-gap); }
 .node { position: relative; display: flex; flex-direction: column; padding: var(--kwc-stem) 0 var(--kwc-drop); }
-.node::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--space-5) / 2); right: calc(-1 * var(--space-5) / 2); height: var(--kw-border-strong); background: var(--kw-border-ink); }
+.node::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--kwc-service-gap) / 2); right: calc(-1 * var(--kwc-service-gap) / 2); height: var(--kw-border-strong); background: var(--kw-border-ink); }
 .node:first-child::before { left: 50%; }
 .node:last-child::before { right: 50%; }
 .node::after { content: ""; position: absolute; inset: 0; margin: 0 auto; width: var(--kw-border-strong); background: var(--kw-border-ink); }
-.service { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; justify-content: space-between; align-items: stretch; gap: var(--space-3); width: 100%; min-height: var(--kwc-service-height); padding: var(--space-5); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-card); text-align: left; }
+.service { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: var(--space-3); width: 100%; min-height: var(--kwc-service-height); padding: var(--space-5); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-card); text-align: left; }
 .service--community, .panel--community { background: var(--kw-bg-service-pink); }
 .service--spot, .panel--spot { background: var(--kw-bg-service-butter); }
 .service--engage, .panel--engage { background: var(--kw-bg-service-lavender); }
@@ -428,6 +486,23 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .service__text { display: flex; flex-direction: column; gap: var(--space-1); word-break: keep-all; }
 .service__name { font-size: var(--kw-item-size); line-height: var(--kw-item-leading); font-weight: var(--kw-weight-bold); }
 .service__line { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); color: var(--kw-text-ink-muted); }
+/* On PC the diagram is a fifth smaller than it was: width, words, cards and connectors (TG 204368). */
+@media (min-width: 1024px) {
+  .ecosystem { --kw-section-head-gap: var(--kw-section-gap); }
+  .layers {
+    --kwc-service-height: var(--kwc-diagram-card);
+    --kwc-stem: var(--kwc-diagram-stem);
+    --kwc-drop: var(--kwc-diagram-drop);
+    align-self: center;
+    width: var(--kwc-diagram-share);
+  }
+  .layer { padding-block: var(--space-4); }
+  .layer--base { padding-block: var(--space-3); }
+  .layer__name { font-size: var(--kw-item-size); line-height: var(--kw-item-leading); }
+  .layer__detail, .service__line { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .service { padding: var(--space-3); }
+  .service__name { font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); }
+}
 /* An opened service takes the place of the two lower layers. */
 .layers[data-open] .node { padding-bottom: 0; }
 .layers[data-open] .node::after { height: var(--kwc-stem); }
@@ -484,7 +559,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .nav__links a { position: relative; }
 /* The tap area reaches 44px without moving anything. */
 .nav__links a::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--space-1)); }
-.company__logo { display: flex; align-items: center; height: var(--kwc-hit); margin-block: var(--kwc-logo-bleed); }
+.company__logo { display: flex; align-items: center; height: var(--kwc-hit); margin-block: var(--kwc-logo-bleed) var(--space-3); }
 .company__logo img { width: var(--kwc-footer-logo-width); height: var(--kwc-footer-logo-height); }
 .company__name { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink); }
 /* The 20px glyphs, not their 44px tap areas, sit on the page margins. */
@@ -516,13 +591,9 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .hero > .partners { display: none; }
   .partners--stats { display: flex; }
   .body { padding-top: 0; gap: 0; }
-  .stats-screen { gap: var(--space-6); }
+  .stats-screen { gap: var(--space-12); }
   .stats-screen, .section { min-height: var(--kwc-screen); padding-block: var(--kwc-screen-pad); }
   .section { justify-content: center; }
-  /* The motion button stays on the title line, wherever the centred title lands. */
-  .ecosystem { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
-  .ecosystem > .section__title, .ecosystem > .flow-pause { grid-area: 1 / 1; }
-  .ecosystem > .flow-pause { position: static; justify-self: end; align-self: center; }
   /* Every column is the same height, so its pictures shrink in proportion and the bottoms stay level. */
   .mosaic__column > li, .mosaic__link, .mosaic__link img { min-height: 0; }
   .mosaic__column { height: var(--kwc-mosaic-height); }
@@ -550,18 +621,33 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 /* A window near square stacks the six figures two across. */
 @media (min-width: 1280px) and (max-aspect-ratio: 5/4) {
   :root[data-fit] .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* A window this tall is short of width, not height: the diagram keeps it all and the tiles stand taller. */
+  :root {
+    --kwc-tile-height: 176px;
+    --kwc-diagram-share: 100%;
+    --kwc-diagram-card: 160px;
+    --kwc-diagram-stem: 24px;
+    --kwc-diagram-drop: 32px;
+  }
 }
 @media (min-width: 1280px) and (max-height: 839px) {
   :root {
     --kwc-screen-pad: 8px;
     --kw-section-head-gap: 16px;
-    --kwc-service-height: 128px;
-    --kwc-stem: 16px;
-    --kwc-drop: 24px;
+    --kwc-diagram-card: 112px;
+    --kwc-diagram-stem: 12px;
+    --kwc-diagram-drop: 20px;
   }
-  .layer { padding-block: var(--space-3); }
+  .stats-screen { gap: var(--space-8); }
+  .ecosystem { --kw-section-head-gap: var(--space-8); }
+  .layer { padding-block: var(--space-2); }
   .layer--base { padding-block: var(--space-2); }
-  .service { gap: var(--space-2); padding: var(--space-4); }
+  .service { gap: var(--space-2); }
+  /* The narrower diagram leaves an opened service less width: closer columns and smaller feature lines keep it on the screen. */
+  .panel { gap: var(--space-6); min-height: 0; padding: var(--space-4) var(--space-6); }
+  .panel__copy, .panel__detail, .panel__about, .panel__features { gap: var(--space-1); }
+  .panel__features { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .panels > .controls { top: var(--space-4); right: var(--space-6); }
 }
 /* Lower still, the WAVE cards are narrow: smaller words keep each title on one line. */
 @media (min-width: 1280px) and (max-height: 799px) {
@@ -573,15 +659,16 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 @media (min-width: 1280px) and (max-height: 739px) {
   :root {
     --kw-section-head-gap: var(--space-2);
-    --kwc-stem: var(--space-3);
-    --kwc-drop: var(--space-4);
+    --kwc-tile-height: 120px;
+    --kwc-diagram-card: 104px;
+    --kwc-diagram-drop: 16px;
   }
-  .layer { padding-block: var(--space-2); }
-  .layer--base { padding-block: var(--space-1); }
-  .service { gap: var(--space-1); padding: var(--space-3); }
-  .panel { min-height: 0; padding: var(--space-3) var(--space-6); }
-  .panel__copy, .panel__detail, .panel__about, .panel__features { gap: var(--space-1); }
-  .panels > .controls { top: var(--space-3); right: var(--space-6); }
+  .ecosystem { --kw-section-head-gap: var(--space-6); }
+  .layer { padding-block: var(--space-1); }
+  .layer--base { gap: var(--space-1); padding-block: var(--space-2); }
+  .service { gap: var(--space-1); }
+  .panel { padding-block: var(--space-3); }
+  .panels > .controls { top: var(--space-3); }
   .wave .section__head { gap: var(--space-2); }
   .wave__lead { max-width: none; text-wrap: balance; }
   .wave__strip .card { gap: var(--space-2); }
@@ -594,9 +681,15 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   :root { --kwc-hero-min: calc(var(--kwc-screen) - var(--kwc-hero-under)); }
 }
 
+/* The title stands clear at the top: what the smaller diagram leaves is shared evenly above, between and below. */
+@media (min-width: 1280px) {
+  :root[data-fit] #ecosystem { justify-content: space-evenly; }
+}
+
 /* Between the two frames the six tiles do not fit on one line. */
 @media (max-width: 1279px) {
   .stats__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat__range { display: none; }
 }
 
 /* Below 1280 the PC title is the section title size: 58px would be larger than the frame had at these widths. */
@@ -654,10 +747,15 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 
   .section__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
 
-  .stats { gap: var(--space-5); }
-  .stats__head { position: relative; flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
-  .stats__head .live { margin-left: 0; }
-  .stats__pause { position: absolute; top: 0; right: 0; }
+  .stats { gap: var(--space-4); padding: var(--kw-card-pad); }
+  .stats__head { flex-direction: column-reverse; justify-content: flex-start; gap: var(--space-2); }
+  .stats__head .live { min-height: 0; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .stats__lead { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); text-wrap: balance; }
+  .stat { column-gap: var(--space-1); padding: calc(var(--space-3) - var(--kw-border-strong)) calc(var(--space-2) - var(--kw-border-strong)); }
+  .stat::after { top: var(--space-2); right: var(--space-2); }
+  .stat__label { grid-column: 1 / -1; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .stat__value { font-size: var(--kwc-stat-number); }
+  .stat > .stat__art { left: 0; height: calc(100% - var(--kwc-stat-words)); }
   .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 
@@ -665,10 +763,10 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 
   .layer--root { align-self: stretch; padding: var(--space-3) var(--space-2); }
   .layer--proof { padding-block: var(--space-3); }
-  .layer--proof .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
-  .layer--base { margin-top: var(--kwc-stem); }
+  .layer__name { font-size: var(--kw-item-size); line-height: var(--kw-item-leading); }
+  .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .layer--base { gap: var(--space-1); margin-top: var(--kwc-stem); padding-block: var(--space-2); }
   .layer--base::before { height: var(--kwc-stem); }
-  .layer--base { padding-block: var(--space-2); }
   .run--left, .run--right, .run--in, .run--out { display: none; }
   .run--last { display: block; left: 50%; top: 100%; height: var(--kwc-stem); }
   .run--base { height: var(--kwc-stem); }
@@ -729,8 +827,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   :root {
     --kwc-screen: calc(100svh - var(--kw-nav-height));
     --kw-hero-height: 100svh;
-    /* 318 is the header and everything of the stats screen but the three rows of figures. */
-    --kwc-tile-height: clamp(112px, calc((100svh - 318px) / 3), 200px);
+    /* 368 is the header, everything of the stats screen but the three rows of figures, and a tenth left empty. */
+    --kwc-tile-height: clamp(120px, calc((100svh - 368px) / 3), 180px);
     /* The screen less 8 above and below, the 100 of heading and its 16 gap. */
     --kwc-gallery-height: calc(var(--kwc-screen) - 2 * var(--space-2) - var(--kw-section-head-gap) - 100px);
     /* The longest column is 40 of borders and gaps and 5.23 of its width in pictures (108 at 584). */
@@ -751,6 +849,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 /* A tall phone: more room between the words and taller WAVE photos. */
 @media (max-width: 479px) and (min-height: 820px) {
   :root { --kw-section-head-gap: var(--space-6); }
+  .ecosystem { --kw-section-head-gap: var(--space-8); }
   .wave .section__head { gap: var(--space-4); }
   .card__photo { aspect-ratio: 4 / 3; }
 }
@@ -763,7 +862,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   }
   .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .wave .section__title .br-m { display: none; }
-  .ecosystem { --kw-section-head-gap: var(--space-2); }
+  .ecosystem { --kw-section-head-gap: var(--space-4); }
   .layer--root, .layer--proof { padding-block: var(--space-1); gap: 0; }
   .layer--base { padding-block: var(--space-1); gap: 0; }
   .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
@@ -775,7 +874,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   }
   .layer--root::before { top: calc(100% + 2 * var(--kw-border-strong)); }
   .layer--proof::before { bottom: calc(100% + 2 * var(--kw-border-strong)); }
-  .layer--base::after { bottom: calc(100% + var(--kw-border-strong)); }
+  .layer--base::after { bottom: calc(100% + 2 * var(--kw-border-strong)); }
   .services { gap: var(--space-1); }
 }
 
@@ -804,12 +903,14 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .hero__copy { width: 50%; padding-right: var(--space-4); }
 }
 
-/* Too narrow for the Live line and Pause side by side: the button takes its own line under it. */
-@media (max-width: 359px) {
-  .stats__head .live { order: 1; }
-  .stats__pause { position: static; }
+/* The names of the figures take two lines: the chart starts under the second, and a smaller icon clears the arrow. */
+@media (max-width: 374px) {
+  :root {
+    --kwc-stat-icon: 16px;
+    --kwc-stat-words: 88px;
+  }
+  .stat::after { right: var(--space-1); }
 }
-
 /* Narrower phones: give the one-line service text the room the name column can spare. */
 @media (max-width: 389px) {
   .service { gap: var(--space-2); }
