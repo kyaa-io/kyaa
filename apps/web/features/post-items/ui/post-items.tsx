@@ -67,7 +67,7 @@ function rowTitle(category: ItemCategory, items: readonly PublicItem[], locale: 
 /** The platform's own mark (16) beside the "view original" label; none for an address that is neither Instagram nor TikTok. */
 const platformMark = (href: string) => { const platform = sourcePlatform(href); return platform ? <img src={`/images/guest-home/${platform.toLowerCase()}.svg`} alt="" className={styles.mark} width={16} height={16} /> : undefined; };
 
-export function PostItemsProvider({ info, loading = false, locale, hasPhoto, creator, placeInRail = false, sheetItems = false, children }: { /** The item button opens the sheet of all items (there is no "상세 정보" to scroll to, or the page is its own list). */ sheetItems?: boolean; info: PublicItems | null; loading?: boolean; locale: AppLocale; hasPhoto: boolean; creator?: PostCreator; /** The details are in the right column: a place opens there (Figma 54:199), not in a sheet. */ placeInRail?: boolean; children: ReactNode }) {
+export function PostItemsProvider({ dailyBuy = false, info, loading = false, locale, hasPhoto, creator, placeInRail = false, sheetItems = false, children }: { /** The item button opens the sheet of all items (there is no "상세 정보" to scroll to, or the page is its own list). */ dailyBuy?: boolean; sheetItems?: boolean; info: PublicItems | null; loading?: boolean; locale: AppLocale; hasPhoto: boolean; creator?: PostCreator; /** The details are in the right column: a place opens there (Figma 54:199), not in a sheet. */ placeInRail?: boolean; children: ReactNode }) {
   const [group, setGroup] = useState<Group | null>(null);
   const [placeIndex, setPlaceIndex] = useState(0);
   const [itemId, setItemId] = useState<string | null>(null);
@@ -105,7 +105,7 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
         {placeCard
           ? <div data-figma-node="18:1044">{placeCard}</div>
           : <div ref={sheetBody}>{opened
-            ? <ItemDetail key={opened.id} item={opened} locale={locale} creator={creator} />
+            ? <ItemDetail dailyBuy={dailyBuy} key={opened.id} item={opened} locale={locale} creator={creator} />
             : <SheetRows items={openGroupItems} locale={locale} onOpen={item => { if (item.category === "place") { openItem(item); setPlaceFromList(true); } else { setReturnTo(null); setItemId(item.id); } }} />}</div>}
       </FanSheet>
       {map && <MapAppSheet open onOpenChange={open => { if (!open) setMap(null); }} place={map.place} action={map.action} locale={locale} />}

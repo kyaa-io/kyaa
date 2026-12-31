@@ -20,7 +20,7 @@ describe("admin outbound analytics", () => {
     expect(response.headers.get("vary")).toBe("Authorization");
     expect(await response.json()).toEqual(data);
     expect(authorize).toHaveBeenCalledWith(expect.objectContaining({ authorization: "Bearer admin" }));
-    expect(rpc).toHaveBeenCalledWith("read_admin_outbound_analytics", { p_actor_app_user_id: admin.appUserId, p_actor_admin_allowlist_id: admin.allowlistId, p_days: 7 });
+    expect(rpc).toHaveBeenCalledWith("read_admin_outbound_with_items", { p_actor_app_user_id: admin.appUserId, p_actor_admin_allowlist_id: admin.allowlistId, p_days: 7 });
   });
   it.each([401, 403] as const)("rejects unauthorized access (%i) before database reads", async status => {
     const { rpc, authorize, handler } = setup();

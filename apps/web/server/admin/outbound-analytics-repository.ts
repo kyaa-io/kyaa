@@ -11,7 +11,7 @@ interface RpcClient { rpc(name: string, parameters: Record<string, unknown>): Pr
 export class SupabaseOutboundAnalyticsRepository implements OutboundAnalyticsRepository {
   constructor(private readonly database: RpcClient) {}
   async read(input: Parameters<OutboundAnalyticsRepository["read"]>[0]) {
-    const { data, error } = await this.database.rpc("read_admin_outbound_analytics", {
+    const { data, error } = await this.database.rpc("read_admin_outbound_with_items", {
       p_actor_app_user_id: input.adminAppUserId,
       p_actor_admin_allowlist_id: input.adminAllowlistId,
       p_days: input.days,

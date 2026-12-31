@@ -124,6 +124,21 @@ export function createDukjilHandlers(deps: DukjilDependencies) {
       const raw = obj(await deps.rpc("cheer_dukjil_favorite", { p_user: appUserId }));
       return Response.json(checked(dukjilCheerResultSchema, { earned: raw.earned, stamped: raw.stamped, replayed: raw.replayed, celebrity: { slug: raw.celebritySlug } }), { headers: privateHeaders });
     }),
+    dailyBuyToday: (request: Request) => run(async () => {
+      const { appUserId } = await deps.authorize(request.headers.get("authorization"));
+      const today = await deps.rpc("read_daily_buy_rewards_today", { p_actor: appUserId });
+      return Response.json(checked(adRewardTodaySchema, today), { headers: privateHeaders });
+    }),
+    dailyBuy: (request: Request, enabled: boolean) => run(async () => {
+      const { itemId, clickId, locale } = z.object({
+        itemId: z.uuid(), clickId: z.uuid(), locale: z.enum(["ko", "en"]),
+      }).strict().parse(await boundedJson(request, 1024));
+      const actor = request.headers.has("authorization") ? await deps.authorize(request.headers.get("authorization")) : null;
+      const result = await deps.rpc("record_daily_buy_click", {
+        p_actor: actor?.appUserId ?? null, p_item: itemId, p_click: clickId, p_locale: locale, p_enabled: enabled,
+      });
+      return Response.json(checked(adRewardResultSchema, result), { headers: privateHeaders });
+    }),
     // GET /api/me/dukjil/ad-reward: the ad banners already paid today and what is left of the 10.
     adRewardToday: (request: Request) => run(async () => {
       const { appUserId } = await deps.authorize(request.headers.get("authorization"));

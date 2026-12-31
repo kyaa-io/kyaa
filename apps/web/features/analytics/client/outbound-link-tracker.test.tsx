@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
+import { outboundFollowups } from "./record-link-click";
 import { trackOutboundLinks } from "./outbound-link-tracker";
 import { recordProductEventV1 } from "./product-event-client";
 
@@ -14,6 +15,18 @@ function setup() {
 }
 
 describe("global outbound tracking", () => {
+  it("shares only the event ID with a daily item and skips excluded links", () => {
+    const anchor = setup(); start("/daily");
+    const follow = vi.fn();
+    anchor.addEventListener("click", event => outboundFollowups.set(event, follow));
+    anchor.click();
+    expect(follow).toHaveBeenCalledTimes(1);
+    expect(recordProductEventV1).toHaveBeenCalledWith(expect.objectContaining({ idempotencyKey: `outbound:${follow.mock.calls[0]![0]}` }));
+    anchor.dataset.outboundTracking = "off";
+    anchor.click();
+    expect(follow).toHaveBeenCalledTimes(1);
+    expect(recordProductEventV1).toHaveBeenCalledTimes(1);
+  });
   it("decorates anchors, preserves ordinary navigation, and records one event for keyboard click or middle click", () => {
     const anchor = setup(); start();
     expect(anchor.href).toContain("q=a%20b&utm_source=kyaa");

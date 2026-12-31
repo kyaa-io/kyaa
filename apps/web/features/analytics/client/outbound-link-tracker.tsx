@@ -87,7 +87,7 @@ export function trackOutboundLinks(root: Document, pathname: string) {
     const result = decorate(anchor);
     if (!result) return;
     const ad = anchor.closest("[data-ad-banner]");
-    recordLinkClick(result.properties, ad && readAd(ad, anchor, root.location.origin));
+    recordLinkClick(result.properties, ad && readAd(ad, anchor, root.location.origin), event);
   }
   // An ad that leads to our own screen is not an outbound link. It is counted in the capture phase, because the app's router
   // cancels the browser's navigation before the click reaches the listener above.

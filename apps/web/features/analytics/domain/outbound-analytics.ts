@@ -8,6 +8,7 @@ export const outboundAnalyticsSchema = z.object({
   from: z.iso.datetime({ offset: true }),
   to: z.iso.datetime({ offset: true }),
   totals: counts,
+  dailyItems: z.array(z.object({ itemId: z.uuid(), clicks: counts.shape.clicks }).strict()).optional(),
   rows: z.array(outboundPropertiesSchema.extend(counts.shape)).max(100),
   truncated: z.boolean(),
 }).strict();
