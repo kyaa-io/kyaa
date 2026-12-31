@@ -48,9 +48,15 @@ describe("admin post items editor", () => {
     expect(source).toHaveValue("creator");
     fireEvent.change(screen.getByLabelText(field), { target: { value } });
     expect(source).toHaveValue("ai");
+    fireEvent.change(source, { target: { value: "creator" } });
+    expect(screen.getByLabelText("확인 근거 (필수)")).toHaveValue("");
+    fireEvent.click(save);
+    expect(screen.getByRole("alert")).toHaveTextContent("근거를 적어 주세요");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.change(source, { target: { value: "ai" } });
     fireEvent.click(save);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    expect(sent()[0]).toMatchObject({ sourceKind: "ai", isPublic: true });
+    expect(sent()[0]).toMatchObject({ sourceKind: "ai", isPublic: true, creatorConfirmedNote: "" });
   });
 
   it("shows each row's number, kind, name and public state in its head", async () => {

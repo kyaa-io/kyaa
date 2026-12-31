@@ -23,6 +23,13 @@ describe("admin post items", () => {
     expect(authorize).toHaveBeenCalledWith(expect.objectContaining({ authorization: "Bearer t", celebrityId: channel }));
     expect(repository.listItems).toHaveBeenCalledWith(expect.objectContaining({ appUserId }), channel, notice, false);
   });
+  it("returns 400 when the locked item rejects reused evidence", async () => {
+    const { api, repository } = handlers();
+    repository.saveItems.mockRejectedValue(new Error("NOTICE_ITEM_STALE_EVIDENCE"));
+    const renamed = { ...item, id: notice, name: "새 재킷", isPublic: true, creatorConfirmed: true, sourceKind: "creator", creatorConfirmedNote: "이전 근거" };
+    expect((await api.PUT(put({ items: [renamed] }, "?source=1"), context)).status).toBe(400);
+    expect(repository.saveItems).toHaveBeenCalledOnce();
+  });
   it("replaces the list with the checked input", async () => {
     const { api, repository } = handlers();
     expect((await api.PUT(put({ items: [item] }), context)).status).toBe(200);

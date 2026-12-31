@@ -55,6 +55,7 @@ export type NoticeListDeps = NoticeHandlerDeps & {
 function failure(error: unknown) {
   if (error instanceof CertificationBodyError) return json({ error: error.code }, error.code === "BODY_TOO_LARGE" ? 413 : 400);
   if (error instanceof Error && error.message === "FAN_WEB_ACTIVE_ACCOUNT_REQUIRED") return json({ error: "FORBIDDEN" }, 403);
+  if (error instanceof Error && error.message === "NOTICE_ITEM_STALE_EVIDENCE") return json({ error: "INVALID_REQUEST" }, 400);
   if (error instanceof z.ZodError || error instanceof SyntaxError) return json({ error: "INVALID_REQUEST" }, 400);
   if (error instanceof Error && /active channel operator required/.test(error.message)) return json({ error: "FORBIDDEN" }, 403);
   if (error instanceof AuthError) {

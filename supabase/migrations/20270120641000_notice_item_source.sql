@@ -77,6 +77,13 @@ begin
       select * into v_existing from public.notice_items where id = v_id and notice_id = p_notice_id for update;
       if not found then raise exception 'NOTICE_ITEMS_INVALID' using errcode = '22023'; end if;
       if not (v_row ? 'sourceKind') then v_source := v_existing.source_kind; end if;
+      -- Compare under the row lock, including writes from editors that omit sourceKind.
+      if row(v_category, nullif(btrim(v_row->>'brand'), ''), btrim(v_row->>'name'))
+          is distinct from row(v_existing.category, v_existing.brand, v_existing.name)
+        and (btrim(v_row->>'creatorConfirmedNote', E' \t\r\n') = btrim(v_existing.creator_confirmed_note, E' \t\r\n')
+          or (v_source = 'creator' and coalesce(v_row->>'creatorConfirmedNote','') !~ '[^[:space:]]')) then
+        raise exception 'NOTICE_ITEM_STALE_EVIDENCE' using errcode = '22023';
+      end if;
       update public.notice_items set category = v_category, source_kind = v_source,
         brand = nullif(btrim(v_row->>'brand'), ''), name = btrim(v_row->>'name'), price_band = nullif(btrim(v_row->>'priceBand'), ''),
         link_url = nullif(btrim(v_row->>'linkUrl'), ''), comment = nullif(btrim(v_row->>'comment'), ''),

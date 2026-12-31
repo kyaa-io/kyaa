@@ -58,7 +58,7 @@ export function NoticeItemsEditor({ celebrityName, celebrityId, noticeId, apiBas
   const patch = (key: string, change: Partial<Draft>) => setDrafts(list => list.map(item => {
     if (item.key !== key) return item;
     const identityChanged = "category" in change || "name" in change || "brand" in change;
-    return { ...item, ...change, ...(identityChanged ? { sourceKind: "ai" as const } : {}),
+    return { ...item, ...change, ...(identityChanged ? { sourceKind: "ai" as const, creatorConfirmedNote: "" } : {}),
       ...(change.creatorConfirmed === false ? { isPublic: false } : {}) };
   }));
   const move = (index: number, by: -1 | 1) => setDrafts(list => { const next = [...list], target = index + by; if (target < 0 || target >= next.length) return list; [next[index], next[target]] = [next[target], next[index]]; return next; });

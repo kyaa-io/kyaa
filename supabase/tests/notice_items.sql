@@ -5,7 +5,7 @@ declare
   actor uuid:=gen_random_uuid(); allow_id uuid:=gen_random_uuid(); viewer uuid:=gen_random_uuid(); viewer_allow uuid:=gen_random_uuid();
   creator uuid:=gen_random_uuid(); pub uuid; mem uuid; result jsonb; seen jsonb; ids uuid[]; failed boolean; before_count integer;
   doc jsonb:='{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"원문"}]}]}';
-  verified_jacket jsonb;
+  verified_jacket jsonb; patch jsonb;
   jacket jsonb:='{"category":"fashion","name":"재킷","brand":"브랜드 A","linkUrl":"https://shop.example/a?utm_source=x"}';
   cafe jsonb:='{"category":"place","name":"카페","region":"성수동","address":"서울 성동구 1","lat":37.544,"lng":127.056}';
   lip jsonb:='{"category":"beauty","name":"립 밤"}';
@@ -109,6 +109,28 @@ begin
   seen:=public.read_notice_items(null,'notice-items','open-post','ko');
   if seen#>'{items,0,verifiedByCreator}' is distinct from 'true'::jsonb then raise exception 'missing verification'; end if;
   if (select after_items#>>'{0,sourceKind}' from public.notice_item_revisions where notice_id=pub order by id desc limit 1) is distinct from 'creator' then raise exception 'revision lost source'; end if;
+
+  for patch in select value from jsonb_array_elements(
+    '[{"name":"다른 재킷","sourceKind":"creator"},{"brand":null},{"category":"beauty","creatorConfirmedNote":" test evidence "}]'
+  ) loop
+    begin
+      perform public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,jsonb_build_array(verified_jacket||patch));
+      raise exception 'stale evidence accepted: %', patch;
+    exception when invalid_parameter_value then
+      if sqlerrm <> 'NOTICE_ITEM_STALE_EVIDENCE' then raise; end if;
+    end;
+  end loop;
+  perform public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,
+    jsonb_build_array(verified_jacket||'{"name":"다른 재킷","sourceKind":"ai","creatorConfirmedNote":null}'::jsonb));
+  seen:=public.read_notice_items(null,'notice-items','open-post','ko');
+  if seen#>>'{items,0,name}' is distinct from '다른 재킷' or seen->'items'->0 ? 'verifiedByCreator' then
+    raise exception 'renamed item kept verification: %', seen;
+  end if;
+  perform public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,
+    jsonb_build_array(verified_jacket||'{"sourceKind":"creator","creatorConfirmedNote":"new evidence"}'::jsonb));
+  if public.read_notice_items(null,'notice-items','open-post','ko')#>>'{items,0,verifiedByCreator}' is distinct from 'true' then
+    raise exception 'new evidence was ignored';
+  end if;
 
   -- A members-only post: the same gate as the post. A stranger gets nothing, not even an empty list.
   perform public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,mem,jsonb_build_array(jacket||'{"isPublic":true,"creatorConfirmed":true}'::jsonb));
