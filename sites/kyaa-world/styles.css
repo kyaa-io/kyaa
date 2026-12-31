@@ -683,10 +683,17 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   :root { --kwc-hero-min: calc(var(--kwc-screen) - var(--kwc-hero-under)); }
 }
 
-/* The title stands clear at the top: what the smaller diagram leaves is shared evenly above, between and below. */
-@media (min-width: 1280px) {
-  :root[data-fit] #ecosystem { justify-content: space-evenly; }
+/* The title stands clear at the top: of the height the smaller diagram leaves, the least goes above it. */
+@media (min-width: 1280px), (max-width: 479px) {
+  .ecosystem { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto 3fr auto 4fr; gap: 0; }
+  .ecosystem > .section__title { grid-row: 2; margin-bottom: var(--kw-section-head-gap); }
+  .ecosystem > .layers { grid-row: 4; justify-self: stretch; }
 }
+@media (min-width: 1280px) {
+  .ecosystem > .layers { justify-self: center; }
+  .ecosystem { grid-template-rows: 2fr auto 5fr auto 5fr; }
+}
+@media (min-width: 1280px) and (max-aspect-ratio: 5/4) { .ecosystem { grid-template-rows: 1fr auto 1fr auto 1fr; } }
 
 /* Between the two frames the six tiles do not fit on one line. */
 @media (max-width: 1279px) {
