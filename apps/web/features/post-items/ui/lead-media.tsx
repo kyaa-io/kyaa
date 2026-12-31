@@ -59,6 +59,9 @@ function LeadTrouble({ href, locale, focus, onRetry }: { href: string; locale: A
 function LeadPlayer({ measure, src, tiktok, href, image, title, locale, onRetry }: { /** 일상: the frame takes the card's own height. */ measure: boolean; src: string; tiktok: boolean; href: string; image: string; title: string; locale: AppLocale; onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const keyboardHere = useRef(false);
+  /** TikTok: sound is asked for once, and not at all after the video was asked to run muted. */
+  const soundSettled = useRef(false);
+  const startMuted = () => { soundSettled.current = true; sendTikTok(frame.current, "mute", "play"); };
   /** Instagram: loading → arrived (its page is in) → shown (it holds the post; the video is then Instagram's to play). TikTok: loading → ready → playing. */
   const [state, setState] = useState<"loading" | "arrived" | "shown" | "ready" | "playing" | "trouble">("loading");
   // The play button that opened this is gone; the keyboard goes on from the player, and from retry when the cover comes back.
@@ -80,9 +83,14 @@ function LeadPlayer({ measure, src, tiktok, href, image, title, locale, onRetry 
       const { type, value } = event.data;
       if (type === "onPlayerReady") setState(current => current === "loading" ? "ready" : current);
       // Either says the video runs: its state, or a clock past zero.
-      else if ((type === "onStateChange" && value === 1) || (type === "onCurrentTime" && value?.currentTime > 0)) setState("playing");
+      else if ((type === "onStateChange" && value === 1) || (type === "onCurrentTime" && value?.currentTime > 0)) {
+        setState("playing");
+        // TikTok's player starts muted. The visitor asked for this video with our play button, so its sound is turned on.
+        // A pause is never answered: it may be the visitor's own. A refused play with sound arrives as AUTOPLAY_REFUSED.
+        if (!soundSettled.current) { soundSettled.current = true; sendTikTok(frame.current, "unMute"); }
+      }
       else if (type === "onPlayerError") {
-        if (value?.errorCode === AUTOPLAY_REFUSED) sendTikTok(frame.current, "mute", "play"); else fail();
+        if (value?.errorCode === AUTOPLAY_REFUSED) startMuted(); else fail();
       }
     };
     window.addEventListener("message", onMessage);
@@ -91,7 +99,7 @@ function LeadPlayer({ measure, src, tiktok, href, image, title, locale, onRetry 
   useEffect(() => {
     if (state === "playing" || state === "shown" || state === "trouble") return;
     // Ready but silent: a browser may hold back a play with sound without saying so. Half way through the wait the video is asked to start muted.
-    const muted = state === "ready" ? window.setTimeout(() => sendTikTok(frame.current, "mute", "play"), PLAYER_WAIT_MS / 2) : undefined;
+    const muted = state === "ready" ? window.setTimeout(startMuted, PLAYER_WAIT_MS / 2) : undefined;
     const wait = window.setTimeout(fail, state === "arrived" ? EMBED_WAIT_MS : PLAYER_WAIT_MS);
     return () => { window.clearTimeout(muted); window.clearTimeout(wait); };
   }, [state]);
