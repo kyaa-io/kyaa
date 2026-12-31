@@ -280,6 +280,8 @@
     "release-notes/2026-11-27-operator-my-link.json"
   ],
   "ad-reward": [
+    "release-notes/2026-12-31-daily-buy-limit.json",
+    "release-notes/2026-12-31-daily-buy-click.json",
     "release-notes/2026-12-09-ad-reward-coin-flight.json",
     "release-notes/2026-12-09-ad-click-reward-motion.json",
     "release-notes/2026-11-28-ad-reward-label.json",

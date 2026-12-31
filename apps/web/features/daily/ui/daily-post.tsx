@@ -36,7 +36,7 @@ export function DailyPostItem({ post, locale, returnTo, category, figmaNode }: {
   const name = creatorName(post.celebritySlug, locale, post.celebrityName);
   const info = { items: post.items, editedAt: null, editedByKind: null, sourceUrl: null, sourcePlatform: null };
   return <li className={styles.post} data-row="" data-daily-post={post.id} data-figma-node={figmaNode}>
-    <PostItemsProvider info={info} locale={locale} hasPhoto sheetItems creator={{ slug: post.celebritySlug, name, image: post.celebrityImage }}>
+    <PostItemsProvider info={info} locale={locale} hasPhoto sheetItems dailyBuy creator={{ slug: post.celebritySlug, name, image: post.celebrityImage }}>
       <div className={styles.media}>
         <Link className={styles.picture} href={dailyPostHref(post, locale, returnTo)} aria-label={`${name} · ${post.text}`}><DailyPicture picture={post.picture} locale={locale} /></Link>
         {post.picture.kind === "cover" && <span className={styles.play} aria-hidden="true"><FanIcon icon={Play} size={16} filled /></span>}

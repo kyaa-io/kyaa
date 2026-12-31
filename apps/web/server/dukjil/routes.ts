@@ -1,4 +1,5 @@
 import "server-only";
+import { rateBucketHashes } from "@/server/analytics/product-event-route";
 import { kstMidnightAfter } from "@/server/kst-midnight";
 import { z } from "zod";
 import { AuthError } from "@/features/auth/domain/auth-errors";
@@ -123,6 +124,29 @@ export function createDukjilHandlers(deps: DukjilDependencies) {
       const { appUserId } = await deps.authorize(request.headers.get("authorization"));
       const raw = obj(await deps.rpc("cheer_dukjil_favorite", { p_user: appUserId }));
       return Response.json(checked(dukjilCheerResultSchema, { earned: raw.earned, stamped: raw.stamped, replayed: raw.replayed, celebrity: { slug: raw.celebritySlug } }), { headers: privateHeaders });
+    }),
+    dailyBuyToday: (request: Request) => run(async () => {
+      const { appUserId } = await deps.authorize(request.headers.get("authorization"));
+      const today = await deps.rpc("read_daily_buy_rewards_today", { p_actor: appUserId });
+      return Response.json(checked(adRewardTodaySchema, today), { headers: privateHeaders });
+    }),
+    dailyBuy: (request: Request, enabled: boolean, rateSecret: string) => run(async () => {
+      const { itemId, clickId, locale } = z.object({
+        itemId: z.uuid(), clickId: z.uuid(), locale: z.enum(["ko", "en"]),
+      }).strict().parse(await boundedJson(request, 1024));
+      const actor = request.headers.has("authorization") ? await deps.authorize(request.headers.get("authorization")) : null;
+      // No anonymous session in this payload. Rotating click IDs must never create new holders.
+      const buckets = rateBucketHashes(rateSecret, request, actor, null);
+      if (buckets) {
+        for (const scope of ["ip", "holder"] as const) {
+          const allowed = await deps.rpc("consume_product_event_rate_budget", { p_bucket_hash: buckets[scope], p_scope: scope });
+          if (allowed !== true) return new Response(null, { status: 204, headers: privateHeaders });
+        }
+      }
+      const result = await deps.rpc("record_daily_buy_click", {
+        p_actor: actor?.appUserId ?? null, p_item: itemId, p_click: clickId, p_locale: locale, p_enabled: enabled,
+      });
+      return Response.json(checked(adRewardResultSchema, result), { headers: privateHeaders });
     }),
     // GET /api/me/dukjil/ad-reward: the ad banners already paid today and what is left of the 10.
     adRewardToday: (request: Request) => run(async () => {
