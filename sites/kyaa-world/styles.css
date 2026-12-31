@@ -736,7 +736,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
     /* The longest column is 40 of borders and gaps and 5.23 of its width in pictures (108 at 584). */
     --kwc-mosaic-column: calc((var(--kwc-gallery-height) - 40px) * 0.191 + 4px);
   }
-  .hero { min-height: var(--kwc-screen); justify-content: center; }
+  /* The picture already fills the screen to 4px, so the first screen is not centred: low phones keep the same picture place. */
+  .hero { min-height: var(--kwc-screen); }
   .body { padding-top: 0; gap: 0; }
   .stats-screen { display: flex; flex-direction: column; }
   .stats-screen, .section { justify-content: center; min-height: var(--kwc-screen); padding-block: var(--space-2); }
