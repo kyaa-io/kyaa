@@ -12,6 +12,7 @@
 .input:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
 .input[aria-invalid="true"] { border-color: var(--color-error); }
 .error { margin: 0; color: var(--color-error); }
+.centeredText { text-align: center; }
 .inline { display: flex; align-items: center; gap: var(--space-3); }
 .inline .select { flex: 1; }
 .linkAction { min-width: 0; padding-inline-end: 0; text-decoration: underline; }

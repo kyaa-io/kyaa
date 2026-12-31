@@ -1,0 +1,5 @@
+{
+  "changes": ["케미의 ‘다른 날짜 운세’에서 날짜 칸의 글자가 아래 ‘가격 확인’ 버튼과 같은 가운데에 표시돼요.", "예시 데이터로 만든 확인용 화면입니다."],
+  "path": "/chemi/fortune",
+  "images": ["release-notes/images/2027-01-01-chemi-date-field-center.png"]
+}
