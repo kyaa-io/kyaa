@@ -767,6 +767,7 @@ for (const press of ['tap', 'Enter']) {
   assert.deepEqual(await page.locator('.stat__text').allTextContents(), real);
   // Charts stand only where a history exists: one bar an hour, one a day, the total as a line. The rest have a pattern.
   assert.deepEqual(await page.locator('[data-chart]').evaluateAll((nodes) => nodes.map((node) => [node.dataset.chart, node.children.length])), [['total', 3], ['daily', 24], ['weekly', 7]]);
+  assert.deepEqual(await page.locator('.stat__range').evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.checkVisibility({ visibilityProperty: true })])), [['7-day trend', true], ['Last 24 hours', true], ['Last 7 days', true]]);
   const sizes = await page.locator('[data-chart="daily"] path').evaluateAll((nodes) => nodes.map((node) => node.getBBox().height));
   assert.deepEqual(sizes.flatMap((size, hour) => (size > 1 ? [hour] : [])), [18, 22], 'the two transactions of today stand at their hours');
   assert.equal(await page.locator('.stat__icon').evaluateAll((nodes) => nodes.filter((node) => node.naturalWidth).length), 6);
