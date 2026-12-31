@@ -39,7 +39,7 @@ if (packages.some(([path]) => path === "node_modules/fast-xml-parser"
 const patchedMinimums = {
   "@tiptap/core": "3.30.4",
   nanoid: "3.3.18",
-  hono: "4.12.34",
+  hono: "4.13.26",
   "@walletconnect/utils": "2.21.9",
   next: "16.5.2",
   sharp: "0.35.5",
@@ -68,8 +68,8 @@ for (const [path, metadata] of packages) {
 
   if (path === "node_modules/ws" || path.endsWith("/node_modules/ws")) {
     const [major] = versionTuple(metadata.version);
-    if ((major === 8 && isBefore(metadata.version, "8.23.0"))
-      || (major === 7 && isBefore(metadata.version, "7.5.14"))) {
+    if ((major === 8 && isBefore(metadata.version, "8.23.2"))
+      || (major === 7 && isBefore(metadata.version, "7.5.15"))) {
       failures.push(`${path} resolved to vulnerable ws ${metadata.version}`);
     }
   }
@@ -88,12 +88,12 @@ if (axiosOverride !== "1.22.0") {
   failures.push("Coinbase CDP axios override must remain pinned to 1.22.0");
 }
 
-if (rootManifest.overrides?.["ws@>=8.0.0 <8.23.0"] !== "8.23.0") {
-  failures.push("vulnerable ws 8.x override must remain pinned to 8.23.0");
+if (rootManifest.overrides?.["ws@>=8.0.0 <8.23.2"] !== "8.23.2") {
+  failures.push("ws 8.x override must remain pinned to 8.23.2");
 }
 
-if (rootManifest.overrides?.["ws@>=7.0.0 <7.5.14"] !== "7.5.14") {
-  failures.push("vulnerable ws 7.x override must remain pinned to 7.5.14");
+if (rootManifest.overrides?.["ws@>=7.0.0 <7.5.15"] !== "7.5.15") {
+  failures.push("ws 7.x override must remain pinned to 7.5.15");
 }
 
 if (rootManifest.overrides?.["minimatch@>=7.0.0 <11.0.9"] !== "11.0.9") {
