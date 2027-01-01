@@ -18,7 +18,7 @@ export function MyPostsLine({ locale, className }: { locale: AppLocale; classNam
   const data = mine.data?.creator ? mine.data : undefined;
   if (!data) return null;
   const t = dailyCopy(locale), waiting = data.counts.pending;
-  return <div className={[styles.lineRow, className ?? ""].join(" ")}>
+  return <div className={[styles.lineRow, className ?? ""].join(" ")} data-figma-node="141:638 141:645 141:654 141:679">
     <FanListRow chevron className={[styles.line, waiting > 0 ? styles.lineWaiting : ""].join(" ")} onClick={() => { setOpen(true); void mine.reload(); }} figmaNode="141:639 141:646">
       <FanText role="item">{t(waiting > 0 ? "mineWaiting" : "mineTitle")}</FanText>
       {waiting > 0 && <FanText role="item" className={styles.waiting}>{waiting}</FanText>}
