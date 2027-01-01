@@ -55,6 +55,7 @@ export type NoticeListDeps = NoticeHandlerDeps & {
 function failure(error: unknown) {
   if (error instanceof CertificationBodyError) return json({ error: error.code }, error.code === "BODY_TOO_LARGE" ? 413 : 400);
   if (error instanceof Error && error.message === "FAN_WEB_ACTIVE_ACCOUNT_REQUIRED") return json({ error: "FORBIDDEN" }, 403);
+  if (error instanceof Error && error.message === "NOTICE_ITEMS_STALE") return json({ error: "NOTICE_ITEMS_STALE" }, 409);
   if (error instanceof Error && error.message === "NOTICE_ITEM_STALE_EVIDENCE") return json({ error: "INVALID_REQUEST" }, 400);
   if (error instanceof z.ZodError || error instanceof SyntaxError) return json({ error: "INVALID_REQUEST" }, 400);
   if (error instanceof Error && /active channel operator required/.test(error.message)) return json({ error: "FORBIDDEN" }, 403);
@@ -117,7 +118,7 @@ export type NoticeItemsDeps = {
   authorize: NoticeHandlerDeps["authorize"];
   repository: {
     listItems(actor: NoticeActor, celebrityId: string, noticeId: string, withSource: boolean): Promise<unknown>;
-    saveItems(actor: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[], withSource: boolean): Promise<unknown>;
+    saveItems(actor: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[], withSource: boolean, loaded?: readonly unknown[]): Promise<unknown>;
   };
 };
 const wantsSource = (request: Request) => new URL(request.url).searchParams.get("source") === "1";
@@ -147,7 +148,7 @@ export function createNoticeItemsHandlers(getDeps: () => NoticeItemsDeps) {
     PUT: (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }) =>
       run(request, context, async (deps, session, ids, correlationId) => {
         const input = adminItemsInputSchema.parse(await boundedJson(request, 64 * 1024));
-        return itemsFor(request, await deps.repository.saveItems(session, correlationId, ids.id, ids.noticeId, input.items, wantsSource(request)));
+        return itemsFor(request, await deps.repository.saveItems(session, correlationId, ids.id, ids.noticeId, input.items, wantsSource(request), ...(input.loaded ? [input.loaded] : [])));
       }),
   };
 }

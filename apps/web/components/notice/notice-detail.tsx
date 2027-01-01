@@ -38,6 +38,7 @@ import { PostLeadMedia } from "@/features/post-items/ui/lead-media";
 import { useDailyRelease } from "@/features/daily/ui/daily-release";
 import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { DailyDetail } from "@/features/daily/ui/daily-detail";
+import { MyPostEntry } from "@/features/daily/ui/my-posts";
 import styles from "./notice-detail.module.css";
 
 const parseNotice = (value: unknown) => { const item = noticeSchema.parse(value); return { ...item, body: parseNoticeDocument(item.body) }; };
@@ -95,7 +96,7 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
           {documentPlainText(caption) !== notice.title.trim() && <NoticeBody document={caption} locale={locale} />}
           <DukjilProvider slug={slug} locale={locale}>
             <NoticeReactions slug={slug} noticeSlug={noticeSlug} title={notice.title} locale={locale} />
-            <PostItemsDiscovery creatorName={creatorName(slug, locale, creator?.name ?? slug)} />
+            <PostItemsDiscovery creatorName={creatorName(slug, locale, creator?.name ?? slug)} action={<MyPostEntry slug={slug} noticeSlug={noticeSlug} locale={locale} />} />
             <NoticeComments slug={slug} noticeSlug={noticeSlug} locale={locale} welcome={false} />
           </DukjilProvider>
         </DailyDetail>

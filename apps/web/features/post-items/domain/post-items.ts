@@ -58,7 +58,43 @@ export const adminItemInputSchema = z.object({
   if (item.category !== "place" && (item.region || item.address || item.hours || item.accessNote || item.lat !== null)) issue("category", "Place fields belong to a place");
 });
 export type AdminItemInput = z.infer<typeof adminItemInputSchema>;
-export const adminItemsInputSchema = z.object({ items: z.array(adminItemInputSchema).max(MAX_ITEMS_PER_POST) }).strict();
+export const adminItemsInputSchema = z.object({
+  items: z.array(adminItemInputSchema).max(MAX_ITEMS_PER_POST),
+  /** The rows as the editor read them. A save over a list that changed since is refused. */
+  loaded: z.array(z.object({ id: z.uuid(), updatedAt: instant }).strict()).max(MAX_ITEMS_PER_POST).optional(),
+}).strict();
+
+export type AdminProblemField = "name" | "linkUrl" | "imageUrl" | "imageSourceUrl" | "coordinates" | "creatorConfirmedNote" | "isPublic" | "other";
+/** The first row the server would refuse, found with the same schema before anything is sent. */
+export function firstProblem(inputs: readonly unknown[]): { row: number; field: AdminProblemField } | null {
+  for (const [index, input] of inputs.entries()) {
+    const result = adminItemInputSchema.safeParse(input);
+    if (result.success) continue;
+    const path = result.error.issues[0]?.path[0];
+    const field = path === "name" || path === "linkUrl" || path === "imageUrl" || path === "imageSourceUrl" || path === "creatorConfirmedNote" || path === "isPublic" ? path : path === "lat" || path === "lng" ? "coordinates" : "other";
+    return { row: index + 1, field };
+  }
+  return null;
+}
+
+/** A field the creator's form may leave out: "not sent" keeps the stored value, "" clears it. */
+const keptText = (max: number) => z.string().trim().max(max).nullish().transform(value => value === undefined ? undefined : value || null);
+/** What the creator's form sends for one item. The evidence note is the server's and is refused here like any unknown key. */
+export const creatorItemSchema = z.object({
+  category, name: z.string().trim().min(1).max(120), brand: keptText(80), comment: keptText(300),
+  linkUrl: photoAddress, region: keptText(40), address: keptText(160), hours: keptText(120), isAd: z.boolean().optional(),
+  /** Only with a value picked from the name search; the database takes it only for that same product. */
+  imageUrl: photoAddress,
+}).strict().superRefine((item, context) => {
+  if (item.category !== "place" && (item.region || item.address || item.hours)) context.addIssue({ code: "custom", path: ["category"], message: "Place fields belong to a place" });
+});
+export type CreatorItemInput = z.input<typeof creatorItemSchema>;
+export const creatorFields = ["name", "brand", "linkUrl", "comment", "region", "address", "hours"] as const;
+export type CreatorField = (typeof creatorFields)[number];
+export function creatorFieldErrors(input: unknown): CreatorField[] {
+  const result = creatorItemSchema.safeParse(input);
+  return result.success ? [] : creatorFields.filter(field => result.error.issues.some(issue => issue.path[0] === field));
+}
 
 /** Cider's image server sends a 9 MB original unless a width is asked for (3× the widest item photo box, 96). */
 export function itemPhotoSrc(url: string | undefined): string | undefined {

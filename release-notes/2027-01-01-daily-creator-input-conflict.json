@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "크리에이터가 저장하다 연결이 끊긴 사이 다른 창에서 같은 아이템을 고쳐도, 다시 저장할 때 방금 입력한 값이 사라지지 않아요.",
+    "연결이 끊겨 숨기기를 다시 눌러도 되돌리기 버튼이 나오고, 되돌리기에 실패하면 다시 누를 수 있어요.",
+    "이 기능은 아직 개발 서버에서만 켜져 있어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/daily",
+  "images": ["release-notes/images/2027-01-01-daily-creator-input-conflict-390.png", "release-notes/images/2027-01-01-daily-creator-input-conflict-1440.png"]
+}

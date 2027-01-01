@@ -1,5 +1,5 @@
 "use client";
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import type { AppLocale } from "@/i18n/locales";
 import { postItemCopy } from "@/i18n/catalogs/features__post-items";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
@@ -18,7 +18,7 @@ const tiles = [...discoveryOrder, "experience"] as const;
 const ID = "post-item-details";
 
 /** Figma 118:801: five tiles that count what the post shows, then the kinds that have something, then where the facts came from. */
-export const DailyDiscovery = forwardRef<HTMLElement, { info: PublicItems | null; locale: AppLocale; creatorName: string; onOpen: (item: PublicItem) => void }>(function DailyDiscovery({ info, locale, creatorName, onOpen }, ref) {
+export const DailyDiscovery = forwardRef<HTMLElement, { info: PublicItems | null; locale: AppLocale; creatorName: string; onOpen: (item: PublicItem) => void; action?: ReactNode }>(function DailyDiscovery({ info, locale, creatorName, onOpen, action }, ref) {
   const t = postItemCopy(locale);
   const title = <FanHeading as="h2" id={`${ID}-title`}>{t("discovery")}</FanHeading>;
   if (!info) return <section className={styles.section} aria-labelledby={`${ID}-title`} aria-busy="true" data-post-items-loading="">
@@ -31,7 +31,7 @@ export const DailyDiscovery = forwardRef<HTMLElement, { info: PublicItems | null
   const confirmed = info.items.some(item => item.verifiedByCreator), analysed = info.items.some(item => !item.verifiedByCreator);
   const editedAt = info.editedAt ? new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(info.editedAt)) : null;
   return <section ref={ref} id={ID} tabIndex={-1} className={styles.section} aria-labelledby={`${ID}-title`} data-post-items="" data-figma-node="118:801 118:1064">
-    {title}
+    <div className={styles.head}>{title}{action}</div>
     <ul className={styles.tiles}>{tiles.map(tile => {
       const found = count(tile), name = t(tile === "experience" ? "experienced" : names[tile]);
       return <li key={tile} data-row="" data-figma-node="118:324 118:1067" className={styles.tile} data-tile={tile} data-found={found > 0 ? "" : undefined} aria-label={`${name} ${found || t("none")}`}>

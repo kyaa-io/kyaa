@@ -16,6 +16,7 @@ export type FanDialogPrimary = Readonly<{
   loading?: boolean;
   disabled?: boolean;
   variant?: "primary" | "danger";
+  figmaNode?: string;
 }>;
 export type FanDialogSecondary = Readonly<{ label: string; onClick: () => void; disabled?: boolean }>;
 
@@ -51,6 +52,8 @@ export type FanSheetProps = FanOverlayBase & Readonly<{
   side?: "bottom" | "right" | "auto";
   snap?: "content" | "half" | "full";
   handle?: boolean;
+  /** 시안 노드 표시(`data-figma-node`). 손잡이 줄·머리·내용·바닥. */
+  figmaNodes?: Readonly<Partial<Record<"handle" | "head" | "body" | "footer", string>>>;
 }>;
 
 const WIDE_QUERY = "(min-width: 64rem)";
@@ -69,21 +72,21 @@ export function useFanWide() {
   return wide;
 }
 
-function Footer({ primary, secondary, start, busy }: { primary?: FanDialogPrimary; secondary?: FanDialogSecondary; start?: ReactNode; busy: boolean }) {
+function Footer({ primary, secondary, start, busy, figmaNode }: { primary?: FanDialogPrimary; secondary?: FanDialogSecondary; start?: ReactNode; busy: boolean; figmaNode?: string }) {
   if (!primary && !secondary && !start) return null;
   const variant = primary?.variant === "danger" ? "danger" : "primary";
-  return <footer className={styles.footer}>
+  return <footer className={styles.footer} data-figma-node={figmaNode}>
     {start ? <div className={styles.footerStart}>{start}</div> : null}
     {secondary ? <FanAction variant="neutral" onClick={secondary.onClick} disabled={secondary.disabled || busy}>{secondary.label}</FanAction> : null}
     {!primary ? null : primary.href ? <FanAction variant={variant} href={primary.href} onClick={primary.onClick}>{primary.label}</FanAction>
-      : <FanAction variant={variant} onClick={primary.onClick} disabled={primary.disabled} loading={primary.loading} data-overlay-navigates={primary.navigates ? "" : undefined}>{primary.label}</FanAction>}
+      : <FanAction variant={variant} onClick={primary.onClick} disabled={primary.disabled} loading={primary.loading} figmaNode={primary.figmaNode} data-overlay-navigates={primary.navigates ? "" : undefined}>{primary.label}</FanAction>}
   </footer>;
 }
 
-function Head({ titleId, title, closeLabel, onClose, busy, handle }: { titleId: string; title: ReactNode; closeLabel: string; onClose: () => void; busy: boolean; handle?: boolean }) {
+function Head({ titleId, title, closeLabel, onClose, busy, handle, figmaNodes }: { titleId: string; title: ReactNode; closeLabel: string; onClose: () => void; busy: boolean; handle?: boolean; figmaNodes?: FanSheetProps["figmaNodes"] }) {
   return <>
-    {handle ? <span className={styles.handle} aria-hidden="true" /> : null}
-    <header className={styles.head}>
+    {handle ? <span className={styles.handle} aria-hidden="true" data-figma-node={figmaNodes?.handle} /> : null}
+    <header className={styles.head} data-figma-node={figmaNodes?.head}>
       <h2 id={titleId} className={styles.title}>{title}</h2>
       <button type="button" className={styles.close} onClick={onClose} aria-label={closeLabel} disabled={busy}><X aria-hidden="true" /></button>
     </header>
@@ -91,7 +94,7 @@ function Head({ titleId, title, closeLabel, onClose, busy, handle }: { titleId: 
 }
 
 /** 바닥 시트(390)와 오른쪽 서랍(1024+). `AccessibleOverlay` 위에 머리·본문·바닥 구성을 붙인다. */
-export function FanSheet({ open, onOpenChange, title, description, closeLabel, primary, secondary, footerStart, trackHistory, initialFocus, children, className, side = "auto", snap = "content", handle = true }: FanSheetProps) {
+export function FanSheet({ open, onOpenChange, title, description, closeLabel, primary, secondary, footerStart, trackHistory, initialFocus, children, className, side = "auto", snap = "content", handle = true, figmaNodes }: FanSheetProps) {
   const id = useId();
   const wide = useFanWide();
   const resolved = side === "auto" ? (wide ? "right" : "bottom") : side;
@@ -109,10 +112,10 @@ export function FanSheet({ open, onOpenChange, title, description, closeLabel, p
     backdropClassName={`${styles.backdrop} ${resolved === "right" ? styles.backdropRight : styles.backdropBottom}`}
     contentClassName={[styles.panel, styles.sheet, styles[`side-${resolved}`], styles[`snap-${snap}`], className ?? ""].filter(Boolean).join(" ")}
   >
-    <Head titleId={`${id}-title`} title={title} closeLabel={closeLabel} onClose={close} busy={busy} handle={handle && resolved === "bottom"} />
+    <Head titleId={`${id}-title`} title={title} closeLabel={closeLabel} onClose={close} busy={busy} handle={handle && resolved === "bottom"} figmaNodes={figmaNodes} />
     {description ? <p id={`${id}-desc`} className={styles.srOnly}>{description}</p> : null}
-    <div className={styles.body} data-fan-overlay-body="">{children}</div>
-    <Footer primary={primary} secondary={secondary} start={footerStart} busy={busy} />
+    <div className={styles.body} data-fan-overlay-body="" data-figma-node={figmaNodes?.body}>{children}</div>
+    <Footer primary={primary} secondary={secondary} start={footerStart} busy={busy} figmaNode={figmaNodes?.footer} />
   </Overlay>;
 }
 

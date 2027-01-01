@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "크리에이터가 장소를 분류와 이름 그대로 두고 고쳐 저장해도, 운영자가 넣어 둔 브랜드·구매 주소·사진·가격대가 지워지지 않아요.",
+    "브랜드와 구매 주소는 제품이던 것을 장소로 바꿔 저장할 때만 비워져요.",
+    "화면 모양은 달라지지 않아요.",
+    "이 기능은 아직 개발 서버에서만 켜져 있어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/daily",
+  "images": ["release-notes/images/2027-01-01-daily-creator-input-place-keep-390.png", "release-notes/images/2027-01-01-daily-creator-input-place-keep-1440.png"]
+}

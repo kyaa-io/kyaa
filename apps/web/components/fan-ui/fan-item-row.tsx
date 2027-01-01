@@ -27,3 +27,12 @@ export function FanItemRow({ thumb, onClick, itemId, chevron = true, children }:
     {chevron && <span className={styles.chevron} aria-hidden="true"><FanIcon icon={ChevronRight} size={20} /></span>}
   </button>;
 }
+
+/** A press row with its own content: a search result, a post in a list, a one-line card. The whole row is the press area (min 44).
+ * `chevron` closes the row with a 20px arrow at its end. */
+export function FanListRow({ onClick, chevron = false, className, children, figmaNode }: Readonly<{ onClick: () => void; chevron?: boolean; className?: string; children: ReactNode; figmaNode?: string }>) {
+  return <button type="button" className={[styles.listRow, className ?? ""].join(" ")} onClick={onClick} data-figma-node={figmaNode}>
+    {children}
+    {chevron && <span className={styles.listChevron} aria-hidden="true"><FanIcon icon={ChevronRight} size={20} /></span>}
+  </button>;
+}

@@ -223,12 +223,12 @@ export function PostOriginalLink({ sourceHref, locale }: { sourceHref: string | 
 }
 
 /** "일상 속 발견" on the post opened from 일상. A post without a public item draws nothing. */
-export function PostItemsDiscovery({ creatorName }: { creatorName: string }) {
+export function PostItemsDiscovery({ creatorName, action }: { creatorName: string; /** Beside the heading; on its own under a post with no item. */ action?: ReactNode }) {
   const context = usePostItems();
   const { observeElement, label } = usePlaceLabels(context?.info?.items ?? noItems, context?.locale ?? "ko");
-  if (!context) return null;
+  if (!context) return action ?? null;
   const { info, locale, openItem } = context;
-  return <DailyDiscovery ref={observeElement} info={info && { ...info, items: info.items.map(label) }} locale={locale} creatorName={creatorName} onOpen={item => openItem(info!.items.find(entry => entry.id === item.id)!)} />;
+  return <DailyDiscovery ref={observeElement} action={action} info={info && { ...info, items: info.items.map(label) }} locale={locale} creatorName={creatorName} onOpen={item => openItem(info!.items.find(entry => entry.id === item.id)!)} />;
 }
 
 /** The "상세 정보" list under the post text: one row per kind, then the edit date and the button to the original post. */

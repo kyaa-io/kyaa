@@ -1,7 +1,13 @@
 {
   "daily-tab": [
     "release-notes/2026-12-31-daily-feed-data.json",
-    "release-notes/2026-12-31-daily-alignment.json"
+    "release-notes/2026-12-31-daily-alignment.json",
+    "release-notes/2027-01-01-daily-creator-input.json",
+    "release-notes/2027-01-01-daily-creator-input-retry.json",
+    "release-notes/2027-01-01-daily-creator-input-conflict.json",
+    "release-notes/2027-01-01-daily-creator-input-request-id.json",
+    "release-notes/2027-01-01-daily-creator-input-kind-fields.json",
+    "release-notes/2027-01-01-daily-creator-input-place-keep.json"
   ],
   "kpex-fanpage": [
     "release-notes/2026-12-28-kpex-fanpage.json",
