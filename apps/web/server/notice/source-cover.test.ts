@@ -18,9 +18,9 @@ describe("attachSourceCovers", () => {
   // there are, and this reader draws the cover on the post's own page. A line one of them takes and the other does not is a post counted
   // without a cover to show, or a cover shown on a post that is not counted.
   it.each(addressLines)("reads the address of the line as PostgreSQL does: $name", async ({ node, href }) => {
-    const rpc = vi.fn(async () => ({}));
+    const rpc = vi.fn(async (_name: string, _args: Record<string, unknown>) => ({}));
     await attachSourceCovers([doc(node)], rpc);
-    expect(rpc.mock.calls.map(([, args]) => (args as { p_hrefs: string[] }).p_hrefs)).toEqual(href ? [[href]] : []);
+    expect(rpc.mock.calls.map(([, args]) => args.p_hrefs)).toEqual(href ? [[href]] : []);
   });
 
   it("adds the mirrored cover to the post's address line with one read for every body", async () => {
