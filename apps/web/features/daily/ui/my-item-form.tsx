@@ -136,7 +136,7 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
     return <div key={name} className={styles.field}>
       <label htmlFor={id}><FanText role="label">{t(labels[name])}</FanText></label>
       {name === "comment"
-        ? <textarea {...shared} rows={3} className={styles.textarea} ref={node => { inputs.current[name] = node; }} onChange={event => change(name, event.target.value)} />
+        ? <textarea {...shared} rows={2} className={styles.textarea} ref={node => { inputs.current[name] = node; }} onChange={event => change(name, event.target.value)} />
         : <input {...shared} type={name === "linkUrl" ? "url" : "text"} inputMode={name === "linkUrl" ? "url" : undefined} autoComplete="off" className={styles.input} ref={node => { inputs.current[name] = node; }} onChange={event => change(name, event.target.value)} />}
       {message && <FanText role="meta" as="p" id={`${id}-error`} className={styles.error}>{message}</FanText>}
       {newer(name, value => value[name])}
@@ -151,7 +151,7 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   const results = searching && (found?.key !== searchKey
     ? <FanSkeleton shape="block" height={64} />
     : found.items === "failed" ? null
-      : found.items.length === 0 ? <FanState kind="empty" title={t(isPlace(values.category) ? "noPlace" : "noProduct")} />
+      : found.items.length === 0 ? <FanState kind="empty" className={styles.noResult} title={t(isPlace(values.category) ? "noPlace" : "noProduct")} />
         : <ul className={styles.rows}>{found.items.map(suggestion => <li key={`${suggestion.brand}:${suggestion.name}`} data-row="">
           <FanListRow onClick={() => pick(suggestion)}>
             <span className={styles.lines}>

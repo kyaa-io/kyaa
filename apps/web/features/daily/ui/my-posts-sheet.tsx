@@ -91,7 +91,6 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
   const [chip, setChip] = useState<MyPostState>("pending");
   const [at, setAt] = useState(0);
   const [busy, setBusy] = useState<"confirm" | "hide" | "undo" | null>(null);
-  const [hidden, setHidden] = useState<{ postId: string; item: MyItem } | null>(null);
   /** The post being worked on: a re-read may no longer list it among the newest of its new group. */
   const [kept, setKept] = useState<MyPost | null>(() => data?.posts.find(entry => entry.id === startPost) ?? null);
 
@@ -108,10 +107,8 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
       setKept(current => current?.id === postId ? { ...current, items: [...current.items.filter(entry => entry.id !== item.id), ...(result.item.isPublic ? [result.item] : [])] } : current);
       await mine.reload();
       setAt(0);
-      if (action === "hide") {
-        setHidden({ postId, item: result.item });
-        showFanToast({ title: t("hidden"), action: { label: t("undo"), onClick: () => void act("undo", result.item, postId) } });
-      } else if (action === "undo") setHidden(null);
+      // Long enough to read and reach: this is the one way back to a hidden item.
+      if (action === "hide") showFanToast({ title: t("hidden"), duration: 8000, action: { label: t("undo"), onClick: () => void act("undo", result.item, postId) } });
     } catch (error) {
       // Nothing typed to keep: show the newest values.
       const stale = error instanceof GroupRequestError && (error.status === 409 || error.status === 404);
@@ -146,10 +143,6 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
 
   const body = <div className={styles.post} data-my-post={post.state}>
     <div className={styles.postHead}><PostLine post={post} locale={locale} /></div>
-    {hidden?.postId === post.id && <div className={styles.undo} role="status">
-      <FanText role="meta">{t("hidden")} · {hidden.item.name}</FanText>
-      <FanAction variant="neutral" size="sm" loading={busy === "undo"} onClick={() => void act("undo", hidden.item, post.id)}>{t("undo")}</FanAction>
-    </div>}
     {post.items.length === 0 && <FanState kind="empty" title={t("itemNone")} />}
     {confirmed.length > 0 && <ul className={styles.rows}>{confirmed.map(entry => <ItemLine key={entry.id} item={entry} locale={locale} name={name} onEdit={() => edit(entry)} />)}</ul>}
     {item && <section className={styles.check} aria-label={item.name} data-my-check={item.id}>
@@ -164,7 +157,7 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
       <div className={styles.itemTop}>{thumb(item, 96)}<ItemFacts item={item} locale={locale}><ItemSource item={item} locale={locale} creatorName={name} /></ItemFacts></div>
       <ItemDetails item={item} locale={locale} />
       {/* A note someone else wrote would show as the creator's, so they read it in the form first. */}
-      <FanAction variant="primary" fullWidth loading={busy === "confirm"} disabled={busy !== null} onClick={() => item.comment ? edit(item) : void act("confirm", item, post.id)}>{t("confirm")}</FanAction>
+      <FanAction variant="primary" fullWidth className={styles.fill} loading={busy === "confirm"} disabled={busy !== null} onClick={() => item.comment ? edit(item) : void act("confirm", item, post.id)}>{t("confirm")}</FanAction>
       <div className={styles.answers}>
         <FanAction variant="neutral" disabled={busy !== null} onClick={() => edit(item)}>{t("editTitle")}</FanAction>
         <FanAction variant="neutral" loading={busy === "hide"} disabled={busy !== null} onClick={() => void act("hide", item, post.id)}>{t("reject")}</FanAction>
@@ -174,9 +167,9 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
   </div>;
 
   return <Sheet onClose={onClose} locale={locale} parts={{
-    title: t("checkTitle"), body, onBack: () => { setAt(0); setHidden(null); setView({ kind: "list" }); },
+    title: t("checkTitle"), body, onBack: () => { setAt(0); setView({ kind: "list" }); },
     footer: item ? addAction("text") : undefined,
     primary: post.items.length === 0 ? { label: t("addTitle"), onClick: add }
-      : !item ? { label: t("nextPost"), onClick: () => { setHidden(null); setAt(0); setKept(next ?? null); setView(next ? { kind: "post", postId: next.id } : { kind: "list" }); } } : undefined,
+      : !item ? { label: t("nextPost"), onClick: () => { setAt(0); setKept(next ?? null); setView(next ? { kind: "post", postId: next.id } : { kind: "list" }); } } : undefined,
   }} />;
 }
