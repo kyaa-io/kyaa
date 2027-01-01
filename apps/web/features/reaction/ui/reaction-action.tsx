@@ -22,6 +22,7 @@ import { Star, ThumbsUp } from "../../../components/fan-ui/fan-icons";
 import { FanAction, FanActionStatus, fanActionClassName } from "../../../components/fan-ui/fan-action";
 import { reactionResultSchema, type ReactionResult } from "../domain/reaction";
 import styles from "./reaction-action.module.css";
+import { signupFunnelTracker } from "@/features/analytics/client/signup-funnel-tracker";
 import { AccessibleOverlay } from "@/components/ui/overlay/accessible-overlay";
 import { StampArtwork } from "../../passport/ui/passport-stamp-artwork";
 
@@ -49,15 +50,16 @@ type ActionState = "idle" | "working" | "done" | "error";
  * Each Privy owner and creator gets a separate stateful instance. This prevents
  * a completed CTA or an in-flight response from a prior account being reused.
  */
-export function ReactionAction({ slug, locale, variant = "card", sourcePath = creatorHomeHref(slug), showRewardDialog = true }: { slug: string; locale: AppLocale; variant?: "card" | "compact" | "header" | "event" | "meeting"; sourcePath?: string; showRewardDialog?: boolean }) {
+export function ReactionAction({ slug, locale, variant = "card", sourcePath = creatorHomeHref(slug), showRewardDialog = true, firstVisit = false }: { slug: string; locale: AppLocale; variant?: "card" | "compact" | "header" | "event" | "meeting"; sourcePath?: string; showRewardDialog?: boolean; firstVisit?: boolean }) {
   const { ready, authenticated, getAccessToken, user } = usePrivy();
   const ownerId = user?.id;
-  return <ReactionActionForOwner key={`${ready ? "ready" : "loading"}:${authenticated ? "authenticated" : "guest"}:${ownerId ?? "unknown"}:${slug}`} slug={slug} locale={locale} variant={variant} sourcePath={sourcePath} showRewardDialog={showRewardDialog} ready={ready} authenticated={authenticated} ownerId={ownerId} getAccessToken={getAccessToken} />;
+  return <ReactionActionForOwner key={`${ready ? "ready" : "loading"}:${authenticated ? "authenticated" : "guest"}:${ownerId ?? "unknown"}:${slug}`} slug={slug} locale={locale} variant={variant} sourcePath={sourcePath} showRewardDialog={showRewardDialog} firstVisit={firstVisit} ready={ready} authenticated={authenticated} ownerId={ownerId} getAccessToken={getAccessToken} />;
 }
 
-function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardDialog, ready, authenticated, ownerId, getAccessToken }: {
+function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardDialog, firstVisit, ready, authenticated, ownerId, getAccessToken }: {
   sourcePath: string;
   showRewardDialog: boolean;
+  firstVisit: boolean;
   variant: "card" | "compact" | "header" | "event" | "meeting";
   slug: string;
   locale: AppLocale;
@@ -206,16 +208,20 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
   </AccessibleOverlay>;
   const sectionClass = variant === "compact" ? styles.compact : variant === "header" ? styles.pill : variant === "event" || variant === "meeting" ? styles.event : styles.card;
   const sectionLabel = variant === "compact" || variant === "header" ? t.title : undefined;
+  // 머리 칩의 글자 '좋아요'. 인스타·SNS 첫 방문의 큰 버튼도 같은 글자를 쓴다.
+  const likeLabel = locale === "mn" ? "Таалагдсан" : postReactionCopy(locale).like;
   if (variant === "event" || variant === "meeting") {
     // 이벤트 카드의 큰 주 버튼. 칩과 같은 요청·같은 문구를 쓰고, 끝난 뒤에는 누를 수 없는 결과 표시(FanActionStatus)로 바뀐다.
     // `meeting`(Wave 1회 모임 홈, Figma 58:1856): 같은 요청을 높이 44 버튼·엄지 아이콘·'좋아요' 글자로.
     const meeting = variant === "meeting";
     const star = meeting ? <ThumbsUp size={18} strokeWidth={1.5} /> : <Star strokeWidth={1.5} />;
     const size = meeting ? undefined : "lg" as const;
-    const label = meeting ? postReactionCopy(locale).like : t.action;
+    const label = meeting ? postReactionCopy(locale).like : firstVisit ? likeLabel : t.action;
+    // 첫 방문 버튼은 로그인하면 사라진다. 돌아올 자리와 이어 저장은 머리 칩(#first-reaction)의 것이다.
+    const anchor = firstVisit ? "first-reaction" : "event-like";
     const doneLabel = locale === "ko" ? "좋아요 완료" : translate(locale, localizedMessages.reactionEventLiked, "Liked");
-    return <div className={sectionClass} id="event-like" data-reaction-complete={actionState === "done" ? "true" : undefined}>
-      {ready && !authenticated ? <AuthIntentLink emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size })} focusKey="event-like" locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#event-like" }}>{star}{label}</AuthIntentLink>
+    return <div className={sectionClass} id={firstVisit ? undefined : "event-like"} data-pending={firstVisit && !ready ? "true" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined} onClick={firstVisit ? (event) => { if ((event.target as Element).closest("a")) signupFunnelTracker.firstAction(locale === "ko" ? "ko" : "en"); } : undefined}>
+      {ready && !authenticated ? <AuthIntentLink emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size })} focusKey={`${anchor}-large`} locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: `#${anchor}` }}>{star}{label}</AuthIntentLink>
         : ready && actionState === "done" ? <FanActionStatus size={size} leadingIcon={star}>{doneLabel}</FanActionStatus>
         : <FanAction variant="primary" size={size} fullWidth leadingIcon={star} onClick={() => void (checkState === "error" ? readExisting() : postReaction())} disabled={!ready || checking || working} loading={!ready || checking || working}>{!ready || working ? t.working : checking ? t.checking : checkState === "error" ? t.retry : label}</FanAction>}
       {checkState === "error" ? <p role="alert" className={styles.error}>{t.statusError}</p> : null}
@@ -224,7 +230,7 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
     </div>;
   }
   // 머리 칩에는 수를 적지 않는다. 좋아요 수는 같은 머리의 '팬 N' 하나다(FB-1129).
-  const actionLabel = variant === "header" ? locale === "mn" ? "Таалагдсан" : postReactionCopy(locale).like : t.action;
+  const actionLabel = variant === "header" ? likeLabel : t.action;
   const completedLabel = variant === "header"
     ? locale === "ko" ? "좋아요 완료" : locale === "mn" ? "Таалагдсанаа тэмдэглэсэн" : translate(locale, localizedMessages.reactionEventLiked, "Liked")
     : variant !== "card" && locale === "ko" ? "좋아요 완료" : t.done;

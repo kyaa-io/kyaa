@@ -20,3 +20,5 @@
 
 /* 이벤트 좋아요 카드의 버튼 자리(`variant="event"`). 모양은 FanAction이 정하고 여기는 오류 줄 간격만 잡는다. */
 .event{display:grid;gap:var(--space-1);min-width:0;scroll-margin-top:100px}.event .error{margin:0}
+/* 첫 방문 큰 좋아요: 로그인 확인 전에는 자리만 잡는다. 회원에게 버튼이 비치지 않고, 비로그인에게는 아래 내용이 다시 밀리지 않는다. */
+.event[data-pending]{visibility:hidden}

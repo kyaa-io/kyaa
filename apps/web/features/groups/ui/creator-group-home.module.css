@@ -41,4 +41,6 @@
 .shortcutRow { --earn-badge-top:auto; --earn-badge-bottom:calc(-1 * var(--space-3)); }
 /* 갤러리가 없어 팬들의 이야기가 본문 칸의 첫 줄이고 오른쪽 칸 첫 줄이 출석·패스포트 버튼일 때만: 제목 줄을 그 버튼 높이(44)와 같게 둬 두 칸의 첫 줄 가운데선을 맞춘다.
    취미·브랜드 모임처럼 오른쪽 칸이 구역 제목으로 시작하면 36px 그대로 둔다(44로 두면 두 제목 윗선 차가 7 → 11px 로 벌어진다). */
-@media (min-width:1024px) { .main:has(~ aside > .shortcutRow:first-child) > .stories:first-child > .storiesHeader { min-height:var(--min-target); } }
+/* 390에서는 출석·패스포트 줄(order:-1) 바로 위. DOM에서 그 줄 앞에 둔다. */
+.firstLike { order:-1; }
+@media (min-width:1024px) { .main:has(~ aside > .shortcutRow:first-child) > .stories:first-child > .storiesHeader, .main:has(~ aside > .firstLike:first-child) > .stories:first-child > .storiesHeader { min-height:var(--min-target); } }

@@ -1,0 +1,155 @@
+// 인스타·SNS 첫 방문 큰 좋아요의 상황별 표 열두 줄. 로컬 앱(kyaa-t3 localdev-port --login)에 붙어 돈다.
+//   FIRST_LIKE_URL=http://localhost:3846 FIRST_LIKE_MEMBER=<local-login storageState.json> node e2e/creator-first-like-local/run.mjs
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium, devices, expect} from '@playwright/test';
+
+const root = process.env.FIRST_LIKE_URL ?? 'http://localhost:3846';
+const member = JSON.parse(await readFile(process.env.FIRST_LIKE_MEMBER, 'utf8')).cookies;
+const INSTAGRAM_APP = `${devices['iPhone 13'].userAgent.replace(/ Version\/\S+/, '').replace(/ Safari\/\S+/, '')} Instagram 360.0.0.0`;
+const home = (slug = 'elina') => `${root}/${slug}?locale=ko`;
+const fromInstagram = (slug) => `${home(slug)}&kyaa_browser=instagram`;
+const browser = await chromium.launch();
+const rows = [];
+
+async function visitor(options = {}) {
+  const context = await browser.newContext({viewport: {width: 390, height: 844}, ...options});
+  // 촬영 앱의 동의 줄·환영 창은 시험 대상이 아니다.
+  await context.addInitScript(() => window.localStorage.setItem('kyaa.analytics-consent.v1', 'denied'));
+  return context;
+}
+const large = (page) => page.locator('[data-figma-node="65:884 65:1109"] a');
+// 로그인 확인이 끝난 칩(확인 전에는 비활성 버튼이다).
+const chip = (page) => page.locator('#first-reaction a, #first-reaction button:not(:disabled), #first-reaction[data-reaction-complete]');
+const write = (page) => page.locator('a[data-fan-action]').filter({hasText: /^글쓰기$/});
+
+async function check(page, shown) {
+  // 판정은 hydration 때 남는다. 그 전의 서버 HTML(칩·분홍 글쓰기)로 통과하지 않게 기다린다.
+  await page.waitForFunction(() => sessionStorage.getItem('byus.creator-page.visit.v1') !== null, null, {timeout: 60_000});
+  await expect(write(page)).toBeVisible({timeout: 30_000});
+  if (shown === 'large') {
+    await expect(large(page)).toBeVisible();
+    await expect(chip(page)).toHaveCount(0);
+    await expect(write(page)).toHaveClass(/neutral/);
+  } else {
+    await expect(chip(page)).toBeVisible();
+    await expect(large(page)).toHaveCount(0);
+    await expect(write(page)).toHaveAttribute('data-fan-action-emphasis', 'primary');
+  }
+}
+async function row(number, title, run) {
+  try { await run(); rows.push([number, title, 'PASS']); }
+  catch (error) { rows.push([number, title, `FAIL ${error.message.split('\n')[0]}`]); }
+}
+async function open(context, url) { const page = await context.newPage(); await page.goto(url); return page; }
+
+await row(1, '인스타에서 처음 들어옴', async () => {
+  const context = await visitor();
+  await check(await open(context, fromInstagram()), 'large');
+  await context.close();
+});
+await row(2, '직접 본 뒤 새 탭으로 인스타', async () => {
+  const context = await visitor();
+  await check(await open(context, home()), 'chip');
+  await check(await open(context, fromInstagram()), 'chip');
+  await context.close();
+});
+await row(3, '직접 본 뒤 같은 탭에서 인스타 링크', async () => {
+  const context = await visitor();
+  const page = await open(context, home());
+  await check(page, 'chip');
+  await page.goto(fromInstagram());
+  await check(page, 'chip');
+  await context.close();
+});
+await row(4, '다른 유입으로 처음, 본 기록은 남음', async () => {
+  const context = await visitor();
+  const page = await open(context, home());
+  await check(page, 'chip');
+  assert.equal(await page.evaluate(() => localStorage.getItem('byus.creator-page.seen.v1')), '1');
+  await context.close();
+});
+await row(5, '같은 탭 이동·새로고침·다른 크리에이터', async () => {
+  const context = await visitor();
+  const page = await open(context, fromInstagram());
+  await check(page, 'large');
+  await page.goto(`${root}/creators?locale=ko`);
+  await page.goto(home());
+  await check(page, 'large');
+  await page.reload();
+  await check(page, 'large');
+  await page.goto(home('yuna'));
+  await check(page, 'large');
+  await context.close();
+});
+await row(6, '누르고 로그인하지 않고 돌아옴', async () => {
+  const context = await visitor();
+  const page = await open(context, fromInstagram());
+  await check(page, 'large');
+  await large(page).click();
+  await page.waitForURL(/\/login\?/);
+  const login = new URL(page.url());
+  assert.equal(login.searchParams.get('intent'), 'reaction');
+  assert.match(login.searchParams.get('returnTo'), /#first-reaction$/);
+  await page.goto(home());
+  await check(page, 'large');
+  await context.close();
+});
+await row(7, '1번 뒤 새 탭에서 직접', async () => {
+  const context = await visitor();
+  await check(await open(context, fromInstagram()), 'large');
+  await check(await open(context, home()), 'chip');
+  await context.close();
+});
+await row(8, '탭을 닫고 인스타 링크로 다시', async () => {
+  const context = await visitor();
+  const first = await open(context, fromInstagram());
+  await check(first, 'large');
+  await first.close();
+  await check(await open(context, fromInstagram()), 'chip');
+  await context.close();
+});
+await row(9, '인스타 앱 안 → 처음 여는 바깥 브라우저', async () => {
+  const app = await visitor({userAgent: INSTAGRAM_APP, isMobile: true, hasTouch: true});
+  await check(await open(app, home()), 'large');
+  await app.close();
+  const outside = await visitor();
+  await check(await open(outside, fromInstagram()), 'large');
+  await outside.close();
+});
+await row(10, '바깥 브라우저로 넘어갔지만 전에 본 적 있음', async () => {
+  const context = await visitor();
+  const before = await open(context, home());
+  await check(before, 'chip');
+  await before.close();
+  await check(await open(context, fromInstagram()), 'chip');
+  await context.close();
+});
+await row(11, '회원으로 들어왔다가 같은 탭에서 로그아웃', async () => {
+  const context = await visitor();
+  await context.addCookies(member);
+  const page = await open(context, fromInstagram());
+  await check(page, 'chip');
+  // 로그아웃. 회원의 언어 설정이 남지 않게 ko 주소를 다시 연다.
+  await context.clearCookies();
+  await page.goto(home());
+  await check(page, 'chip');
+  await context.close();
+});
+await row(12, '1번 뒤 로그인했다가 같은 탭에서 로그아웃', async () => {
+  const context = await visitor();
+  const page = await open(context, fromInstagram());
+  await check(page, 'large');
+  await context.addCookies(member);
+  await page.reload();
+  await check(page, 'chip');
+  // 로그아웃. 회원의 언어 설정이 남지 않게 ko 주소를 다시 연다.
+  await context.clearCookies();
+  await page.goto(home());
+  await check(page, 'chip');
+  await context.close();
+});
+
+await browser.close();
+for (const [number, title, result] of rows) console.log(`${result === 'PASS' ? 'ok  ' : 'FAIL'} ${number}. ${title}${result === 'PASS' ? '' : ` — ${result}`}`);
+assert.equal(rows.filter(([, , result]) => result !== 'PASS').length, 0);
