@@ -222,7 +222,7 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
     const anchor = firstVisit ? "first-reaction" : "event-like";
     const doneLabel = locale === "ko" ? "좋아요 완료" : translate(locale, localizedMessages.reactionEventLiked, "Liked");
     return <div className={sectionClass} id={firstVisit ? undefined : "event-like"} data-pending={firstVisit && !ready ? "true" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined} onClick={firstVisit ? (event) => { if ((event.target as Element).closest("a")) signupFunnelTracker.firstAction(locale === "ko" ? "ko" : "en"); } : undefined}>
-      {ready && !authenticated ? <AuthIntentLink emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size })} focusKey={`${anchor}-large`} locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: `#${anchor}` }}>{star}{label}</AuthIntentLink>
+      {ready && !authenticated ? <AuthIntentLink figmaNode={figmaNode} emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size })} focusKey={`${anchor}-large`} locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: `#${anchor}` }}>{star}{label}</AuthIntentLink>
         : ready && actionState === "done" ? <FanActionStatus size={size} leadingIcon={star}>{doneLabel}</FanActionStatus>
         : <FanAction variant="primary" size={size} fullWidth leadingIcon={star} onClick={() => void (checkState === "error" ? readExisting() : postReaction())} disabled={!ready || checking || working} loading={!ready || checking || working}>{!ready || working ? t.working : checking ? t.checking : checkState === "error" ? t.retry : label}</FanAction>}
       {checkState === "error" ? <p role="alert" className={styles.error}>{t.statusError}</p> : null}
@@ -235,13 +235,13 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
   const completedLabel = variant === "header"
     ? locale === "ko" ? "좋아요 완료" : locale === "mn" ? "Таалагдсанаа тэмдэглэсэн" : translate(locale, localizedMessages.reactionEventLiked, "Liked")
     : variant !== "card" && locale === "ko" ? "좋아요 완료" : t.done;
-  return <section className={sectionClass} id="first-reaction" data-figma-node={figmaNode} aria-label={sectionLabel} aria-labelledby={variant === "card" ? "first-reaction-title" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined}>
+  return <section className={sectionClass} id="first-reaction" aria-label={sectionLabel} aria-labelledby={variant === "card" ? "first-reaction-title" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined}>
     {variant === "card" && <><span className={styles.icon} aria-hidden="true"><Star strokeWidth={1.5} /></span>
     <div className={styles.copy}><h2 id="first-reaction-title">{t.title}</h2><span>{t.body}</span></div></>}
     {!ready ? <button disabled><Star strokeWidth={1.5} />{t.working}</button>
-      : !authenticated ? <AuthIntentLink focusKey="first-reaction" locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#first-reaction" }}><Star strokeWidth={1.5} />{actionLabel}<ArrowRight /></AuthIntentLink>
+      : !authenticated ? <AuthIntentLink figmaNode={figmaNode} focusKey="first-reaction" locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#first-reaction" }}><Star strokeWidth={1.5} />{actionLabel}<ArrowRight /></AuthIntentLink>
       : checkState === "error" && actionState !== "done" ? <button type="button" onClick={() => void readExisting()}><Star strokeWidth={1.5} />{t.retry}<ArrowRight /></button>
-      : <button type="button" onClick={() => void postReaction()} disabled={checking || working || actionState === "done"}><Star strokeWidth={1.5} />{actionState === "done" ? completedLabel : checking ? t.checking : working ? t.working : actionLabel}<ArrowRight /></button>}
+      : <button type="button" data-figma-node={figmaNode} onClick={() => void postReaction()} disabled={checking || working || actionState === "done"}><Star strokeWidth={1.5} />{actionState === "done" ? completedLabel : checking ? t.checking : working ? t.working : actionLabel}<ArrowRight /></button>}
     {!showRewardDialog && <span role="status">{actionState === "done" ? t.done : ""}</span>}
     {checkState === "error" && actionState !== "done" ? <p role="alert" className={styles.error}>{t.statusError}</p> : null}
     {actionState === "error" && checkState !== "error" ? <p role="alert" className={styles.error}>{t.error}</p> : null}

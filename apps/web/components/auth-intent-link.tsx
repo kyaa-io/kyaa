@@ -71,6 +71,7 @@ export function AuthIntentLink({
   ariaDescribedBy,
   emphasis,
   focusKey,
+  figmaNode,
 }: {
   input: CreateAuthIntentInput;
   locale: AppLocale;
@@ -81,6 +82,8 @@ export function AuthIntentLink({
   emphasis?: "primary";
   focusKey?: string;
   pendingHref?: string;
+  /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
+  figmaNode?: string;
 }) {
   const router = useRouter();
   const { ready, authenticated } = usePrivy();
@@ -133,6 +136,7 @@ export function AuthIntentLink({
       aria-disabled={waitingForSession || undefined}
       data-fan-action-emphasis={emphasis}
       data-overlay-focus-key={focusKey}
+      data-figma-node={figmaNode}
       onClick={begin}
     >
       {children}
