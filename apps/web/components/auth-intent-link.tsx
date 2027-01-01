@@ -72,6 +72,7 @@ export function AuthIntentLink({
   emphasis,
   focusKey,
   figmaNode,
+  onBegin,
 }: {
   input: CreateAuthIntentInput;
   locale: AppLocale;
@@ -84,6 +85,8 @@ export function AuthIntentLink({
   pendingHref?: string;
   /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
   figmaNode?: string;
+  /** 이 누름이 로그인 이동을 실제로 시작할 때만 부른다(세션 확인 중·이동 중 다시 누름은 제외). */
+  onBegin?: () => void;
 }) {
   const router = useRouter();
   const { ready, authenticated } = usePrivy();
@@ -121,6 +124,7 @@ export function AuthIntentLink({
       event.currentTarget,
       focusKey ? `[data-overlay-focus-key="${focusKey}"]` : undefined,
     );
+    onBegin?.();
     const destination = resolveAuthIntentDestination(intent, locale, authState);
     if (destination) untypedRouter(router).push(destination as Route);
   }

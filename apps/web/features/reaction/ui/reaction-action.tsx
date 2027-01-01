@@ -78,6 +78,7 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
   const readAbort = useRef<AbortController | null>(null);
   const postAbort = useRef<AbortController | null>(null);
   const resumedIntent = useRef<string | null>(null);
+  const firstActionSent = useRef(false);
   const knownReaction = useRef(false);
   const tokenProvider = useRef(getAccessToken);
   const t = copy[locale];
@@ -220,9 +221,15 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
     const label = meeting ? postReactionCopy(locale).like : firstVisit ? likeLabel : t.action;
     // 첫 방문 버튼은 로그인하면 사라진다. 돌아올 자리와 이어 저장은 머리 칩(#first-reaction)의 것이다.
     const anchor = firstVisit ? "first-reaction" : "event-like";
+    // 한 번 보인 버튼의 누름은 한 건이다. 이동이 늦어 다시 눌러도 더 세지 않는다.
+    const countFirstAction = firstVisit ? () => {
+      if (firstActionSent.current) return;
+      firstActionSent.current = true;
+      signupFunnelTracker.firstAction(locale === "ko" ? "ko" : "en");
+    } : undefined;
     const doneLabel = locale === "ko" ? "좋아요 완료" : translate(locale, localizedMessages.reactionEventLiked, "Liked");
-    return <div className={sectionClass} id={firstVisit ? undefined : "event-like"} data-pending={firstVisit && !ready ? "true" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined} onClick={firstVisit ? (event) => { if ((event.target as Element).closest("a")) signupFunnelTracker.firstAction(locale === "ko" ? "ko" : "en"); } : undefined}>
-      {ready && !authenticated ? <AuthIntentLink figmaNode={figmaNode} emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size })} focusKey={`${anchor}-large`} locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: `#${anchor}` }}>{star}{label}</AuthIntentLink>
+    return <div className={sectionClass} id={firstVisit ? undefined : "event-like"} data-pending={firstVisit && !ready ? "true" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined} data-first={firstVisit ? "true" : undefined}>
+      {ready && !authenticated ? <AuthIntentLink figmaNode={figmaNode} onBegin={countFirstAction} emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size })} focusKey={`${anchor}-large`} locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: `#${anchor}` }}>{star}{label}</AuthIntentLink>
         : ready && actionState === "done" ? <FanActionStatus size={size} leadingIcon={star}>{doneLabel}</FanActionStatus>
         : <FanAction variant="primary" size={size} fullWidth leadingIcon={star} onClick={() => void (checkState === "error" ? readExisting() : postReaction())} disabled={!ready || checking || working} loading={!ready || checking || working}>{!ready || working ? t.working : checking ? t.checking : checkState === "error" ? t.retry : label}</FanAction>}
       {checkState === "error" ? <p role="alert" className={styles.error}>{t.statusError}</p> : null}

@@ -1,4 +1,4 @@
-// 인스타·SNS 첫 방문 큰 좋아요의 상황별 표 열두 줄. 로컬 앱(kyaa-t3 localdev-port --login)에 붙어 돈다.
+// 인스타·SNS 첫 방문 큰 좋아요의 상황별 표 열두 줄과 누름 1건·키보드 순서 두 줄. 로컬 앱(kyaa-t3 localdev-port --login)에 붙어 돈다.
 //   FIRST_LIKE_URL=http://localhost:3846 FIRST_LIKE_MEMBER=<local-login storageState.json> node e2e/creator-first-like-local/run.mjs
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -36,6 +36,22 @@ async function check(page, shown) {
     await expect(large(page)).toHaveCount(0);
     await expect(write(page)).toHaveAttribute('data-fan-action-emphasis', 'primary');
   }
+}
+// 비로그인 칩은 로그인 링크, 회원 칩은 버튼이다. 글쓰기 주소도 비로그인만 로그인으로 간다.
+async function who(page, label) {
+  const guestLink = page.locator('#first-reaction a[href*="/login"]');
+  const memberButton = page.locator('#first-reaction button:not([disabled]), #first-reaction[data-reaction-complete] button');
+  if (label === 'member') {
+    await expect(memberButton).toBeVisible({timeout: 30_000});
+    await expect(page.locator('#first-reaction a')).toHaveCount(0);
+    await expect(write(page)).not.toHaveAttribute('href', /\/login/);
+  } else {
+    await expect(write(page)).toHaveAttribute('href', /\/login/, {timeout: 30_000});
+    await expect(memberButton).toHaveCount(0);
+    if (await large(page).count() === 0) await expect(guestLink).toBeVisible();
+  }
+  const seen = await page.evaluate(() => ({visit: sessionStorage.getItem('byus.creator-page.visit.v1'), chip: document.querySelector('#first-reaction a, #first-reaction button')?.tagName ?? 'none'}));
+  console.log(`      ${label}: visit=${seen.visit} chip=${seen.chip} large=${await large(page).count()} write=${(await write(page).getAttribute('href'))?.split('?')[0]} cookies=${(await page.context().cookies()).length}`);
 }
 async function row(number, title, run) {
   try { await run(); rows.push([number, title, 'PASS']); }
@@ -91,7 +107,10 @@ await row(6, '누르고 로그인하지 않고 돌아옴', async () => {
   const login = new URL(page.url());
   assert.equal(login.searchParams.get('intent'), 'reaction');
   assert.match(login.searchParams.get('returnTo'), /#first-reaction$/);
-  await page.goto(home());
+  // 로그인 화면에서 브라우저 뒤로 가기(새 주소로 여는 것이 아니다).
+  await page.goBack();
+  await page.waitForURL(/\/elina/);
+  console.log(`      back: ${new URL(page.url()).pathname} history=${await page.evaluate(() => history.length)}`);
   await check(page, 'large');
   await context.close();
 });
@@ -130,23 +149,63 @@ await row(11, '회원으로 들어왔다가 같은 탭에서 로그아웃', asyn
   await context.addCookies(member);
   const page = await open(context, fromInstagram());
   await check(page, 'chip');
+  await who(page, 'member');
   // 로그아웃. 회원의 언어 설정이 남지 않게 ko 주소를 다시 연다.
   await context.clearCookies();
   await page.goto(home());
   await check(page, 'chip');
+  await who(page, 'guest');
   await context.close();
 });
 await row(12, '1번 뒤 로그인했다가 같은 탭에서 로그아웃', async () => {
   const context = await visitor();
   const page = await open(context, fromInstagram());
   await check(page, 'large');
+  await who(page, 'guest');
   await context.addCookies(member);
   await page.reload();
   await check(page, 'chip');
+  await who(page, 'member');
   // 로그아웃. 회원의 언어 설정이 남지 않게 ko 주소를 다시 연다.
   await context.clearCookies();
   await page.goto(home());
   await check(page, 'chip');
+  await who(page, 'guest');
+  await context.close();
+});
+await row(13, '로그인 화면이 늦게 열려 연달아 눌러도 누름 기록 1건', async () => {
+  const context = await visitor();
+  const sent = [];
+  await context.route('**/api/events', async (route) => {
+    sent.push(route.request().postData() ?? '');
+    await route.fulfill({status: 204});
+  });
+  const page = await open(context, fromInstagram());
+  await check(page, 'large');
+  await context.route(/\/login\?/, async (route) => { await new Promise((done) => setTimeout(done, 4_000)); await route.continue(); });
+  await large(page).click();
+  await large(page).click();
+  await page.waitForTimeout(1_500);
+  await large(page).click();
+  await page.waitForURL(/\/login\?/, {timeout: 60_000});
+  const pressed = sent.filter((body) => body.includes('creator_first_action_cta')).length;
+  console.log(`      creator_first_action_cta sent=${pressed}`);
+  assert.equal(pressed, 1);
+  await context.close();
+});
+await row(14, '390 키보드 이동은 큰 좋아요가 본문의 첫 자리', async () => {
+  const context = await visitor();
+  const page = await open(context, fromInstagram());
+  await check(page, 'large');
+  const main = page.locator('[class*="creatorHomeMain"]');
+  for (let press = 0; press < 40; press += 1) {
+    await page.keyboard.press('Tab');
+    if (await main.evaluate((node) => node.contains(document.activeElement))) break;
+  }
+  await expect(large(page)).toBeFocused();
+  const top = await large(page).boundingBox();
+  const below = await page.locator('nav[class*="creatorShortcuts"]:visible').boundingBox();
+  assert.ok(top.y < below.y, `large ${top.y} shortcuts ${below.y}`);
   await context.close();
 });
 

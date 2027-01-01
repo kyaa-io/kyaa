@@ -22,3 +22,5 @@
 .event{display:grid;gap:var(--space-1);min-width:0;scroll-margin-top:100px}.event .error{margin:0}
 /* 첫 방문 큰 좋아요: 로그인 확인 전에는 자리만 잡는다. 회원에게 버튼이 비치지 않고, 비로그인에게는 아래 내용이 다시 밀리지 않는다. */
 .event[data-pending]{visibility:hidden}
+/* 첫 방문 큰 좋아요는 눌림 색·호버를 바로 바꾸고 전환은 transform·opacity 만 둔다(루브릭 A6). */
+.event[data-first]>a{transition-property:transform,opacity}

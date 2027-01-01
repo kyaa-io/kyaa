@@ -193,4 +193,19 @@ describe("AuthIntentLink", () => {
       "LIVE를 예약하려면 먼저 로그인해 주세요.",
     );
   });
+
+  it("reports a press only when it starts the sign-in trip", () => {
+    const onBegin = vi.fn();
+    const view = render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    session.ready = false;
+    view.rerender(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "좋아요" }));
+    expect(onBegin).not.toHaveBeenCalled();
+    session.ready = true;
+    view.rerender(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "좋아요" }));
+    fireEvent.click(screen.getByRole("link", { name: "좋아요" }));
+    expect(onBegin).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledTimes(1);
+  });
 });

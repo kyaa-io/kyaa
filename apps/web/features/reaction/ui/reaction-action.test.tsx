@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAuthIntent, persistAuthIntent } from "../../../components/auth-intent";
 import { FAN_ACTIVITY_UPDATED } from "../../../components/fan-ui/fan-activity-updates";
 import { ReactionAction } from "./reaction-action";
+import { signupFunnelTracker } from "@/features/analytics/client/signup-funnel-tracker";
 
 const privy = vi.hoisted(() => ({
   ready: true,
@@ -45,6 +46,26 @@ describe("ReactionAction", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "패스포트 만들기" })).not.toBeInTheDocument();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+  });
+
+  it("counts the first-visit large like once however often it is pressed", async () => {
+    Object.assign(privy, { authenticated: false, user: undefined });
+    const firstAction = vi.spyOn(signupFunnelTracker, "firstAction").mockImplementation(() => undefined);
+    vi.useFakeTimers();
+    try {
+      render(<ReactionAction slug="kara" locale="ko" variant="event" firstVisit />);
+      const link = screen.getByRole("link", { name: "좋아요" });
+      fireEvent.click(link);
+      fireEvent.click(link);
+      // The link accepts another press after a second when the login screen has not opened yet.
+      vi.advanceTimersByTime(1_500);
+      fireEvent.click(link);
+      expect(firstAction).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+      firstAction.mockRestore();
+      Object.assign(privy, { authenticated: true, user: { id: "owner-a" } });
+    }
   });
 
   it("restores a Fan Action like with no legacy blockchain job", async () => {

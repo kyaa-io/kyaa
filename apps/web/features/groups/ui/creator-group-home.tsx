@@ -118,6 +118,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
  const aside=<CreatorGroupHomeAside shortcuts={!compact && (!brand || wave) ? <>{firstLike}{shortcuts}</> : undefined} minimal={wave} celebrity={celebrity} schedule={schedule} slug={celebrity.slug} locale={locale} passportId={passportId} owned={owned}/>;
  // KPEX: the rail is the only child of the benefits screen's side column (.pSide), so that column's sticky rule holds it under the header (group-benefits.module.css .pSide:has(> :only-child)).
  return <DukjilProvider slug={celebrity.slug} locale={locale}><div className={styles.creatorHomeLayout} data-wave-brand={wave||undefined}><div className={`${styles.creatorHomeMain} ${homeStyles.main}`} data-kpex={kpex||undefined}>
+  {compact && firstLike}
   {kpex&&<><KpexBanner locale={locale}/><KpexBrands locale={locale}/>{compact&&<KpexTicketAlert locale={locale}/>}<KpexCategories locale={locale}/></>}
   {celebrity.slug===WAVE_FANPAGE_SLUG&&<WaveMeetingsSection locale={locale} now={Date.now()}/>}
   <CreatorLiveSlot slug={celebrity.slug} locale={locale}/>
@@ -136,7 +137,6 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   </section>)}
   {!brand&&<BannerSlot slot='fanpage_second' locale={locale}/>}
   <div className={styles.mobileParticipation}>{compact&&<>{!kpex&&<JjinfanGauge slug={celebrity.slug} locale={locale}/>}<FanMissions preview={3} locale={locale} slug={celebrity.slug} title={locale==='ko'?'팬 활동':t.activities} passportHref={passportHref} proofHref={proofHref} onAttendance={trigger=>{attendanceTrigger.current=trigger;setAttendanceOpen(true);}}/></>}{!wave&&(kpex?<KpexRailGroup><KpexScheduleCard locale={locale}/></KpexRailGroup>:<CreatorScheduleCard celebrity={celebrity} locale={locale} schedule={schedule}/>)}</div>
-  {compact && firstLike}
   {(compact || (brand && !wave)) && shortcuts}
  </div>{attendanceOpen&&<CreatorAttendanceEntry slug={celebrity.slug} pageName={celebrity.name} locale={locale} reviewHref={`/c/${encodeURIComponent(celebrity.slug)}/verify?locale=${locale}`} onClose={()=>{setAttendanceOpen(false);requestAnimationFrame(()=>attendanceTrigger.current?.focus());}}/>}{kpex?<div className={`${benefitStyles.pSide} ${styles.creatorHomeSide}`}>{aside}</div>:aside}</div></DukjilProvider>;
 }
