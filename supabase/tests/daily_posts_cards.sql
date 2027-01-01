@@ -18,7 +18,10 @@ insert into daily_case values
   (8,'copy-older','public','coat','[{"type":"image","attrs":{"alt":"photo","src":"/images/notices/fan-record.webp"}}]',null,false),
   (9,'members','members','bag','[{"type":"image","attrs":{"alt":"photo","src":"/images/notices/fan-record.webp"}}]',null,false),
   -- Two lines with a cover: the first one is the picture. A cover line inside other text is not one.
-  (10,'two-covers','public','boots','[{"type":"paragraph","content":[{"type":"text","text":"see https://www.instagram.com/p/DailyOther/"}]},{"type":"paragraph","content":[{"type":"text","text":" https://www.tiktok.com/@daily/video/987654321 "}]},{"type":"paragraph","content":[{"type":"text","text":"https://www.instagram.com/p/DailyCover/"}]}]','https://www.tiktok.com/@daily/video/987654321',true);
+  (10,'two-covers','public','boots','[{"type":"paragraph","content":[{"type":"text","text":"see https://www.instagram.com/p/DailyOther/"}]},{"type":"paragraph","content":[{"type":"text","text":" https://www.tiktok.com/@daily/video/987654321 "}]},{"type":"paragraph","content":[{"type":"text","text":"https://www.instagram.com/p/DailyCover/"}]}]','https://www.tiktok.com/@daily/video/987654321',true),
+  -- One address without a cover on 100 lines, then another with one: the limit of 100 counts addresses, not lines.
+  (11,'repeated-address','public','gloves',(select jsonb_agg('{"type":"paragraph","content":[{"type":"text","text":"https://www.instagram.com/p/DailyNone/"}]}'::jsonb) from generate_series(1,100))
+    || '[{"type":"paragraph","content":[{"type":"text","text":"https://www.instagram.com/p/DailyLast/"}]}]','https://www.instagram.com/p/DailyLast/',true);
 create function pg_temp.case_id(n int) returns uuid language sql as $$ select ('0d0d0d0d-0101-4000-8000-0000000007'||lpad(n::text,2,'0'))::uuid $$;
 
 insert into public.celebrities(id,slug,status,image_url,roles,primary_role,published_at) select pg_temp.case_id(99),'daily-cards-test','published','/favicon.ico',roles,primary_role,published_at from public.celebrities where slug='yuna';
@@ -53,9 +56,12 @@ begin
   select body_json into body from public.celebrity_notice_localizations where notice_id=pg_temp.case_id(10) and locale='ko';
   if public.daily_post_picture(body) <> jsonb_build_object('kind','cover','src','/api/public/notice-media/'||pg_temp.case_id(40),'width',720,'height',960) then
     raise exception 'first cover %', public.daily_post_picture(body); end if;
+  select body_json into body from public.celebrity_notice_localizations where notice_id=pg_temp.case_id(11) and locale='ko';
+  if public.daily_post_picture(body)->>'src' is distinct from '/api/public/notice-media/'||pg_temp.case_id(41) then
+    raise exception 'cover after a repeated address %', public.daily_post_picture(body); end if;
   -- An app built before p_cards: every readable post, `coverSize`, and neither `picture` nor `total`.
   page := public.list_daily_posts(null,'fashion',null,null,20,'ko','daily-cards-test');
-  if page ? 'total' or jsonb_array_length(page->'items') <> 7 or exists (select from jsonb_array_elements(page->'items') e where e ? 'picture' or not e ? 'coverSize') then
+  if page ? 'total' or jsonb_array_length(page->'items') <> 8 or exists (select from jsonb_array_elements(page->'items') e where e ? 'picture' or not e ? 'coverSize') then
     raise exception 'old answer changed'; end if;
   if has_function_privilege('anon','public.daily_post_picture(jsonb)','execute') or has_function_privilege('authenticated','public.daily_post_picture(jsonb)','execute')
     or has_function_privilege('authenticated','public.list_daily_posts(uuid,text,timestamptz,uuid,integer,public.content_locale,text,boolean)','execute') then raise exception 'execute rights'; end if;

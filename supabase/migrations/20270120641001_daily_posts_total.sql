@@ -16,10 +16,11 @@ create function public.daily_post_picture(p_body jsonb) returns jsonb language s
     from jsonb_array_elements(p_body->'content') with ordinality as paragraphs(paragraph, at)
     where paragraph->>'type' = 'paragraph' and not jsonb_path_exists(paragraph, '$.content[*] ? (@.type != "text")')
   ), addresses as (
-    select href, at from lines
+    -- Each address once, where it first stands, so the limit counts addresses.
+    select href, min(at) as at from lines
     where href ~ '^https://(www\.)?(instagram\.com/([A-Za-z0-9._]{1,30}/)?(p|reel)/[A-Za-z0-9_-]+|tiktok\.com/@[A-Za-z0-9_.]+/video/[0-9]+)/?$'
       and jsonb_path_query_array(content, '$[*].marks[*] ? (@.type == "link").attrs.href') <@ jsonb_build_array(href)
-    order by at limit 100
+    group by href order by min(at) limit 100
   ), covers as (
     select public.read_public_video_thumbnails(array(select href from addresses)) as by_href where (select attrs from photo) is null
   ), cover as (
