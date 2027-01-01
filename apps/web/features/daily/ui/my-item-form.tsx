@@ -1,0 +1,192 @@
+"use client";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanListRow } from "@/components/fan-ui/fan-item-row";
+import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
+import { FanState } from "@/components/fan-ui/fan-state";
+import { FanTabs } from "@/components/fan-ui/fan-tabs";
+import { FanText } from "@/components/fan-ui/fan-text";
+import type { FanDialogPrimary } from "@/components/fan-ui/fan-dialog";
+import { GroupRequestError } from "@/features/groups/ui/use-group-resource";
+import { creatorFieldErrors, dailyCategoryOrder, type CreatorField, type ItemCategory } from "@/features/post-items/domain/post-items";
+import { kindName } from "@/features/post-items/ui/post-items";
+import { dailyCopy } from "@/i18n/catalogs/features__daily";
+import { postItemCopy } from "@/i18n/catalogs/features__post-items";
+import type { AppLocale } from "@/i18n/locales";
+import { myItemResultSchema, suggestionsSchema, type MyItem, type Suggestion } from "../domain/my-posts";
+import type { MyPostsState } from "./use-my-posts";
+import styles from "./my-posts.module.css";
+
+type Values = { category: ItemCategory; brand: string; name: string; linkUrl: string; comment: string; region: string; address: string; hours: string; isAd: boolean };
+const blank: Values = { category: "place", brand: "", name: "", linkUrl: "", comment: "", region: "", address: "", hours: "", isAd: false };
+const valuesOf = (item: MyItem): Values => ({ category: item.category, brand: item.brand ?? "", name: item.name, linkUrl: item.linkUrl ?? "", comment: item.comment ?? "",
+  region: item.region ?? "", address: item.address ?? "", hours: item.hours ?? "", isAd: item.isAd });
+const limits: Record<CreatorField, number> = { name: 120, brand: 80, linkUrl: 500, comment: 300, region: 40, address: 160, hours: 120 };
+const labels = { name: "fieldName", brand: "fieldBrand", linkUrl: "fieldLink", comment: "fieldNote", region: "fieldRegion", address: "fieldAddress", hours: "fieldHours" } as const;
+const productFields = ["brand", "name", "linkUrl"] as const, placeFields = ["name", "region", "address", "hours"] as const;
+const fieldsOf = (category: ItemCategory): readonly CreatorField[] => [...category === "place" ? placeFields : productFields, "comment"];
+const isPlace = (category: ItemCategory) => category === "place";
+const keys = Object.keys(blank) as (keyof Values)[];
+
+export type ItemFormTarget = { noticeId: string; item: MyItem | null };
+type Status = "idle" | "saving" | "failed" | "full" | "stale" | "fetching" | "latestFailed";
+
+/** The chips of the form: one choice of a few, drawn with the shared chip tabs. */
+export function ChoiceChips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly { key: T; label: string }[]; onChange: (key: T) => void }) {
+  return <FanTabs variant="chip" className={styles.chips} label={label} current={value} items={options.map(option => ({ key: option.key, label: option.label, immediate: true, onSelect: () => onChange(option.key) }))} />;
+}
+
+/** Add or correct one item inside the sheet: the fields for the body, and what the sheet's bottom button does now.
+ * Adding starts with a name search; "save" is there only once the fields are on screen. */
+export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFormTarget; mine: MyPostsState; locale: AppLocale; onSaved: () => void }): { body: ReactNode; primary: FanDialogPrimary; error: string | null; back: (() => boolean); adding: boolean } {
+  const t = dailyCopy(locale), items = postItemCopy(locale);
+  const first = target.item ? valuesOf(target.item) : blank;
+  const [values, setValues] = useState<Values>(first);
+  /** What a field was when last read: a value that differs from it is the creator's own edit. */
+  const original = useRef<Values>(first);
+  const [current, setCurrent] = useState(target.item);
+  const [detail, setDetail] = useState(Boolean(target.item));
+  const [image, setImage] = useState<string | null>(null);
+  const [errors, setErrors] = useState<CreatorField[]>([]);
+  const [status, setStatus] = useState<Status>("idle");
+  const [latest, setLatest] = useState<Values | null>(null);
+  const [found, setFound] = useState<{ key: string; items: Suggestion[] | "failed" } | null>(null);
+  const inputs = useRef<Partial<Record<CreatorField, HTMLInputElement | HTMLTextAreaElement | null>>>({});
+  const query = values.name.trim(), searching = !detail && query.length >= 2, searchKey = `${values.category}:${query}`;
+  const { request, reload } = mine;
+
+  useEffect(() => {
+    if (!searching) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      void request(`/api/daily/mine/suggest?${new URLSearchParams({ category: values.category, q: query })}`, { signal: controller.signal })
+        .then(value => { if (!controller.signal.aborted) setFound({ key: searchKey, items: suggestionsSchema.parse(value).items }); })
+        .catch(() => { if (!controller.signal.aborted) setFound({ key: searchKey, items: "failed" }); });
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [searching, searchKey, query, values.category, request]);
+
+  const change = (key: keyof Values, value: string | boolean) => {
+    setValues(list => ({ ...list, [key]: value }));
+    setErrors(list => list.filter(field => field !== key));
+    if (status === "failed" || status === "full") setStatus("idle");
+  };
+  const changeCategory = (category: ItemCategory) => {
+    // Between a place and a product only the name, the note and the ad mark carry over.
+    if (isPlace(category) !== isPlace(values.category)) { setValues(list => ({ ...blank, category, name: list.name, comment: list.comment, isAd: list.isAd })); setImage(null); setErrors([]); }
+    else change("category", category);
+  };
+  const payload = () => ({
+    category: values.category, name: values.name, comment: values.comment, isAd: values.isAd,
+    ...(isPlace(values.category)
+      ? { region: values.region, address: values.address, hours: values.hours, ...(current && !isPlace(current.category) ? { brand: "", linkUrl: "" } : {}) }
+      : { brand: values.brand, linkUrl: values.linkUrl }),
+    ...(image ? { imageUrl: image } : {}),
+  });
+  const save = async () => {
+    const item = payload(), wrong = creatorFieldErrors(item);
+    setErrors(wrong);
+    if (wrong.length > 0) { inputs.current[fieldsOf(values.category).find(field => wrong.includes(field))!]?.focus(); return; }
+    setStatus("saving");
+    try {
+      myItemResultSchema.parse(await (current
+        ? request(`/api/daily/mine/items/${current.id}`, { method: "PATCH", body: JSON.stringify({ action: "edit", updatedAt: current.updatedAt, item }) })
+        : request("/api/daily/mine/items", { method: "POST", body: JSON.stringify({ noticeId: target.noticeId, item }) })));
+      await reload();
+      onSaved();
+    } catch (error) {
+      setStatus(error instanceof GroupRequestError && error.status === 409 ? "stale" : error instanceof GroupRequestError && error.code === "DAILY_MINE_FULL" ? "full" : "failed");
+    }
+  };
+  const loadLatest = async () => {
+    if (!current) return;
+    setStatus("fetching");
+    try {
+      const { item } = myItemResultSchema.parse(await request(`/api/daily/mine/items/${current.id}`));
+      const read = valuesOf(item);
+      // The creator's own edits stay; every other field takes the newest value.
+      const next = { ...read };
+      for (const key of keys) if (values[key] !== original.current[key]) { (next as Record<string, unknown>)[key] = values[key]; (read as Record<string, unknown>)[key] = read[key]; }
+      original.current = Object.fromEntries(keys.map(key => [key, values[key] !== original.current[key] ? original.current[key] : read[key]])) as Values;
+      setValues(next); setLatest(read); setCurrent(item); setStatus("idle");
+    } catch (error) {
+      // The item is gone: the typed values move into a new one.
+      if (error instanceof GroupRequestError && error.status === 404) { setCurrent(null); setLatest(null); setStatus("idle"); }
+      else setStatus("latestFailed");
+    }
+  };
+  const pick = (suggestion: Suggestion) => {
+    setValues(list => ({ ...list, name: suggestion.name, ...(isPlace(list.category)
+      ? { region: suggestion.region ?? "", address: suggestion.address ?? "", hours: suggestion.hours ?? "" }
+      : { brand: suggestion.brand ?? "", linkUrl: suggestion.linkUrl ?? "" }) }));
+    setImage(suggestion.imageUrl); setDetail(true);
+  };
+  const manual = () => { setValues(list => ({ ...blank, category: list.category, name: list.name.trim(), comment: list.comment, isAd: list.isAd })); setImage(null); setDetail(true); };
+
+  /** "Latest value …  Use this" under a field the creator edited that someone else also changed. */
+  const newer = (key: keyof Values, shown: (value: Values) => string) => latest && latest[key] !== values[key] && <div className={styles.latest}>
+    <FanText role="meta">{t("latestValue")}</FanText>
+    <FanText role="meta" className={styles.latestValue}>{shown(latest) || t("emptyValue")}</FanText>
+    <FanAction variant="neutral" size="sm" onClick={() => change(key, latest[key])}>{t("useLatest")}</FanAction>
+  </div>;
+  const field = (name: CreatorField) => {
+    const id = `my-item-${name}`, wrong = errors.includes(name), tooLong = values[name].trim().length > limits[name];
+    const message = wrong && (name === "name" && !values.name.trim() ? t("nameRequired") : name === "linkUrl" && !tooLong ? t("linkHttps") : t("tooLong", limits[name]));
+    const shared = { id, value: values[name], "aria-invalid": wrong || undefined, "aria-describedby": wrong ? `${id}-error` : undefined };
+    return <div key={name} className={styles.field}>
+      <label htmlFor={id}><FanText role="label">{t(labels[name])}</FanText></label>
+      {name === "comment"
+        ? <textarea {...shared} rows={3} className={styles.textarea} ref={node => { inputs.current[name] = node; }} onChange={event => change(name, event.target.value)} />
+        : <input {...shared} type={name === "linkUrl" ? "url" : "text"} inputMode={name === "linkUrl" ? "url" : undefined} autoComplete="off" className={styles.input} ref={node => { inputs.current[name] = node; }} onChange={event => change(name, event.target.value)} />}
+      {message && <FanText role="meta" as="p" id={`${id}-error`} className={styles.error}>{message}</FanText>}
+      {newer(name, value => value[name])}
+    </div>;
+  };
+  const categories = <div className={styles.field}>
+    <FanText role="label">{t("fieldCategory")}</FanText>
+    <ChoiceChips label={t("fieldCategory")} value={values.category} options={dailyCategoryOrder.map(key => ({ key, label: kindName(key, locale) }))} onChange={changeCategory} />
+    {newer("category", value => kindName(value.category, locale))}
+  </div>;
+
+  const results = searching && (found?.key !== searchKey
+    ? <FanSkeleton shape="block" height={64} />
+    : found.items === "failed" ? null
+      : found.items.length === 0 ? <FanState kind="empty" title={t(isPlace(values.category) ? "noPlace" : "noProduct")} />
+        : <ul className={styles.rows}>{found.items.map(suggestion => <li key={`${suggestion.brand}:${suggestion.name}`} data-row="">
+          <FanListRow onClick={() => pick(suggestion)}>
+            <span className={styles.lines}>
+              <FanText role="item">{suggestion.name}</FanText>
+              {(isPlace(values.category) ? suggestion.region : suggestion.brand) && <FanText role="meta">{isPlace(values.category) ? suggestion.region : suggestion.brand}</FanText>}
+            </span>
+          </FanListRow></li>)}</ul>);
+
+  // Only the button in the sheet's footer saves: Enter in the name search sends nothing.
+  const submit = (event: FormEvent) => event.preventDefault();
+  const body = <form className={styles.form} noValidate onSubmit={submit} data-my-item-form={detail ? "detail" : "search"}>
+    {categories}
+    {detail ? fieldsOf(values.category).map(field) : field("name")}
+    {detail && <div className={styles.field}>
+      <FanText role="label">{t("fieldAd")}</FanText>
+      <ChoiceChips label={t("fieldAd")} value={values.isAd ? "yes" : "no"} options={[{ key: "no", label: t("adNo") }, { key: "yes", label: items("ad") }]} onChange={key => change("isAd", key === "yes")} />
+      {newer("isAd", value => value.isAd ? items("ad") : t("adNo"))}
+    </div>}
+    {results}
+    {!detail && query && <FanAction variant="neutral" fullWidth onClick={manual}>{t("manual")}</FanAction>}
+  </form>;
+
+  const conflict = status === "stale" || status === "fetching" || status === "latestFailed";
+  return {
+    adding: !current,
+    body,
+    primary: conflict
+      ? { label: t("loadLatest"), onClick: () => void loadLatest(), loading: status === "fetching" }
+      : { label: t("save"), onClick: () => void save(), loading: status === "saving", disabled: !detail },
+    error: status === "failed" ? t("saveFailed") : status === "full" ? t("full") : status === "stale" || status === "fetching" ? t("changedElsewhere") : status === "latestFailed" ? t("latestFailed") : null,
+    /** Back inside the form: from the fields of a new item to the search, keeping the name. */
+    back: () => {
+      if (target.item || !detail) return false;
+      setDetail(false); setStatus("idle"); setErrors([]);
+      return true;
+    },
+  };
+}

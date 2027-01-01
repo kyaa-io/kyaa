@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
-import { adminItemInputSchema, adminItemsSchema, ITEM_CATEGORIES, MAX_ITEMS_PER_POST, type ItemCategory } from "@/features/post-items/domain/post-items";
+import { firstProblem, adminItemsSchema, ITEM_CATEGORIES, MAX_ITEMS_PER_POST, type ItemCategory } from "@/features/post-items/domain/post-items";
 import { noticeItemsEditorCopy } from "@/i18n/catalogs/components__admin__notice-items-editor";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
@@ -16,24 +16,14 @@ const blank = (): Draft => ({ key: crypto.randomUUID(), sourceKind: "ai", catego
 const toNumber = (value: string) => value.trim() === "" ? null : Number(value);
 const placeFields = { region: "", address: "", hours: "", accessNote: "", lat: "", lng: "" } as const;
 const toInput = ({ key: _key, ...item }: Draft) => ({ ...item, lat: toNumber(item.lat), lng: toNumber(item.lng) });
-/** The first row the server would refuse, found with the same schema before anything is sent. */
-function firstProblem(drafts: readonly Draft[]): { row: number; field: "name" | "linkUrl" | "imageUrl" | "imageSourceUrl" | "coordinates" | "creatorConfirmedNote" | "isPublic" | "other" } | null {
-  for (const [index, draft] of drafts.entries()) {
-    const result = adminItemInputSchema.safeParse(toInput(draft));
-    if (result.success) continue;
-    const path = result.error.issues[0]?.path[0];
-    const field = path === "name" || path === "linkUrl" || path === "imageUrl" || path === "imageSourceUrl" || path === "creatorConfirmedNote" || path === "isPublic" ? path : path === "lat" || path === "lng" ? "coordinates" : "other";
-    return { row: index + 1, field };
-  }
-  return null;
-}
-
 /** The items of one official post (what the creator wore, ate, used, visited), saved apart from the post text.
  * A row is public only after publication review. A row left out of the list on save is removed. */
 export function NoticeItemsEditor({ celebrityName, celebrityId, noticeId, apiBase, canEdit, locale, getAccessToken }: { celebrityName: string; celebrityId: string; noticeId: string; apiBase: string; canEdit: boolean; locale: "ko" | "en"; getAccessToken: () => Promise<string | null> }) {
   const t = noticeItemsEditorCopy(locale);
   const url = `${apiBase}/${celebrityId}/notices/${noticeId}/items?images=1&source=1`;
   const [drafts, setDrafts] = useState<Draft[]>([]);
+  /** The rows as last read, sent back so the save is refused if anyone (the creator included) changed the list since. */
+  const [loaded, setLoaded] = useState<{ id: string; updatedAt: string }[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -44,6 +34,7 @@ export function NoticeItemsEditor({ celebrityName, celebrityId, noticeId, apiBas
     if (!response.ok) throw new Error(String(response.status));
     return adminItemsSchema.parse(await response.json());
   }, [url, getAccessToken]);
+  const asLoaded = (items: ReturnType<typeof adminItemsSchema.parse>["items"]) => items.map(({ id, updatedAt }) => ({ id, updatedAt }));
   const fromServer = (items: ReturnType<typeof adminItemsSchema.parse>["items"]): Draft[] => items.map(item => ({
     sourceKind: item.sourceKind ?? "ai", key: item.id, id: item.id, category: item.category, brand: item.brand ?? "", name: item.name, priceBand: item.priceBand ?? "", linkUrl: item.linkUrl ?? "", imageUrl: item.imageUrl ?? "", imageSourceUrl: item.imageSourceUrl ?? "", comment: item.comment ?? "",
     region: item.region ?? "", address: item.address ?? "", hours: item.hours ?? "", accessNote: item.accessNote ?? "", lat: item.lat === null ? "" : String(item.lat), lng: item.lng === null ? "" : String(item.lng),
@@ -52,7 +43,7 @@ export function NoticeItemsEditor({ celebrityName, celebrityId, noticeId, apiBas
   useEffect(() => {
     let current = true;
     setState("loading"); setMessage(null);
-    request("GET").then(data => { if (current) { setDrafts(fromServer(data.items)); setState("ready"); } }, () => { if (current) setState("error"); });
+    request("GET").then(data => { if (current) { setDrafts(fromServer(data.items)); setLoaded(asLoaded(data.items)); setState("ready"); } }, () => { if (current) setState("error"); });
     return () => { current = false; };
   }, [request]);
   const patch = (key: string, change: Partial<Draft>) => setDrafts(list => list.map(item => {
@@ -63,14 +54,15 @@ export function NoticeItemsEditor({ celebrityName, celebrityId, noticeId, apiBas
   }));
   const move = (index: number, by: -1 | 1) => setDrafts(list => { const next = [...list], target = index + by; if (target < 0 || target >= next.length) return list; [next[index], next[target]] = [next[target], next[index]]; return next; });
   const save = async () => {
-    const problem = firstProblem(drafts);
+    const problem = firstProblem(drafts.map(toInput));
     if (problem) { setMessage({ error: true, text: t("itemNumber").replace("{n}", String(problem.row)) + t(`problem_${problem.field}`) }); return; }
     setSaving(true); setMessage(null);
     try {
-      const data = await request("PUT", { items: drafts.map(toInput) });
+      const data = await request("PUT", { items: drafts.map(toInput), loaded });
       setDrafts(fromServer(data.items));
+      setLoaded(asLoaded(data.items));
       setMessage({ error: false, text: t("saved") });
-    } catch { setMessage({ error: true, text: t("saveFailed") }); }
+    } catch (error) { setMessage({ error: true, text: t(error instanceof Error && error.message === "409" ? "saveStale" : "saveFailed") }); }
     finally { setSaving(false); }
   };
   const label = { fashion: t("fashion"), food: t("food"), beauty: t("beauty"), place: t("place") };

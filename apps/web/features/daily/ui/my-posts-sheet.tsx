@@ -1,0 +1,182 @@
+"use client";
+import { useState, type ReactNode } from "react";
+import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanSheet, type FanDialogPrimary } from "@/components/fan-ui/fan-dialog";
+import { FanIcon } from "@/components/fan-ui/fan-icon";
+import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
+import { ChevronLeft, ChevronRight, Plus, ArrowLeft } from "@/components/fan-ui/fan-icons";
+import { FanItemThumb, FanListRow } from "@/components/fan-ui/fan-item-row";
+import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
+import { FanState } from "@/components/fan-ui/fan-state";
+import { FanText } from "@/components/fan-ui/fan-text";
+import { showFanToast } from "@/components/fan-ui/fan-toast";
+import { creatorName } from "@/features/fanpage/domain/creator-names";
+import { GroupRequestError } from "@/features/groups/ui/use-group-resource";
+import { dailyCategoryOrder, itemPhotoSrc } from "@/features/post-items/domain/post-items";
+import { categoryIcon, ItemFacts, ItemSource } from "@/features/post-items/ui/item-detail";
+import { kindName } from "@/features/post-items/ui/post-items";
+import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
+import { dailyCopy } from "@/i18n/catalogs/features__daily";
+import { postItemCopy } from "@/i18n/catalogs/features__post-items";
+import type { AppLocale } from "@/i18n/locales";
+import { myItemResultSchema, type MyCreatorPosts, type MyItem, type MyPost, type MyPostState } from "../domain/my-posts";
+import { ChoiceChips, useItemForm, type ItemFormTarget } from "./my-item-form";
+import type { MyPostsState } from "./use-my-posts";
+import styles from "./my-posts.module.css";
+
+const kindTitle = { place: "place", food: "food", beauty: "applied", fashion: "fashion" } as const;
+const day = (value: string, locale: AppLocale) => new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(value));
+
+function Picture({ post }: { post: MyPost }) {
+  return <span className={styles.picture}>{post.picture && <img src={post.picture.src} alt="" width={48} height={64} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}</span>;
+}
+
+function PostLine({ post, locale, withKinds }: { post: MyPost; locale: AppLocale; withKinds?: boolean }) {
+  const kinds = withKinds ? dailyCategoryOrder.map(category => ({ category, count: post.items.filter(item => item.category === category).length }))
+    .filter(kind => kind.count > 0).map(kind => `${kindName(kind.category, locale)} ${kind.count}`) : [];
+  return <>
+    <Picture post={post} />
+    <span className={styles.lines}>
+      <FanText role="item" className={styles.clip}>{post.text}</FanText>
+      <FanText role="meta" className={styles.clip}>{[...kinds, day(post.publishedAt, locale)].join(" · ")}</FanText>
+    </span>
+  </>;
+}
+
+const thumb = (item: MyItem, size: 64 | 96) => <FanItemThumb src={itemPhotoSrc(item.imageUrl)} original={item.imageUrl} size={size} fallback={<FanIcon icon={categoryIcon[item.category]} size={24} />} />;
+
+/** One item with who it is from, and a way to correct it. */
+function ItemLine({ item, locale, name, onEdit }: { item: MyItem; locale: AppLocale; name: string; onEdit: () => void }) {
+  return <li className={styles.itemLine} data-row="" data-my-item={item.id}>
+    {thumb(item, 64)}
+    <ItemFacts item={item} locale={locale}><ItemSource item={item} locale={locale} creatorName={name} /></ItemFacts>
+    <FanAction variant="text" size="sm" onClick={onEdit}>{dailyCopy(locale)("editTitle")}</FanAction>
+  </li>;
+}
+
+/** The values a fan will read under the creator's name, shown before "That's right". */
+function ItemDetails({ item, locale }: { item: MyItem; locale: AppLocale }) {
+  const t = dailyCopy(locale);
+  const rows = ([["fieldLink", item.linkUrl], ["fieldRegion", item.region], ["fieldAddress", item.address], ["fieldHours", item.hours], ["fieldNote", item.comment]] as const).filter(([, value]) => value);
+  if (rows.length === 0) return null;
+  return <dl className={styles.details}>{rows.map(([label, value]) => <div key={label}>
+    <FanText role="meta" as="dt">{t(label)}</FanText><FanText role="meta" as="dd" className={styles.detailValue}>{value}</FanText>
+  </div>)}</dl>;
+}
+
+type View = { kind: "list" } | { kind: "post"; postId: string } | { kind: "form"; postId: string; target: ItemFormTarget };
+type SheetParts = { title: string; body: ReactNode; primary?: FanDialogPrimary; footer?: ReactNode; onBack?: () => void };
+
+function Sheet({ onClose, locale, parts }: { onClose: () => void; locale: AppLocale; parts: SheetParts }) {
+  const items = postItemCopy(locale);
+  return <FanSheet open onOpenChange={next => { if (!next) onClose(); }} closeLabel={items("close")} className={styles.sheet}
+    title={parts.onBack ? <span className={styles.backTitle}><FanIconButton aria-label={items("backToList")} onClick={parts.onBack}><FanIcon icon={ArrowLeft} size={20} /></FanIconButton>{parts.title}</span> : parts.title}
+    primary={parts.primary} footerStart={parts.footer || undefined}>
+    <div data-my-posts="">{parts.body}</div>
+  </FanSheet>;
+}
+
+function FormSheet({ mine, locale, target, onClose, onDone }: { mine: MyPostsState; locale: AppLocale; target: ItemFormTarget; onClose: () => void; onDone: () => void }) {
+  const t = dailyCopy(locale);
+  const form = useItemForm({ target, mine, locale, onSaved: onDone });
+  return <Sheet onClose={onClose} locale={locale} parts={{ title: t(form.adding ? "addTitle" : "editTitle"), body: form.body, primary: form.primary,
+    footer: form.error && <FanText role="meta" as="p" className={styles.error} aria-live="assertive">{form.error}</FanText>,
+    onBack: () => { if (!form.back()) onDone(); } }} />;
+}
+
+/** "내 게시물 정보": the posts by state, one post's items to confirm, and the add or edit form — one sheet whose content changes. */
+export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine: MyPostsState; data: MyCreatorPosts | undefined; locale: AppLocale; startPost?: string; onClose: () => void }) {
+  const t = dailyCopy(locale), items = postItemCopy(locale);
+  const [view, setView] = useState<View>(startPost ? { kind: "post", postId: startPost } : { kind: "list" });
+  const [chip, setChip] = useState<MyPostState>("pending");
+  const [at, setAt] = useState(0);
+  const [busy, setBusy] = useState<"confirm" | "hide" | "undo" | null>(null);
+  const [hidden, setHidden] = useState<{ postId: string; item: MyItem } | null>(null);
+  /** The post being worked on: a re-read may no longer list it among the newest of its new group. */
+  const [kept, setKept] = useState<MyPost | null>(() => data?.posts.find(entry => entry.id === startPost) ?? null);
+
+  if (view.kind === "form") return <FormSheet mine={mine} locale={locale} target={view.target} onClose={onClose} onDone={() => setView({ kind: "post", postId: view.postId })} />;
+
+  const name = data ? creatorName(data.creator.slug, locale, data.creator.name) : "";
+  const found = view.kind === "post" ? data?.posts.find(entry => entry.id === view.postId) : undefined;
+  const post = view.kind === "post" ? found ?? (kept?.id === view.postId ? kept : undefined) : undefined;
+
+  const act = async (action: "confirm" | "hide" | "undo", item: MyItem, postId: string) => {
+    setBusy(action);
+    try {
+      const result = myItemResultSchema.parse(await mine.request(`/api/daily/mine/items/${item.id}`, { method: "PATCH", body: JSON.stringify({ action, updatedAt: item.updatedAt }) }));
+      setKept(current => current?.id === postId ? { ...current, items: [...current.items.filter(entry => entry.id !== item.id), ...(result.item.isPublic ? [result.item] : [])] } : current);
+      await mine.reload();
+      setAt(0);
+      if (action === "hide") {
+        setHidden({ postId, item: result.item });
+        showFanToast({ title: t("hidden"), action: { label: t("undo"), onClick: () => void act("undo", result.item, postId) } });
+      } else if (action === "undo") setHidden(null);
+    } catch (error) {
+      // Nothing typed to keep: show the newest values.
+      const stale = error instanceof GroupRequestError && (error.status === 409 || error.status === 404);
+      if (stale) await mine.reload();
+      showFanToast({ title: t(stale ? "changedElsewhere" : "saveFailed"), tone: "error" });
+    } finally { setBusy(null); }
+  };
+
+  if (!post) {
+    const posts = data?.posts.filter(entry => entry.state === chip) ?? [];
+    const body = !data
+      ? mine.failed ? <FanState kind="error" inline compact title={t("failed")} actions={<FanAction variant="neutral" size="sm" onClick={() => void mine.reload()}>{contentCopy(locale).retry}</FanAction>} />
+        : <FanSkeletonRows rows={4} variant="post" />
+      : <div data-my-list="">
+        <ChoiceChips label={t("mineTitle")} value={chip} onChange={setChip} options={[
+          { key: "pending", label: t("chipPending", data.counts.pending) }, { key: "empty", label: t("chipEmpty", data.counts.empty) }, { key: "done", label: t("chipDone", data.counts.done) }]} />
+        {posts.length === 0 ? <FanState kind="empty" title={t(chip === "pending" ? "mineNone" : "mineListNone")} />
+          : <ul className={styles.rows}>{posts.map(entry => <li key={entry.id} data-row=""><FanListRow chevron onClick={() => { setAt(0); setKept(entry); setView({ kind: "post", postId: entry.id }); }}>
+            <PostLine post={entry} locale={locale} withKinds />
+          </FanListRow></li>)}</ul>}
+      </div>;
+    return <Sheet onClose={onClose} locale={locale} parts={{ title: t("mineTitle"), body }} />;
+  }
+
+  const waiting = post.items.filter(item => !item.verifiedByCreator), confirmed = post.items.filter(item => item.verifiedByCreator);
+  const item = waiting[Math.min(at, waiting.length - 1)];
+  const index = Math.min(at, waiting.length - 1);
+  const add = () => { setKept(post); setView({ kind: "form", postId: post.id, target: { noticeId: post.id, item: null } }); };
+  const edit = (target: MyItem) => { setKept(post); setView({ kind: "form", postId: post.id, target: { noticeId: post.id, item: target } }); };
+  const next = data?.posts.find(entry => entry.state === "pending" && entry.id !== post.id);
+  const addAction = (variant: "text" | "neutral") => <FanAction variant={variant} fullWidth onClick={add} leadingIcon={<FanIcon icon={Plus} size={20} />}>{t("addTitle")}</FanAction>;
+
+  const body = <div className={styles.post} data-my-post={post.state}>
+    <div className={styles.postHead}><PostLine post={post} locale={locale} /></div>
+    {hidden?.postId === post.id && <div className={styles.undo} role="status">
+      <FanText role="meta">{t("hidden")} · {hidden.item.name}</FanText>
+      <FanAction variant="neutral" size="sm" loading={busy === "undo"} onClick={() => void act("undo", hidden.item, post.id)}>{t("undo")}</FanAction>
+    </div>}
+    {post.items.length === 0 && <FanState kind="empty" title={t("itemNone")} />}
+    {confirmed.length > 0 && <ul className={styles.rows}>{confirmed.map(entry => <ItemLine key={entry.id} item={entry} locale={locale} name={name} onEdit={() => edit(entry)} />)}</ul>}
+    {item && <section className={styles.check} aria-label={item.name} data-my-check={item.id}>
+      <div className={styles.kindRow}>
+        <FanText role="label">{items(kindTitle[item.category])}</FanText>
+        {waiting.length > 1 && <span className={styles.stepper}>
+          <FanIconButton aria-label={items("prevItem")} aria-disabled={index === 0} onClick={() => setAt(Math.max(index - 1, 0))}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>
+          <FanText role="label" aria-live="polite">{index + 1}/{waiting.length}</FanText>
+          <FanIconButton aria-label={items("nextItem")} aria-disabled={index === waiting.length - 1} onClick={() => setAt(Math.min(index + 1, waiting.length - 1))}><FanIcon icon={ChevronRight} size={20} /></FanIconButton>
+        </span>}
+      </div>
+      <div className={styles.itemTop}>{thumb(item, 96)}<ItemFacts item={item} locale={locale}><ItemSource item={item} locale={locale} creatorName={name} /></ItemFacts></div>
+      <ItemDetails item={item} locale={locale} />
+      {/* A note someone else wrote would show as the creator's, so they read it in the form first. */}
+      <FanAction variant="primary" fullWidth loading={busy === "confirm"} disabled={busy !== null} onClick={() => item.comment ? edit(item) : void act("confirm", item, post.id)}>{t("confirm")}</FanAction>
+      <div className={styles.answers}>
+        <FanAction variant="neutral" disabled={busy !== null} onClick={() => edit(item)}>{t("editTitle")}</FanAction>
+        <FanAction variant="neutral" loading={busy === "hide"} disabled={busy !== null} onClick={() => void act("hide", item, post.id)}>{t("reject")}</FanAction>
+      </div>
+    </section>}
+    {!item && post.items.length > 0 && addAction("neutral")}
+  </div>;
+
+  return <Sheet onClose={onClose} locale={locale} parts={{
+    title: t("checkTitle"), body, onBack: () => { setAt(0); setHidden(null); setView({ kind: "list" }); },
+    footer: item ? addAction("text") : undefined,
+    primary: post.items.length === 0 ? { label: t("addTitle"), onClick: add }
+      : !item ? { label: t("nextPost"), onClick: () => { setHidden(null); setAt(0); setKept(next ?? null); setView(next ? { kind: "post", postId: next.id } : { kind: "list" }); } } : undefined,
+  }} />;
+}

@@ -160,12 +160,12 @@ export class NoticeRepository {
     return data;
   }
 
-  async saveItems(admin: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[], withSource = false) {
+  async saveItems(admin: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[], withSource = false, loaded?: readonly unknown[]) {
     if (admin.role === "viewer") throw new NoticeRepositoryError("viewer is read-only");
     const { data, error } = await this.db.rpc("save_notice_items", {
       ...(withSource ? { p_with_source: true } : {}),
       p_actor_app_user_id: admin.appUserId, p_actor_admin_allowlist_id: admin.allowlistId, p_correlation_id: correlationId,
-      p_celebrity_id: celebrityId, p_notice_id: noticeId, p_items: items,
+      p_celebrity_id: celebrityId, p_notice_id: noticeId, p_items: items, ...(loaded ? { p_loaded: loaded } : {}),
     });
     if (error) throw new NoticeRepositoryError(error.message);
     return data;
