@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { showSourceCovers, SOURCE_COVER_NODE, SOURCE_LINK_NODE } from "../../components/notice/source-cover";
 import { noticeThumbnail } from "../../features/fan-posts/domain/post-thumbnail";
+import addressLines from "../__fixtures__/source-address-lines.json";
 import { attachSourceCovers } from "./source-cover";
 
 vi.mock("server-only", () => ({}));
@@ -13,6 +14,15 @@ const caption = { type: "paragraph", content: [{ type: "text", text: "انتو �
 const doc = (...content: Record<string, unknown>[]) => ({ type: "doc", content });
 
 describe("attachSourceCovers", () => {
+  // The same table is read by supabase/tests/source_address_line.sql: `source_address_line` decides which 일상 posts are cards and how many
+  // there are, and this reader draws the cover on the post's own page. A line one of them takes and the other does not is a post counted
+  // without a cover to show, or a cover shown on a post that is not counted.
+  it.each(addressLines)("reads the address of the line as PostgreSQL does: $name", async ({ node, href }) => {
+    const rpc = vi.fn(async () => ({}));
+    await attachSourceCovers([doc(node)], rpc);
+    expect(rpc.mock.calls.map(([, args]) => (args as { p_hrefs: string[] }).p_hrefs)).toEqual(href ? [[href]] : []);
+  });
+
   it("adds the mirrored cover to the post's address line with one read for every body", async () => {
     const rpc = vi.fn(async () => ({ [reel]: `${stored}?variant=thumbnail` }));
     const other = doc(caption, line("https://news.example/a"));

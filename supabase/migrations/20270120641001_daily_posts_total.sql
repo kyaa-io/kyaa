@@ -3,24 +3,42 @@
 begin;
 set local lock_timeout='5s';
 
+-- The address of a paragraph that is only an Instagram or TikTok post address, read the way the web reads it (`bareLinkLine`, then
+-- `sourcePlatform`): every child is text, the text without the space around it is one such address, `www.` may stand for `https://www.`, and
+-- no link in it opens another address. Null for any other line. supabase/tests/source_address_line.sql and
+-- apps/web/server/notice/source-cover.test.ts hold both readers to one table of lines.
+create function public.source_address_line(p_paragraph jsonb) returns text language sql immutable set search_path='' as $$
+  with children as (
+    select child, n from jsonb_array_elements(case when p_paragraph->>'type' = 'paragraph' and jsonb_typeof(p_paragraph->'content') = 'array'
+      then p_paragraph->'content' end) with ordinality as children(child, n)
+  ), line as (
+    -- The characters are the ones String.prototype.trim takes away.
+    select btrim(string_agg(coalesce(child->>'text', ''), '' order by n),
+        E'\t\n\x0B\f\r \u00A0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF') as written,
+      coalesce(bool_and(coalesce(child->>'type' = 'text', false)), false) as only_text
+    from children
+  ), address as (
+    select written, case when written ~* '^www\.' then 'https://' || written else written end as href from line where only_text
+  )
+  select href from address
+  where href ~ '^https://(www\.)?(instagram\.com/([A-Za-z0-9._]{1,30}/)?(p|reel)/[A-Za-z0-9_-]+|tiktok\.com/@[A-Za-z0-9_.]+/video/[0-9]+)/?$'
+    and not exists (select from children
+      cross join jsonb_array_elements(case when jsonb_typeof(child->'marks') = 'array' then child->'marks' end) as marks(mark)
+      where mark->>'type' = 'link' and coalesce(mark->'attrs'->>'href', '') not in (href, written))
+$$;
+revoke all on function public.source_address_line(jsonb) from public, anon, authenticated, service_role;
+
 -- The picture of a post's card, or null when the post has none and so is not a card. This is the only place that decides it: the server
 -- draws every row it is given. The first photo of the body; else the mirrored cover (`read_public_video_thumbnails`) of the first top-level
--- line that is only an Instagram or TikTok post address. A line whose link opens another address is a labelled link, not an address line.
+-- address line that has one, among the first 100 addresses as `attachSourceCovers` reads them for the post's own page.
 create function public.daily_post_picture(p_body jsonb) returns jsonb language sql stable security definer set search_path='' as $$
   with photo as (
     select jsonb_path_query_first(p_body, 'strict $.** ? (@.type == "image" && @.attrs.src.type() == "string")')->'attrs' as attrs
-  ), lines as (
-    select paragraph->'content' as content, at,
-      (select regexp_replace(string_agg(child->>'text', '' order by n), '^\s+|\s+$', '', 'g')
-        from jsonb_array_elements(paragraph->'content') with ordinality as children(child, n)) as href
-    from jsonb_array_elements(p_body->'content') with ordinality as paragraphs(paragraph, at)
-    where paragraph->>'type' = 'paragraph' and not jsonb_path_exists(paragraph, '$.content[*] ? (@.type != "text")')
   ), addresses as (
     -- Each address once, where it first stands, so the limit counts addresses.
-    select href, min(at) as at from lines
-    where href ~ '^https://(www\.)?(instagram\.com/([A-Za-z0-9._]{1,30}/)?(p|reel)/[A-Za-z0-9_-]+|tiktok\.com/@[A-Za-z0-9_.]+/video/[0-9]+)/?$'
-      and jsonb_path_query_array(content, '$[*].marks[*] ? (@.type == "link").attrs.href') <@ jsonb_build_array(href)
-    group by href order by min(at) limit 100
+    select href, min(at) as at
+    from (select public.source_address_line(paragraph) as href, at from jsonb_array_elements(p_body->'content') with ordinality as paragraphs(paragraph, at)) lines
+    where href is not null group by href order by min(at) limit 100
   ), covers as (
     select public.read_public_video_thumbnails(array(select href from addresses)) as by_href where (select attrs from photo) is null
   ), cover as (
