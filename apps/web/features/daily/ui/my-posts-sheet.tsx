@@ -9,7 +9,7 @@ import { FanItemThumb, FanListRow } from "@/components/fan-ui/fan-item-row";
 import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { FanState } from "@/components/fan-ui/fan-state";
 import { FanText } from "@/components/fan-ui/fan-text";
-import { showFanToast } from "@/components/fan-ui/fan-toast";
+import { closeFanToast, showFanToast } from "@/components/fan-ui/fan-toast";
 import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { GroupRequestError } from "@/features/groups/ui/use-group-resource";
 import { dailyCategoryOrder, itemPhotoSrc } from "@/features/post-items/domain/post-items";
@@ -116,7 +116,11 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
       await mine.reload();
       setAt(0);
       // Long enough to read and reach: this is the one way back to a hidden item.
-      if (action === "hide") showFanToast({ title: t("hidden"), duration: 8000, action: { label: t("undo"), onClick: () => void act("undo", result.item, postId) } });
+      if (action === "hide") {
+        const id = showFanToast({ title: t("hidden"), duration: 8000, action: { label: t("undo"), onClick: () => { closeFanToast(id); void act("undo", result.item, postId); } } });
+      }
+      // An earlier failure may still be offering the same undo.
+      if (action === "undo") closeFanToast();
     } catch (error) {
       // Nothing typed to keep: show the newest values.
       const stale = error instanceof GroupRequestError && (error.status === 409 || error.status === 404);
