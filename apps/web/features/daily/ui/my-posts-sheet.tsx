@@ -1,7 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
-import { FanSheet, type FanDialogPrimary } from "@/components/fan-ui/fan-dialog";
+import { FanSheet, type FanDialogPrimary, type FanSheetProps } from "@/components/fan-ui/fan-dialog";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
 import { ChevronLeft, ChevronRight, Plus, ArrowLeft } from "@/components/fan-ui/fan-icons";
@@ -65,13 +65,20 @@ function ItemDetails({ item, locale }: { item: MyItem; locale: AppLocale }) {
 }
 
 type View = { kind: "list" } | { kind: "post"; postId: string } | { kind: "form"; postId: string; target: ItemFormTarget };
-type SheetParts = { title: string; body: ReactNode; primary?: FanDialogPrimary; footer?: ReactNode; onBack?: () => void };
+type SheetParts = { title: string; body: ReactNode; primary?: FanDialogPrimary; footer?: ReactNode; onBack?: () => void; figmaNodes: FanSheetProps["figmaNodes"] };
+
+/** The sheet frames of the design (390 · 1440) for the list, one post and the edit form. */
+const sheetNodes = {
+  list: { handle: "141:1286", head: "141:1288 141:2109", body: "141:1294 141:2115" },
+  post: { handle: "141:3713", head: "141:3715 141:4168", body: "141:3725 141:4178", footer: "141:3761 141:4214" },
+  form: { handle: "141:5185", head: "141:5187 141:5637", body: "141:5197 141:5647", footer: "141:5232 141:5682" },
+} as const;
 
 function Sheet({ onClose, locale, parts }: { onClose: () => void; locale: AppLocale; parts: SheetParts }) {
   const items = postItemCopy(locale);
   return <FanSheet open onOpenChange={next => { if (!next) onClose(); }} closeLabel={items("close")} className={styles.sheet}
     title={parts.onBack ? <span className={styles.backTitle}><FanIconButton aria-label={items("backToList")} onClick={parts.onBack}><FanIcon icon={ArrowLeft} size={20} /></FanIconButton>{parts.title}</span> : parts.title}
-    primary={parts.primary} footerStart={parts.footer || undefined}>
+    primary={parts.primary} footerStart={parts.footer || undefined} figmaNodes={parts.figmaNodes}>
     <div data-my-posts="">{parts.body}</div>
   </FanSheet>;
 }
@@ -79,7 +86,7 @@ function Sheet({ onClose, locale, parts }: { onClose: () => void; locale: AppLoc
 function FormSheet({ mine, locale, target, onClose, onDone }: { mine: MyPostsState; locale: AppLocale; target: ItemFormTarget; onClose: () => void; onDone: () => void }) {
   const t = dailyCopy(locale);
   const form = useItemForm({ target, mine, locale, onSaved: onDone });
-  return <Sheet onClose={onClose} locale={locale} parts={{ title: t(form.adding ? "addTitle" : "editTitle"), body: form.body, primary: form.primary,
+  return <Sheet onClose={onClose} locale={locale} parts={{ figmaNodes: sheetNodes.form, title: t(form.adding ? "addTitle" : "editTitle"), body: form.body, primary: form.primary,
     footer: form.error && <FanText role="meta" as="p" className={styles.error} aria-live="assertive">{form.error}</FanText>,
     onBack: () => { if (!form.back()) onDone(); } }} />;
 }
@@ -129,7 +136,7 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
             <PostLine post={entry} locale={locale} withKinds />
           </FanListRow></li>)}</ul>}
       </div>;
-    return <Sheet onClose={onClose} locale={locale} parts={{ title: t("mineTitle"), body }} />;
+    return <Sheet onClose={onClose} locale={locale} parts={{ figmaNodes: sheetNodes.list, title: t("mineTitle"), body }} />;
   }
 
   const waiting = post.items.filter(item => !item.verifiedByCreator), confirmed = post.items.filter(item => item.verifiedByCreator);
@@ -166,7 +173,7 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
   </div>;
 
   return <Sheet onClose={onClose} locale={locale} parts={{
-    title: t("checkTitle"), body, onBack: () => { setAt(0); setView({ kind: "list" }); },
+    figmaNodes: sheetNodes.post, title: t("checkTitle"), body, onBack: () => { setAt(0); setView({ kind: "list" }); },
     footer: item ? <div className={styles.footerAdd} data-figma-node="141:3762 141:4215">{addAction("text")}</div> : undefined,
     primary: post.items.length === 0 ? { label: t("addTitle"), onClick: add }
       : !item ? { label: t("nextPost"), onClick: () => { setAt(0); setKept(next ?? null); setView(next ? { kind: "post", postId: next.id } : { kind: "list" }); } } : undefined,
