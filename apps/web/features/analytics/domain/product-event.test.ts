@@ -29,7 +29,7 @@ describe("ProductEventV1", () => {
     expect(PRODUCT_EVENT_NAMES).toContain("ticket_debited");
     expect(PRODUCT_EVENT_NAMES).toContain("outbound_link_click");
     expect(PRODUCT_EVENT_NAMES).toContain("ad_impression");
-    expect(PRODUCT_EVENT_NAMES).toHaveLength(34);
+    expect(PRODUCT_EVENT_NAMES).toHaveLength(35);
     expect(productEventV1Schema.parse(base)).toEqual(base);
   });
 
@@ -57,13 +57,25 @@ describe("ProductEventV1", () => {
       "browser_handoff",
       "benefit_page_view",
       "signup_guide_view", "signup_guide_cta", "login_started", "login_result",
-      "page_view", "share_completed", "chemi_result_next",
+      "page_view", "share_completed", "chemi_result_next", "creator_first_action_cta",
     ]);
     for (const eventName of PRODUCT_EVENT_NAMES.filter(
       (name) => !CLIENT_PRODUCT_EVENT_NAMES.includes(name as (typeof CLIENT_PRODUCT_EVENT_NAMES)[number]),
     )) {
       expect(clientProductEventV1Schema.safeParse({ ...client, eventName }).success).toBe(false);
     }
+  });
+
+  it("accepts the large like of a first SNS visit with the arrival fields only", () => {
+    const event = (properties: Record<string, unknown>, extra: Record<string, unknown> = {}) => productEventV1Schema.safeParse({
+      ...base, eventName: "creator_first_action_cta", source: "web.creator_first_action", celebrityId: null, liveEventId: null, missionId: null,
+      benefitId: null, idempotencyKey: "creator-first:11111111-1111-4111-8111-111111111111", properties, ...extra,
+    }).success;
+    const arrival = { channel: "social", landing: "creator", browser: "instagram", os: "ios" };
+    expect(event(arrival)).toBe(true);
+    expect(event({ ...arrival, slug: "elina" })).toBe(false);
+    expect(event({ channel: "social" })).toBe(false);
+    expect(event(arrival, { celebrityId: "11111111-1111-4111-8111-111111111111" })).toBe(false);
   });
 
   it("accepts the three steps of the chemi result list and nothing else", () => {

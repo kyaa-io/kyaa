@@ -27,6 +27,7 @@ describe("AuthIntentLink", () => {
     Object.assign(session, { ready: true, pending: false, ownerId: null, generation: 0 });
     takeOverlayTrigger();
     sessionStorage.clear();
+    localStorage.clear();
     vi.spyOn(globalThis.crypto, "randomUUID").mockReturnValue("11111111-1111-4111-8111-111111111111");
   });
 
@@ -104,6 +105,40 @@ describe("AuthIntentLink", () => {
       actionType: "SUBMIT_FAN_CODE",
       targetId: "kara-live",
     });
+    // A press in this tab keeps its intent in this tab only.
+    expect(localStorage).toHaveLength(0);
+  });
+
+  it.each([
+    ["Cmd", (link: HTMLElement) => fireEvent.click(link, { metaKey: true })],
+    ["Ctrl", (link: HTMLElement) => fireEvent.click(link, { ctrlKey: true })],
+    ["middle-button", (link: HTMLElement) => fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }))],
+  ])("leaves the intent its address names for the tab a %s press opens", (_name, press) => {
+    render(<AuthIntentLink locale="ko" input={input} resumesInNewTab>팬 인증하기</AuthIntentLink>);
+    const link = screen.getByRole("link", { name: "팬 인증하기" });
+    expect(link.getAttribute("href")).toContain("returnTo=%2Fc%2Fkara%2Fverify%3Ftab%3Dhome%26locale%3Dko%26authIntent%3D");
+    expect(press(link)).toBe(true);
+    expect(push).not.toHaveBeenCalled();
+    expect(sessionStorage).toHaveLength(0);
+    expect(localStorage).toHaveLength(1);
+    const key = localStorage.key(0)!;
+    const left = JSON.parse(localStorage.getItem(key)!) as { id: string };
+    expect(key).toBe(`byus:auth-intent:new-tab:v2:${left.id}`);
+    expect(left).toMatchObject({ actionType: "START_FAN_VERIFICATION", targetId: "kara" });
+    expect(new URL(link.getAttribute("href")!, "https://byus.local").searchParams.get("authIntent")).toBe(left.id);
+  });
+
+  it("leaves nothing for a new tab from a right-button press, a download, a signed-in member, or a link that does not resume there", () => {
+    render(<AuthIntentLink locale="ko" input={input}>로그인</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "로그인" }), { metaKey: true });
+    const view = render(<AuthIntentLink locale="ko" input={input} resumesInNewTab>팬 인증하기</AuthIntentLink>);
+    const link = screen.getByRole("link", { name: "팬 인증하기" });
+    fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 2 }));
+    fireEvent.click(link, { altKey: true });
+    authenticated = true;
+    view.rerender(<AuthIntentLink locale="ko" input={input} resumesInNewTab>팬 인증하기</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "팬 인증하기" }), { metaKey: true });
+    expect(localStorage).toHaveLength(0);
   });
 
   it("provides a native login link while Privy initializes without a known owner", () => {
@@ -192,5 +227,62 @@ describe("AuthIntentLink", () => {
     expect(link).toHaveAccessibleDescription(
       "LIVE를 예약하려면 먼저 로그인해 주세요.",
     );
+  });
+
+  it("reports a press only when it starts the sign-in trip", () => {
+    const onBegin = vi.fn();
+    const view = render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    session.ready = false;
+    view.rerender(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "좋아요" }));
+    expect(onBegin).not.toHaveBeenCalled();
+    session.ready = true;
+    view.rerender(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "좋아요" }));
+    fireEvent.click(screen.getByRole("link", { name: "좋아요" }));
+    expect(onBegin).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["Cmd", { metaKey: true }],
+    ["Ctrl", { ctrlKey: true }],
+    ["Shift", { shiftKey: true }],
+  ])("reports a %s press that the browser opens in a new tab or window", (_name, keys) => {
+    const onBegin = vi.fn();
+    render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    // `true`: the link leaves the browser's own new-tab opening alone.
+    expect(fireEvent.click(screen.getByRole("link", { name: "좋아요" }), keys)).toBe(true);
+    expect(onBegin).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("reports a middle-button press but not a right-button press or a download", () => {
+    const onBegin = vi.fn();
+    render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    const link = screen.getByRole("link", { name: "좋아요" });
+    fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 2 }));
+    fireEvent.click(link, { altKey: true });
+    expect(onBegin).not.toHaveBeenCalled();
+    fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }));
+    expect(onBegin).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not report new-tab presses while the session is still being checked", () => {
+    const onBegin = vi.fn();
+    session.ready = false;
+    render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    const link = screen.getByRole("link", { name: "좋아요" });
+    fireEvent.click(link, { metaKey: true });
+    fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }));
+    expect(onBegin).not.toHaveBeenCalled();
+  });
+
+  it("reports a press that follows the plain sign-in address before sign-in has loaded", () => {
+    ready = false;
+    const onBegin = vi.fn();
+    render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "좋아요" }));
+    expect(onBegin).toHaveBeenCalledTimes(1);
   });
 });

@@ -56,7 +56,7 @@ type FanActionProps = Readonly<{
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
   helperText?: ReactNode;
-  /** 시안 노드 표시(`data-figma-node`). 버튼에만 단다. */
+  /** 시안 노드 표시(`data-figma-node`). 버튼과 링크 모두에 단다. */
   figmaNode?: string;
 }> & (
   | Readonly<{
@@ -123,6 +123,7 @@ export function FanAction({
       "aria-label": ariaLabel,
       "aria-describedby": describedBy,
       "data-source-part": sourcePart,
+      "data-figma-node": figmaNode,
       "data-fan-action": "",
       "data-fan-action-emphasis": variant === "primary" ? "primary" : undefined,
       "data-has-leading": leadingIcon ? "true" : undefined,

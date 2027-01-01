@@ -3,6 +3,8 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import {
+  ACQUISITION_ENTRY_EVALUATED_KEY as ENTRY_EVALUATED_KEY,
+  ACQUISITION_TOUCH_STORAGE_KEY as STORAGE_KEY,
   entryLanding,
   acquisitionTouchSchema,
   classifyAcquisitionChannel,
@@ -11,9 +13,6 @@ import {
 } from "../domain/acquisition-attribution";
 import { captureSignupSource } from "../domain/signup-source";
 import { recordProductEventV1 } from "./product-event-client";
-
-const STORAGE_KEY = "byus.acquisition.session.v1";
-const ENTRY_EVALUATED_KEY = "byus.acquisition.entry-evaluated.v1";
 
 export function storeTouch(touch: AcquisitionTouch): void {
   window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(acquisitionTouchSchema.parse(touch)));

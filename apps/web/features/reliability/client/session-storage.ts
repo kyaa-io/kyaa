@@ -47,3 +47,15 @@ const navigationStorage = createSessionStorage(() => typeof window === "undefine
 export function getSessionStorage(): SessionStorageAccess {
   return navigationStorage;
 }
+
+const browserStorage = createSessionStorage(() => typeof window === "undefined" ? null : window.localStorage);
+
+/** Shared by every tab of this browser. Only for handing a navigation intent to a tab opened from a link. */
+export function getCrossTabStorage(): SessionStorageAccess {
+  return browserStorage;
+}
+
+/** Every key the shared storage holds now, for clearing out what has expired. Empty when the storage is blocked. */
+export function crossTabStorageKeys(): string[] {
+  try { return Object.keys(window.localStorage); } catch { return []; }
+}

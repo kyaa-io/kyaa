@@ -55,9 +55,11 @@ import {groupsCopy} from './copy';
 import {groupHomeCopy,fanStories} from './home-copy';
 import {BannerSlot} from '@/components/banner-slot/banner-slot';
 import {EventLikeCard} from '@/features/reaction/ui/event-like-card';
+import {ReactionAction} from '@/features/reaction/ui/reaction-action';
 import {CreatorCommerceHome,CreatorLiveSlot} from '@/features/commerce/ui/creator-commerce-home';
 import styles from './groups.module.css';
 import homeStyles from './creator-group-home.module.css';
+import { creatorPageFigma } from './creator-page-figma';
 // 브랜드 페이지에만 있는 행사 칸. 그 안의 게시판 글 렌더러(Tiptap)를 팬페이지 홈 묶음에 넣지 않는다.
 const GroupBrandHomeEvent=dynamic(()=>import('./group-home-panels').then(module=>module.GroupBrandHomeEvent));
 const parse=(v:unknown)=>feedPageSchema.parse(v);
@@ -110,10 +112,16 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
  const composeHref=String(boardHref(celebrity.slug,locale,{source:'fans',compose:true}));
  const writeHref:string=frame&&frame.ready&&!frame.authenticated?fanLoginHref(locale,composeHref):composeHref;
  const filters:FanTabItem[]=(['all','notice','fans'] as const).map(value=>({key:value,label:value==='all'?t.all:value==='notice'?b.notice:b.free,onSelect:()=>{setPage(1);setFilter(value);}}));
- const shortcuts = <nav className={`${styles.creatorShortcuts} ${homeStyles.shortcutRow}`} aria-label={c.activity} data-figma-node={kpex?'28:880 28:555':undefined} data-kpex={kpex||undefined}><CheckinCorner locale={locale}><FanAction href={`/my/wallet?view=attendance&locale=${locale}`} onClick={event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;event.preventDefault();attendanceTrigger.current=event.currentTarget;setAttendanceOpen(true);}} leadingIcon={<span className={styles.shortcutStamp} data-art="stamp"/>}>{kpex?dukjilText(locale,'dukjilTileAttendance'):c.stamps}</FanAction></CheckinCorner><FanAction href={passportHref} leadingIcon={<BookOpen/>}>{w.passport}</FanAction></nav>;
- const aside=<CreatorGroupHomeAside shortcuts={!compact && (!brand || wave) ? shortcuts : undefined} minimal={wave} celebrity={celebrity} schedule={schedule} slug={celebrity.slug} locale={locale} passportId={passportId} owned={owned}/>;
+ const shortcuts = <nav className={`${styles.creatorShortcuts} ${homeStyles.shortcutRow}`} aria-label={c.activity} data-figma-node={kpex?'28:880 28:555':undefined} data-kpex={kpex||undefined}><CheckinCorner locale={locale} figmaNode={creatorPageFigma.attendancePoints}><FanAction figmaNode={creatorPageFigma.attendance} href={`/my/wallet?view=attendance&locale=${locale}`} onClick={event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;event.preventDefault();attendanceTrigger.current=event.currentTarget;setAttendanceOpen(true);}} leadingIcon={<span className={styles.shortcutStamp} data-art="stamp"/>}>{kpex?dukjilText(locale,'dukjilTileAttendance'):c.stamps}</FanAction></CheckinCorner><FanAction figmaNode={creatorPageFigma.passport} href={passportHref} leadingIcon={<BookOpen/>}>{w.passport}</FanAction></nav>;
+ // 첫 행동 하나: 390은 출석·패스포트 줄 바로 위, 1440은 오른쪽 칸 맨 위(Figma 65:884 · 65:1109).
+ // 서버 HTML 은 폭을 모른다. 폭을 알기 전에는 본문 칸과 오른쪽 칸에 둘 다 두고 CSS 가 폭에 맞는 하나만 보인다(첫 그림부터 제자리). 폭을 안 뒤에는 하나만 남는다.
+ const firstLike = (narrow:boolean) => frame?.firstLike && frame.firstLike !== 'no' && compactKnown !== !narrow ? <div className={`${homeStyles.firstLike} ${narrow ? homeStyles.firstLikeNarrow : ''}`} data-first-like={frame.firstLike}><ReactionAction figmaNode="65:884 65:1109 65:1946 65:2228" slug={celebrity.slug} locale={locale} variant="event" firstVisit/></div> : null;
+ // 큰 좋아요가 있는 홈의 글쓰기는 회색(높이 44), 없으면 분홍(48)이다. 서버 HTML·하이드레이션 동안은 둘 다 두고 첫 그림 전 표식이 하나만 보인다.
+ const writeAction=(variant:'primary'|'secondary')=><FanAction href={writeHref} variant={variant} trailingIcon={<Pencil/>}>{m.write}</FanAction>;
+ const aside=<CreatorGroupHomeAside shortcuts={!compact && (!brand || wave) ? <>{firstLike(false)}{shortcuts}</> : undefined} minimal={wave} celebrity={celebrity} schedule={schedule} slug={celebrity.slug} locale={locale} passportId={passportId} owned={owned}/>;
  // KPEX: the rail is the only child of the benefits screen's side column (.pSide), so that column's sticky rule holds it under the header (group-benefits.module.css .pSide:has(> :only-child)).
  return <DukjilProvider slug={celebrity.slug} locale={locale}><div className={styles.creatorHomeLayout} data-wave-brand={wave||undefined}><div className={`${styles.creatorHomeMain} ${homeStyles.main}`} data-kpex={kpex||undefined}>
+  {firstLike(true)}
   {kpex&&<><KpexBanner locale={locale}/><KpexBrands locale={locale}/>{compact&&<KpexTicketAlert locale={locale}/>}<KpexCategories locale={locale}/></>}
   {celebrity.slug===WAVE_FANPAGE_SLUG&&<WaveMeetingsSection locale={locale} now={Date.now()}/>}
   <CreatorLiveSlot slug={celebrity.slug} locale={locale}/>
@@ -123,15 +131,15 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   <BrandShopPreview slug={celebrity.slug} name={celebrity.name} locale={locale}/>
   {!brand&&<BannerSlot slot='fanpage_below_gallery' locale={locale}/>}
   <CreatorCommerceHome slug={celebrity.slug} locale={locale}/>
-  {participantsOnly(<section className={homeStyles.stories} data-figma-node={kpex?'28:997 28:486':undefined}>
+  {participantsOnly(<section className={homeStyles.stories} data-figma-node={kpex?'28:997 28:486':creatorPageFigma.stories}>
    <header className={homeStyles.storiesHeader}><FanHeading>{fanStories[locale]}</FanHeading><FanSectionLink href={returnTo}>{viewAllText(locale)}</FanSectionLink></header>
-   <div className={homeStyles.toolbar}><FanTabs variant='chip' label={fanStories[locale]} current={filter} items={filters}/><EarnBadgeCorner action='post' locale={locale}><FanAction href={writeHref} variant={kpex?'secondary':'primary'} trailingIcon={<Pencil/>}>{m.write}</FanAction></EarnBadgeCorner></div>
+   <div className={homeStyles.toolbar}><FanTabs variant='chip' label={fanStories[locale]} current={filter} items={filters}/><EarnBadgeCorner action='post' locale={locale}>{!kpex&&frame?.firstLike==='pending'?<><span className={homeStyles.writeUnlessFirstLike}>{writeAction('primary')}</span><span className={homeStyles.writeIfFirstLike}>{writeAction('secondary')}</span></>:writeAction(kpex||frame?.firstLike==='yes'?'secondary':'primary')}</EarnBadgeCorner></div>
    {feed?<>{feed.items.length?postRows(feed.items):<FanState inline compact kind='empty' title={noPostsText(locale)}/>}</>:failed?<FanState inline compact kind='error' title={t.error} actions={<FanAction variant='text' onClick={()=>lanes.forEach(lane=>lane.retry())}>{t.retry}</FanAction>}/>:officialFirst?<>{postRows(officialFirst)}<FanSkeletonRows rows={5} variant='post'/></>:<FanSkeletonRows rows={5} variant='post'/>}
    {pageCount!==null&&(kpex?pageCount>1:Boolean(feed?.items.length)||page>1||pageCount>1)&&<FanPagination page={page} pageCount={pageCount} onPage={setPage} locale={locale} label={t.more}/>}
    {!kpex&&<CreatorBoardFooter searchLabel={t.search} onSearch={value=>{setPage(1);setSearch(value.normalize('NFC'));}}/>}
   </section>)}
   {!brand&&<BannerSlot slot='fanpage_second' locale={locale}/>}
-  <div className={styles.mobileParticipation}>{compact&&<>{!kpex&&<JjinfanGauge slug={celebrity.slug} locale={locale}/>}<FanMissions preview={3} locale={locale} slug={celebrity.slug} title={locale==='ko'?'팬 활동':t.activities} passportHref={passportHref} proofHref={proofHref} onAttendance={trigger=>{attendanceTrigger.current=trigger;setAttendanceOpen(true);}}/></>}{!wave&&(kpex?<KpexRailGroup><KpexScheduleCard locale={locale}/></KpexRailGroup>:<CreatorScheduleCard celebrity={celebrity} locale={locale} schedule={schedule}/>)}</div>
+  <div className={styles.mobileParticipation}>{compact&&<>{!kpex&&<JjinfanGauge slug={celebrity.slug} locale={locale}/>}<FanMissions preview={3} moreFigmaNode="69:1826" locale={locale} slug={celebrity.slug} title={locale==='ko'?'팬 활동':t.activities} passportHref={passportHref} proofHref={proofHref} onAttendance={trigger=>{attendanceTrigger.current=trigger;setAttendanceOpen(true);}}/></>}{!wave&&(kpex?<KpexRailGroup><KpexScheduleCard locale={locale}/></KpexRailGroup>:<CreatorScheduleCard celebrity={celebrity} locale={locale} schedule={schedule}/>)}</div>
   {(compact || (brand && !wave)) && shortcuts}
  </div>{attendanceOpen&&<CreatorAttendanceEntry slug={celebrity.slug} pageName={celebrity.name} locale={locale} reviewHref={`/c/${encodeURIComponent(celebrity.slug)}/verify?locale=${locale}`} onClose={()=>{setAttendanceOpen(false);requestAnimationFrame(()=>attendanceTrigger.current?.focus());}}/>}{kpex?<div className={`${benefitStyles.pSide} ${styles.creatorHomeSide}`}>{aside}</div>:aside}</div></DukjilProvider>;
 }

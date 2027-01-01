@@ -1,7 +1,7 @@
 import { creatorSlugFromHomePath } from "@/features/creator/domain/creator-navigation";
 import { z } from "zod";
 
-export const loginEntryActionSchema = z.enum(["daily_checkin", "cheer", "passport_share", "other"]);
+export const loginEntryActionSchema = z.enum(["daily_checkin", "cheer", "passport_share", "reaction", "other"]);
 export type LoginEntryAction = z.infer<typeof loginEntryActionSchema>;
 
 /** Classify the existing local return target; never retain or emit its value. */
@@ -9,6 +9,8 @@ export function classifyLoginEntryAction(href: string): LoginEntryAction {
   try {
     const login = new URL(href);
     if (login.pathname !== "/login") return "other";
+    // A like that waits for sign-in (AuthIntentLink CREATE_REACTION) says so in the sign-in address.
+    if (login.searchParams.get("intent") === "reaction") return "reaction";
     const raw = login.searchParams.get("returnTo");
     if (!raw?.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "other";
     const target = new URL(raw, login.origin);
