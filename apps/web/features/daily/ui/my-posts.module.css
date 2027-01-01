@@ -45,7 +45,7 @@
 .centered.centered [data-fan-action] { align-self: center; }
 .input, .textarea { box-sizing: border-box; width: 100%; padding-inline: var(--space-4); border: 1px solid var(--color-muted); background: var(--color-surface); color: var(--color-ink); font: inherit; }
 .input { height: 48px; border-radius: var(--radius-pill); }
-.textarea { /* design-lint-disable N35 -- 입력 칸 */ min-height: 80px; padding-block: var(--space-3); border-radius: var(--radius-card); resize: vertical; }
+.textarea { /* design-lint-disable N35 -- 입력 칸 */ min-height: 80px; padding-block: var(--space-3); border-radius: var(--radius-media); resize: vertical; }
 .input:focus-visible, .textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .input[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--color-error); }
 .error { margin: 0; color: var(--color-error); }
