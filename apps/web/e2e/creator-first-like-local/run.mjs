@@ -309,7 +309,8 @@ if (savePairs.length) await row(17, '큰 좋아요 → 로그인 → 좋아요 1
 const twoTabs = process.env.FIRST_LIKE_TWO_TABS?.split(':');
 if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 → A 복귀 저장 1건(B 기록 남음·B 탭은 로그인 화면) → 그 뒤 B 복귀 저장 1건(B 기록 없음)', async () => {
   const [account, slugA, slugB] = twoTabs;
-  const context = await visitor();
+  // 서비스 워커가 화면 이동을 대신 받으면 아래에서 B 의 이동을 붙잡지 못한다.
+  const context = await visitor({serviceWorkers: 'block'});
   const tabs = [];
   const returnB = {asked: undefined};
   returnB.gate = new Promise((open) => { returnB.open = open; });
