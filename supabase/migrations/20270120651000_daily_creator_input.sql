@@ -120,6 +120,10 @@ begin
     returning * into v_new;
   else
     select * into v_old from public.notice_items where id = p_item_id and notice_id = v_notice for update;
+    -- Sent again after a lost answer: the item is already as asked, and a hide must still hand back the row its undo names.
+    if found and ((p_action = 'hide' and not v_old.is_public) or (p_action = 'undo' and v_old.is_public)) then
+      return public.my_daily_item_json(v_old);
+    end if;
     if not found or (p_action <> 'undo' and not v_old.is_public) then raise exception 'DAILY_MINE_NOT_FOUND' using errcode = 'P0002'; end if;
     if v_old.updated_at is distinct from p_updated_at then raise exception 'DAILY_MINE_STALE' using errcode = 'P0001'; end if;
     if p_action = 'confirm' then
@@ -134,7 +138,7 @@ begin
         where id = p_item_id returning * into v_new;
     elsif p_action = 'undo' then
       -- Only straight back from this creator's own 'hide': the newest revision that changed the row.
-      if v_old.is_public or not coalesce((
+      if not coalesce((
         select r.changed_by_kind = 'creator' and (b.value->>'isPublic')::boolean and not (a.value->>'isPublic')::boolean
         from public.notice_item_revisions r
         cross join lateral (select value from jsonb_array_elements(r.before_items) where value->>'id' = p_item_id::text) b

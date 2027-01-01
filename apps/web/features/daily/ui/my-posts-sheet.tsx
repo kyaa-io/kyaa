@@ -121,7 +121,9 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
       // Nothing typed to keep: show the newest values.
       const stale = error instanceof GroupRequestError && (error.status === 409 || error.status === 404);
       if (stale) await mine.reload();
-      showFanToast({ title: t(stale ? "changedElsewhere" : "saveFailed"), tone: "error" });
+      // A hidden item is no longer on screen, so an undo that failed is offered again.
+      const again = action === "undo" && !stale ? { duration: 8000, action: { label: t("undo"), onClick: () => void act("undo", item, postId) } } : {};
+      showFanToast({ title: t(stale ? "changedElsewhere" : "saveFailed"), tone: "error", ...again });
     } finally { setBusy(null); }
   };
 

@@ -49,17 +49,19 @@ export const valuesOf = (item: MyItem): MyItemValues => ({ category: item.catego
 /** The fields only a place, or only a product, has. */
 const kindFields = (category: ItemCategory) => category === "place" ? ["region", "address", "hours"] as const : ["brand", "linkUrl"] as const;
 
-/** After a save conflict: `original` is what was last read, `values` what is typed now, `latest` what is stored now. The creator's
- * own edits stay and every other field takes the newest value. A place turned into a product elsewhere (or the reverse) would
- * hide an edited field and drop it from the next save, so then the creator's kind stays too, with the newest one offered under it. */
-export function mergeLatest(original: MyItemValues, values: MyItemValues, latest: MyItemValues) {
-  const edited = (key: keyof MyItemValues) => values[key] !== original[key];
-  const own = kindFields(values.category);
-  const keepKind = (values.category === "place") !== (latest.category === "place") && own.some(edited);
-  const kept = (key: keyof MyItemValues) => edited(key) || (keepKind && (key === "category" || (own as readonly string[]).includes(key)));
+/** After a save conflict: `known` is every value set this form has read or sent, `own` the fields already found to be the creator's
+ * edits, `values` what is typed now, `latest` what is stored now. A field that differs from any known set is the creator's edit: a
+ * save whose answer was lost may or may not have been written, so what was typed between two sends counts too. Those edits stay and
+ * every other field takes the newest value. A place turned into a product elsewhere (or the reverse) would hide an edited field and
+ * drop it from the next save, so then the creator's kind stays too, with the newest one offered under it. */
+export function mergeLatest(known: readonly MyItemValues[], own: ReadonlySet<keyof MyItemValues>, values: MyItemValues, latest: MyItemValues) {
+  const edited = (key: keyof MyItemValues) => own.has(key) || known.some(set => set[key] !== values[key]);
+  const fields = kindFields(values.category);
+  const keepKind = (values.category === "place") !== (latest.category === "place") && fields.some(edited);
+  const kept = (key: keyof MyItemValues) => edited(key) || (keepKind && (key === "category" || (fields as readonly string[]).includes(key)));
   const keys = Object.keys(latest) as (keyof MyItemValues)[];
   return {
     values: Object.fromEntries(keys.map(key => [key, kept(key) ? values[key] : latest[key]])) as MyItemValues,
-    original: Object.fromEntries(keys.map(key => [key, edited(key) ? original[key] : latest[key]])) as MyItemValues,
+    own: new Set(keys.filter(edited)),
   };
 }

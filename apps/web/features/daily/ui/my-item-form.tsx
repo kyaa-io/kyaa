@@ -27,7 +27,7 @@ const isPlace = (category: ItemCategory) => category === "place";
 const fieldNodes: Partial<Record<CreatorField, string>> = { brand: "141:5209 141:5659", name: "141:5213 141:5663", linkUrl: "141:5217 141:5667", comment: "141:5221 141:5671" };
 const categoryNodes: Record<ItemCategory, string> = { place: "141:5201 141:5651", fashion: "141:5203 141:5653", beauty: "141:5205 141:5655", food: "141:5207 141:5657" };
 const keys = Object.keys(blank) as (keyof Values)[];
-/** Whether the stored row holds what one add sent (the server trims the text). */
+/** Whether the stored row holds what one save sent (the server trims the text). */
 const wrote = (row: Values, sent: Values) => keys.every(key => row[key] === (typeof sent[key] === "string" ? sent[key].trim() : sent[key]));
 
 export type ItemFormTarget = { noticeId: string; item: MyItem | null };
@@ -44,11 +44,13 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   const t = dailyCopy(locale), items = postItemCopy(locale);
   const first = target.item ? valuesOf(target.item) : blank;
   const [values, setValues] = useState<Values>(first);
-  /** What a field was when last read: a value that differs from it is the creator's own edit. */
-  const original = useRef<Values>(first);
+  /** The stored values as last read (none for a new item), and the fields a conflict already found to be the creator's own edits. */
+  const read = useRef<Values | null>(target.item ? first : null);
+  const own = useRef<ReadonlySet<keyof Values>>(new Set());
   const [current, setCurrent] = useState(target.item);
-  /** The id of the item being added, and what each save of it sent: one of them may have been written without an answer. */
+  /** The id of the item being added. */
   const addId = useRef("");
+  /** What each save since that read sent: one of them may have been written without an answer. */
   const sent = useRef<Values[]>([]);
   const [detail, setDetail] = useState(Boolean(target.item));
   const [image, setImage] = useState<string | null>(null);
@@ -71,12 +73,16 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
     return () => { clearTimeout(timer); controller.abort(); };
   }, [searching, searchKey, query, values.category, request]);
 
+  // What is typed while a save or a re-read is on its way would be lost when it lands.
+  const busy = status === "saving" || status === "fetching";
   const change = (key: keyof Values, value: string | boolean) => {
+    if (busy) return;
     setValues(list => ({ ...list, [key]: value }));
     setErrors(list => list.filter(field => field !== key));
     if (status === "failed" || status === "full") setStatus("idle");
   };
   const changeCategory = (category: ItemCategory) => {
+    if (busy) return;
     // Between a place and a product only the name, the note and the ad mark carry over.
     if (isPlace(category) !== isPlace(values.category)) { setValues(list => ({ ...blank, category, name: list.name, comment: list.comment, isAd: list.isAd })); setImage(null); setErrors([]); }
     else change("category", category);
@@ -96,24 +102,25 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
     // A product turned into a place loses its brand and shop address, which the place form has no field for.
     const patch = (row: MyItem) => request(`/api/daily/mine/items/${row.id}`, { method: "PATCH", body: JSON.stringify({ action: "edit", updatedAt: row.updatedAt,
       item: isPlace(values.category) && !isPlace(row.category) ? { ...item, brand: "", linkUrl: "" } : item }) });
-    const add = async () => {
+    const add = () => {
       addId.current ||= crypto.randomUUID();
-      const before = [...sent.current];
-      // What is on screen counts as the creator's own edit from what was sent, should the row turn out to differ.
-      original.current = values;
-      sent.current.push(values);
+      return request("/api/daily/mine/items", { method: "POST", body: JSON.stringify({ noticeId: target.noticeId, itemId: addId.current, item }) });
+    };
+    const before = [...sent.current];
+    sent.current.push(values);
+    const send = async () => {
       try {
-        return await request("/api/daily/mine/items", { method: "POST", body: JSON.stringify({ noticeId: target.noticeId, itemId: addId.current, item }) });
+        return await (current ? patch(current) : add());
       } catch (error) {
-        if (!(error instanceof GroupRequestError && error.status === 409)) throw error;
-        // An earlier save of this form was written and the fields changed since: correct that row, unless someone else has.
-        const { item: row } = myItemResultSchema.parse(await request(`/api/daily/mine/items/${addId.current}`));
-        if (!before.some(payload => wrote(valuesOf(row), payload))) throw error;
+        if (!(error instanceof GroupRequestError && error.status === 409) || before.length === 0) throw error;
+        // An earlier save of this form may have been written without an answer: correct that row, unless someone else has changed it.
+        const { item: row } = myItemResultSchema.parse(await request(`/api/daily/mine/items/${current?.id ?? addId.current}`));
+        if (!before.some(values => wrote(valuesOf(row), values))) throw error;
         return patch(row);
       }
     };
     try {
-      myItemResultSchema.parse(await (current ? patch(current) : add()));
+      myItemResultSchema.parse(await send());
       await reload();
       onSaved();
     } catch (error) {
@@ -126,12 +133,12 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
     setStatus("fetching");
     try {
       const { item } = myItemResultSchema.parse(await request(`/api/daily/mine/items/${id}`));
-      const read = valuesOf(item), merged = mergeLatest(original.current, values, read);
-      original.current = merged.original;
-      setValues(merged.values); setLatest(read); setCurrent(item); setStatus("idle");
+      const stored = valuesOf(item), merged = mergeLatest([...(read.current ? [read.current] : []), ...sent.current], own.current, values, stored);
+      read.current = stored; own.current = merged.own; sent.current = [];
+      setValues(merged.values); setLatest(stored); setCurrent(item); setStatus("idle");
     } catch (error) {
       // The item is gone: the typed values move into a new one.
-      if (error instanceof GroupRequestError && error.status === 404) { addId.current = ""; sent.current = []; setCurrent(null); setLatest(null); setStatus("idle"); }
+      if (error instanceof GroupRequestError && error.status === 404) { addId.current = ""; read.current = null; own.current = new Set(); sent.current = []; setCurrent(null); setLatest(null); setStatus("idle"); }
       else setStatus("latestFailed");
     }
   };
@@ -152,7 +159,7 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   const field = (name: CreatorField) => {
     const id = `my-item-${name}`, wrong = errors.includes(name), tooLong = values[name].trim().length > limits[name];
     const message = wrong && (name === "name" && !values.name.trim() ? t("nameRequired") : name === "linkUrl" && !tooLong ? t("linkHttps") : t("tooLong", limits[name]));
-    const shared = { id, value: values[name], "aria-invalid": wrong || undefined, "aria-describedby": wrong ? `${id}-error` : undefined };
+    const shared = { id, value: values[name], readOnly: busy, "aria-invalid": wrong || undefined, "aria-describedby": wrong ? `${id}-error` : undefined };
     return <div key={name} className={styles.field} data-figma-node={fieldNodes[name]}>
       <label htmlFor={id}><FanText role="label">{t(labels[name])}</FanText></label>
       {name === "comment"
