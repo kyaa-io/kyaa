@@ -88,7 +88,8 @@ function FormSheet({ mine, locale, target, onClose, onDone }: { mine: MyPostsSta
   const form = useItemForm({ target, mine, locale, onSaved: onDone });
   return <Sheet onClose={onClose} locale={locale} parts={{ figmaNodes: sheetNodes.form, title: t(form.adding ? "addTitle" : "editTitle"), body: form.body, primary: form.primary,
     footer: form.error && <FanText role="meta" as="p" className={styles.error} aria-live="assertive">{form.error}</FanText>,
-    onBack: () => { if (!form.back()) onDone(); } }} />;
+    // A save whose answer was lost may still be there: read again on the way out.
+    onBack: () => { if (!form.back()) { void mine.reload(); onDone(); } } }} />;
 }
 
 /** "내 게시물 정보": the posts by state, one post's items to confirm, and the add or edit form — one sheet whose content changes. */

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_ITEMS_PER_POST, publicItemSchema } from "@/features/post-items/domain/post-items";
+import { MAX_ITEMS_PER_POST, publicItemSchema, type ItemCategory } from "@/features/post-items/domain/post-items";
 
 const instant = z.iso.datetime({ offset: true });
 const count = z.number().int().nonnegative();
@@ -41,3 +41,25 @@ export type Suggestion = z.infer<typeof suggestionSchema>;
 export const suggestionsSchema = z.object({ items: z.array(suggestionSchema).max(5) }).strict();
 
 export const myItemResultSchema = z.object({ item: myItemSchema }).strict();
+
+/** The fields of the add and edit form. */
+export type MyItemValues = { category: ItemCategory; brand: string; name: string; linkUrl: string; comment: string; region: string; address: string; hours: string; isAd: boolean };
+export const valuesOf = (item: MyItem): MyItemValues => ({ category: item.category, brand: item.brand ?? "", name: item.name, linkUrl: item.linkUrl ?? "", comment: item.comment ?? "",
+  region: item.region ?? "", address: item.address ?? "", hours: item.hours ?? "", isAd: item.isAd });
+/** The fields only a place, or only a product, has. */
+const kindFields = (category: ItemCategory) => category === "place" ? ["region", "address", "hours"] as const : ["brand", "linkUrl"] as const;
+
+/** After a save conflict: `original` is what was last read, `values` what is typed now, `latest` what is stored now. The creator's
+ * own edits stay and every other field takes the newest value. A place turned into a product elsewhere (or the reverse) would
+ * hide an edited field and drop it from the next save, so then the creator's kind stays too, with the newest one offered under it. */
+export function mergeLatest(original: MyItemValues, values: MyItemValues, latest: MyItemValues) {
+  const edited = (key: keyof MyItemValues) => values[key] !== original[key];
+  const own = kindFields(values.category);
+  const keepKind = (values.category === "place") !== (latest.category === "place") && own.some(edited);
+  const kept = (key: keyof MyItemValues) => edited(key) || (keepKind && (key === "category" || (own as readonly string[]).includes(key)));
+  const keys = Object.keys(latest) as (keyof MyItemValues)[];
+  return {
+    values: Object.fromEntries(keys.map(key => [key, kept(key) ? values[key] : latest[key]])) as MyItemValues,
+    original: Object.fromEntries(keys.map(key => [key, edited(key) ? original[key] : latest[key]])) as MyItemValues,
+  };
+}

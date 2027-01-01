@@ -20,24 +20,24 @@ const add = { category: "food", name: "너구리", comment: "", isAd: false };
 describe("POST /api/daily/mine/items", () => {
   it("writes as the signed-in account", async () => {
     rpc.mockResolvedValue(item);
-    expect((await post({ noticeId, item: add })).status).toBe(200);
-    expect(rpc).toHaveBeenCalledWith("write_my_daily_item", expect.objectContaining({ p_app_user_id: account, p_action: "add", p_notice_id: noticeId }));
+    expect((await post({ noticeId, itemId, item: add })).status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("write_my_daily_item", expect.objectContaining({ p_app_user_id: account, p_action: "add", p_notice_id: noticeId, p_item_id: itemId }));
   });
   it("rejects a body that names the account or the evidence of the confirmation", async () => {
-    for (const body of [{ noticeId, item: add, appUserId: itemId }, { noticeId, item: { ...add, creator_confirmed_note: "x" } }, { noticeId, item: { ...add, creatorConfirmedNote: "x" } }])
+    for (const body of [{ noticeId, itemId, item: add, appUserId: itemId }, { noticeId, itemId, item: { ...add, creator_confirmed_note: "x" } }, { noticeId, itemId, item: { ...add, creatorConfirmedNote: "x" } }, { noticeId, item: add }])
       expect((await post(body)).status).toBe(400);
     expect(rpc).not.toHaveBeenCalled();
   });
   it("names the fields that are wrong", async () => {
-    const response = await post({ noticeId, item: { ...add, name: " ", comment: "가".repeat(301) } });
+    const response = await post({ noticeId, itemId, item: { ...add, name: " ", comment: "가".repeat(301) } });
     expect(response.status).toBe(400);
     expect((await response.json()).error.fields).toEqual(expect.arrayContaining(["name", "comment"]));
     expect(rpc).not.toHaveBeenCalled();
   });
   it("turns the database's refusals into statuses", async () => {
-    for (const [message, status, expected] of [["DAILY_MINE_FORBIDDEN", 403, "FAN_WEB_FORBIDDEN"], ["DAILY_MINE_FULL", 400, "DAILY_MINE_FULL"], ["boom", 503, "FAN_WEB_UNAVAILABLE"]] as const) {
+    for (const [message, status, expected] of [["DAILY_MINE_FORBIDDEN", 403, "FAN_WEB_FORBIDDEN"], ["DAILY_MINE_FULL", 400, "DAILY_MINE_FULL"], ["DAILY_MINE_STALE", 409, "FAN_WEB_CONFLICT"], ["boom", 503, "FAN_WEB_UNAVAILABLE"]] as const) {
       rpc.mockRejectedValueOnce(refuse(message));
-      const response = await post({ noticeId, item: add });
+      const response = await post({ noticeId, itemId, item: add });
       expect([response.status, await code(response)]).toEqual([status, expected]);
     }
   });

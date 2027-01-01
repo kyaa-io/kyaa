@@ -13,14 +13,11 @@ import { kindName } from "@/features/post-items/ui/post-items";
 import { dailyCopy } from "@/i18n/catalogs/features__daily";
 import { postItemCopy } from "@/i18n/catalogs/features__post-items";
 import type { AppLocale } from "@/i18n/locales";
-import { myItemResultSchema, suggestionsSchema, type MyItem, type Suggestion } from "../domain/my-posts";
+import { mergeLatest, myItemResultSchema, suggestionsSchema, valuesOf, type MyItem, type MyItemValues as Values, type Suggestion } from "../domain/my-posts";
 import type { MyPostsState } from "./use-my-posts";
 import styles from "./my-posts.module.css";
 
-type Values = { category: ItemCategory; brand: string; name: string; linkUrl: string; comment: string; region: string; address: string; hours: string; isAd: boolean };
 const blank: Values = { category: "place", brand: "", name: "", linkUrl: "", comment: "", region: "", address: "", hours: "", isAd: false };
-const valuesOf = (item: MyItem): Values => ({ category: item.category, brand: item.brand ?? "", name: item.name, linkUrl: item.linkUrl ?? "", comment: item.comment ?? "",
-  region: item.region ?? "", address: item.address ?? "", hours: item.hours ?? "", isAd: item.isAd });
 const limits: Record<CreatorField, number> = { name: 120, brand: 80, linkUrl: 500, comment: 300, region: 40, address: 160, hours: 120 };
 const labels = { name: "fieldName", brand: "fieldBrand", linkUrl: "fieldLink", comment: "fieldNote", region: "fieldRegion", address: "fieldAddress", hours: "fieldHours" } as const;
 const productFields = ["brand", "name", "linkUrl"] as const, placeFields = ["name", "region", "address", "hours"] as const;
@@ -30,6 +27,8 @@ const isPlace = (category: ItemCategory) => category === "place";
 const fieldNodes: Partial<Record<CreatorField, string>> = { brand: "141:5209 141:5659", name: "141:5213 141:5663", linkUrl: "141:5217 141:5667", comment: "141:5221 141:5671" };
 const categoryNodes: Record<ItemCategory, string> = { place: "141:5201 141:5651", fashion: "141:5203 141:5653", beauty: "141:5205 141:5655", food: "141:5207 141:5657" };
 const keys = Object.keys(blank) as (keyof Values)[];
+/** Whether the stored row holds what one add sent (the server trims the text). */
+const wrote = (row: Values, sent: Values) => keys.every(key => row[key] === (typeof sent[key] === "string" ? sent[key].trim() : sent[key]));
 
 export type ItemFormTarget = { noticeId: string; item: MyItem | null };
 type Status = "idle" | "saving" | "failed" | "full" | "stale" | "fetching" | "latestFailed";
@@ -48,6 +47,9 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   /** What a field was when last read: a value that differs from it is the creator's own edit. */
   const original = useRef<Values>(first);
   const [current, setCurrent] = useState(target.item);
+  /** The id of the item being added, and what each save of it sent: one of them may have been written without an answer. */
+  const addId = useRef("");
+  const sent = useRef<Values[]>([]);
   const [detail, setDetail] = useState(Boolean(target.item));
   const [image, setImage] = useState<string | null>(null);
   const [errors, setErrors] = useState<CreatorField[]>([]);
@@ -82,7 +84,7 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   const payload = () => ({
     category: values.category, name: values.name, comment: values.comment, isAd: values.isAd,
     ...(isPlace(values.category)
-      ? { region: values.region, address: values.address, hours: values.hours, ...(current && !isPlace(current.category) ? { brand: "", linkUrl: "" } : {}) }
+      ? { region: values.region, address: values.address, hours: values.hours }
       : { brand: values.brand, linkUrl: values.linkUrl }),
     ...(image ? { imageUrl: image } : {}),
   });
@@ -91,30 +93,45 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
     setErrors(wrong);
     if (wrong.length > 0) { inputs.current[fieldsOf(values.category).find(field => wrong.includes(field))!]?.focus(); return; }
     setStatus("saving");
+    // A product turned into a place loses its brand and shop address, which the place form has no field for.
+    const patch = (row: MyItem) => request(`/api/daily/mine/items/${row.id}`, { method: "PATCH", body: JSON.stringify({ action: "edit", updatedAt: row.updatedAt,
+      item: isPlace(values.category) && !isPlace(row.category) ? { ...item, brand: "", linkUrl: "" } : item }) });
+    const add = async () => {
+      addId.current ||= crypto.randomUUID();
+      const before = [...sent.current];
+      // What is on screen counts as the creator's own edit from what was sent, should the row turn out to differ.
+      original.current = values;
+      sent.current.push(values);
+      try {
+        return await request("/api/daily/mine/items", { method: "POST", body: JSON.stringify({ noticeId: target.noticeId, itemId: addId.current, item }) });
+      } catch (error) {
+        if (!(error instanceof GroupRequestError && error.status === 409)) throw error;
+        // An earlier save of this form was written and the fields changed since: correct that row, unless someone else has.
+        const { item: row } = myItemResultSchema.parse(await request(`/api/daily/mine/items/${addId.current}`));
+        if (!before.some(payload => wrote(valuesOf(row), payload))) throw error;
+        return patch(row);
+      }
+    };
     try {
-      myItemResultSchema.parse(await (current
-        ? request(`/api/daily/mine/items/${current.id}`, { method: "PATCH", body: JSON.stringify({ action: "edit", updatedAt: current.updatedAt, item }) })
-        : request("/api/daily/mine/items", { method: "POST", body: JSON.stringify({ noticeId: target.noticeId, item }) })));
+      myItemResultSchema.parse(await (current ? patch(current) : add()));
       await reload();
       onSaved();
     } catch (error) {
-      setStatus(error instanceof GroupRequestError && error.status === 409 ? "stale" : error instanceof GroupRequestError && error.code === "DAILY_MINE_FULL" ? "full" : "failed");
+      setStatus(error instanceof GroupRequestError && (error.status === 409 || error.status === 404) ? "stale" : error instanceof GroupRequestError && error.code === "DAILY_MINE_FULL" ? "full" : "failed");
     }
   };
   const loadLatest = async () => {
-    if (!current) return;
+    const id = current?.id ?? addId.current;
+    if (!id) return;
     setStatus("fetching");
     try {
-      const { item } = myItemResultSchema.parse(await request(`/api/daily/mine/items/${current.id}`));
-      const read = valuesOf(item);
-      // The creator's own edits stay; every other field takes the newest value.
-      const next = { ...read };
-      for (const key of keys) if (values[key] !== original.current[key]) { (next as Record<string, unknown>)[key] = values[key]; (read as Record<string, unknown>)[key] = read[key]; }
-      original.current = Object.fromEntries(keys.map(key => [key, values[key] !== original.current[key] ? original.current[key] : read[key]])) as Values;
-      setValues(next); setLatest(read); setCurrent(item); setStatus("idle");
+      const { item } = myItemResultSchema.parse(await request(`/api/daily/mine/items/${id}`));
+      const read = valuesOf(item), merged = mergeLatest(original.current, values, read);
+      original.current = merged.original;
+      setValues(merged.values); setLatest(read); setCurrent(item); setStatus("idle");
     } catch (error) {
       // The item is gone: the typed values move into a new one.
-      if (error instanceof GroupRequestError && error.status === 404) { setCurrent(null); setLatest(null); setStatus("idle"); }
+      if (error instanceof GroupRequestError && error.status === 404) { addId.current = ""; sent.current = []; setCurrent(null); setLatest(null); setStatus("idle"); }
       else setStatus("latestFailed");
     }
   };

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useGroupRequest } from "@/features/groups/ui/use-group-resource";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { myPostsSchema, type MyPosts } from "../domain/my-posts";
@@ -12,11 +12,15 @@ export function useMyPosts(locale: AppLocale) {
   const { request, ready, authenticated, ownerKey } = useGroupRequest();
   const on = enabled && ready && authenticated;
   const [read, setRead] = useState<{ ownerKey: string; data?: MyPosts; failed: boolean }>();
+  // Only the newest read lands: one started before a write may answer after the one that follows it.
+  const newest = useRef(0);
   const reload = useCallback(async () => {
+    const turn = ++newest.current;
     try {
       const data = myPostsSchema.parse(await request(`/api/daily/mine?locale=${toContentLocale(locale)}`));
-      setRead({ ownerKey, data, failed: false });
+      if (turn === newest.current) setRead({ ownerKey, data, failed: false });
     } catch {
+      if (turn !== newest.current) return;
       // A re-read that fails keeps the line and the open post; the list says it could not be read.
       setRead(current => ({ ownerKey, data: current?.ownerKey === ownerKey ? current.data : undefined, failed: true }));
     }

@@ -91,15 +91,27 @@ begin
     from public.notice_items i where i.notice_id = v_notice;
 
   if p_action = 'add' then
+    -- The form names the new row, so a save sent again after a lost answer finds what the first one wrote.
+    if p_item_id is null then raise exception 'DAILY_MINE_INVALID' using errcode = '22023'; end if;
+    select * into v_old from public.notice_items where id = p_item_id for update;
+    if found then
+      if v_old.notice_id = v_notice and v_old.is_public and row(v_old.category, v_old.brand, v_old.name, v_old.link_url, v_old.comment,
+          v_old.region, v_old.address, v_old.hours, v_old.is_ad) is not distinct from row(p_item->>'category', nullif(btrim(p_item->>'brand'), ''),
+          btrim(p_item->>'name'), nullif(btrim(p_item->>'linkUrl'), ''), nullif(btrim(p_item->>'comment'), ''), nullif(btrim(p_item->>'region'), ''),
+          nullif(btrim(p_item->>'address'), ''), nullif(btrim(p_item->>'hours'), ''), coalesce((p_item->>'isAd')::boolean, false)) then
+        return public.my_daily_item_json(v_old);
+      end if;
+      raise exception 'DAILY_MINE_STALE' using errcode = 'P0001';
+    end if;
     if jsonb_array_length(v_before) >= 30 then raise exception 'DAILY_MINE_FULL' using errcode = 'P0001'; end if;
     -- A photo comes only with a value picked from the search, and only while it still names that same product.
     select i.image_url, i.image_source_url into v_photo from public.notice_items i
       where i.is_public and i.image_url = p_item->>'imageUrl' and i.category = p_item->>'category'
         and i.name = btrim(p_item->>'name') and i.brand is not distinct from nullif(btrim(p_item->>'brand'), '')
       limit 1;
-    insert into public.notice_items(notice_id, source_kind, category, brand, name, link_url, comment, region, address, hours,
+    insert into public.notice_items(id, notice_id, source_kind, category, brand, name, link_url, comment, region, address, hours,
       image_url, image_source_url, is_public, is_ad, sort_order, creator_confirmed_at, creator_confirmed_note, updated_by_kind, updated_by_app_user_id)
-    values (v_notice, 'creator', p_item->>'category', nullif(btrim(p_item->>'brand'), ''), btrim(p_item->>'name'),
+    values (p_item_id, v_notice, 'creator', p_item->>'category', nullif(btrim(p_item->>'brand'), ''), btrim(p_item->>'name'),
       nullif(btrim(p_item->>'linkUrl'), ''), nullif(btrim(p_item->>'comment'), ''), nullif(btrim(p_item->>'region'), ''),
       nullif(btrim(p_item->>'address'), ''), nullif(btrim(p_item->>'hours'), ''), v_photo.image_url, v_photo.image_source_url,
       true, coalesce((p_item->>'isAd')::boolean, false),

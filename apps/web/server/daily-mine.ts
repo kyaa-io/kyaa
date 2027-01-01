@@ -11,7 +11,7 @@ import { parseNoticeDocument } from "@/server/notice/notice-domain";
 
 type Deps = Pick<ContentDependencies, "rpc" | "authorize">;
 
-const addBody = z.object({ noticeId: z.uuid(), item: z.unknown() }).strict();
+const addBody = z.object({ noticeId: z.uuid(), itemId: z.uuid(), item: z.unknown() }).strict();
 const changeBody = z.discriminatedUnion("action", [
   z.object({ action: z.literal("edit"), updatedAt: z.iso.datetime({ offset: true }), item: z.unknown() }).strict(),
   z.object({ action: z.enum(["confirm", "hide", "undo"]), updatedAt: z.iso.datetime({ offset: true }) }).strict(),
@@ -64,7 +64,7 @@ export function createDailyMineHandlers(deps: Deps) {
       const appUserId = await owner(request);
       const body = addBody.parse(await boundedJson(request));
       const { item, refused } = checkedItem(body.item);
-      return refused ?? write(request, { action: "add", noticeId: body.noticeId, item }, appUserId);
+      return refused ?? write(request, { action: "add", noticeId: body.noticeId, itemId: body.itemId, item }, appUserId);
     }),
     item: (request: Request, itemId: string) => run(async () => {
       z.uuid().parse(itemId);
