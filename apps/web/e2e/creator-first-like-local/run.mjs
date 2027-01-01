@@ -296,12 +296,13 @@ if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 �
   const [account, slugA, slugB] = twoTabs;
   const context = await visitor();
   const tabs = [];
-  for (const slug of [slugA, slugB]) {
+  // 같은 브라우저의 두 번째 크리에이터는 첫 방문이 아니라 머리 칩이 나온다(2번 줄). 칩도 같은 로그인 링크다.
+  for (const [slug, shown] of [[slugA, 'large'], [slugB, 'chip']]) {
     const seen = watch(context, slug);
     const page = await open(context, fromInstagram(slug));
-    await check(page, 'large');
+    await check(page, shown);
     const opened = context.waitForEvent('page');
-    await large(page).click({modifiers: ['ControlOrMeta']});
+    await (shown === 'large' ? large(page) : page.locator('#first-reaction a[href*="/login"]')).click({modifiers: ['ControlOrMeta']});
     const tab = await opened;
     await tab.waitForURL(/\/login\?/, {timeout: 60_000});
     tabs.push({slug, tab, seen, intent: new URL(tab.url()).searchParams.get('authIntent'), returnTo: new URL(tab.url()).searchParams.get('returnTo')});
@@ -325,7 +326,8 @@ if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 �
     // A 가 자기 것만 꺼내고 B 의 기록은 남긴다.
     assert.deepEqual(remaining, index === 0 ? [tabs[1].intent] : []);
   }
-  assert.equal(tabs[0].seen.events.filter((event) => event.eventName === 'creator_first_action_cta').length, 2);
+  // 누름 기록은 큰 버튼만 센다(칩은 세지 않는다).
+  assert.equal(tabs[0].seen.events.filter((event) => event.eventName === 'creator_first_action_cta').length, 1);
   await context.close();
 });
 
