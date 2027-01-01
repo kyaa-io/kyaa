@@ -25,5 +25,5 @@ export default async function GroupPageLayout({ params, children }: { params: Pr
   // 로그인한 브라우저(Privy 세션 쿠키)면 회원 메뉴가 들어올 자리를 먼저 비워 두어, 이 사람의 상세가 도착할 때 제목 줄이 다시 접히지 않게 한다.
   const signedIn = (await cookies()).has("privy-session");
   const firstLikePrepaint = celebrity && page?.kind === "fan" ? await creatorFirstLikePrepaint() : null;
-  return <>{firstLikePrepaint ? <script dangerouslySetInnerHTML={{ __html: firstLikePrepaint }} /> : null}<GroupPageFrame firstLikeCandidate={firstLikePrepaint !== null} pageId={pageId} initialDetail={detail ?? undefined} reserveMenu={signedIn} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag} celebrity={celebrity} celebrityLocale={celebrity ? toContentLocale(locale) : undefined}>{children}</GroupPageFrame></>;
+  return <>{firstLikePrepaint?.script ? <script dangerouslySetInnerHTML={{ __html: firstLikePrepaint.script }} /> : null}<GroupPageFrame firstLikeCandidate={firstLikePrepaint !== null} pageId={pageId} initialDetail={detail ?? undefined} reserveMenu={signedIn} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag} celebrity={celebrity} celebrityLocale={celebrity ? toContentLocale(locale) : undefined}>{children}</GroupPageFrame></>;
 }

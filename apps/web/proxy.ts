@@ -97,6 +97,8 @@ export function proxy(request: NextRequest): NextResponse {
     requestHeaders.set("x-byus-pathname", request.nextUrl.pathname);
     // The query the browser asked with (always overwritten here). A layout cannot read it otherwise.
     requestHeaders.set("x-byus-search", request.nextUrl.search.slice(0, 1024));
+    // 1 when the browser asked for a whole document, 0 for a navigation inside the app (always overwritten here).
+    requestHeaders.set("x-byus-document", request.headers.has("rsc") ? "0" : "1");
     // Counts opened friend-invite addresses of the raffle in the server log (no code is written). Link-preview fetches by messengers are included.
     if (request.method === "GET" && request.nextUrl.pathname === "/s/raffle" && request.nextUrl.searchParams.has("invite") && !request.headers.has("rsc")) console.info("RAFFLE_INVITE_LANDING");
     // Always overwritten here, so a browser cannot send it in: the layout loads AdSense only when this says 1.
