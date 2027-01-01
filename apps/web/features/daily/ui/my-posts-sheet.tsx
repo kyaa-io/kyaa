@@ -69,9 +69,9 @@ type SheetParts = { title: string; body: ReactNode; primary?: FanDialogPrimary; 
 
 /** The sheet frames of the design (390 · 1440) for the list, one post and the edit form. */
 const sheetNodes = {
-  list: { handle: "141:1286", head: "141:1288 141:2109", body: "141:1294 141:2115" },
-  post: { handle: "141:3713", head: "141:3715 141:4168", body: "141:3725 141:4178", footer: "141:3761 141:4214" },
-  form: { handle: "141:5185", head: "141:5187 141:5637", body: "141:5197 141:5647", footer: "141:5232 141:5682" },
+  list: { handle: "141:1287", head: "141:1288 141:2109", body: "141:1294 141:2115" },
+  post: { handle: "141:3714", head: "141:3715 141:4168", body: "141:3725 141:4178", footer: "141:3761 141:4214" },
+  form: { handle: "141:5186", head: "141:5187 141:5637", body: "141:5197 141:5647", footer: "141:5232 141:5682" },
 } as const;
 
 function Sheet({ onClose, locale, parts }: { onClose: () => void; locale: AppLocale; parts: SheetParts }) {
