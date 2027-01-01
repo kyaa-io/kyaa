@@ -26,6 +26,8 @@ const labels = { name: "fieldName", brand: "fieldBrand", linkUrl: "fieldLink", c
 const productFields = ["brand", "name", "linkUrl"] as const, placeFields = ["name", "region", "address", "hours"] as const;
 const fieldsOf = (category: ItemCategory): readonly CreatorField[] => [...category === "place" ? placeFields : productFields, "comment"];
 const isPlace = (category: ItemCategory) => category === "place";
+/** The design's field frames (390 · 1440), for the design comparison. */
+const fieldNodes: Partial<Record<CreatorField, string>> = { brand: "141:5209 141:5659", name: "141:5213 141:5663", linkUrl: "141:5217 141:5667", comment: "141:5221 141:5671" };
 const keys = Object.keys(blank) as (keyof Values)[];
 
 export type ItemFormTarget = { noticeId: string; item: MyItem | null };
@@ -133,7 +135,7 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
     const id = `my-item-${name}`, wrong = errors.includes(name), tooLong = values[name].trim().length > limits[name];
     const message = wrong && (name === "name" && !values.name.trim() ? t("nameRequired") : name === "linkUrl" && !tooLong ? t("linkHttps") : t("tooLong", limits[name]));
     const shared = { id, value: values[name], "aria-invalid": wrong || undefined, "aria-describedby": wrong ? `${id}-error` : undefined };
-    return <div key={name} className={styles.field}>
+    return <div key={name} className={styles.field} data-figma-node={fieldNodes[name]}>
       <label htmlFor={id}><FanText role="label">{t(labels[name])}</FanText></label>
       {name === "comment"
         ? <textarea {...shared} rows={2} className={styles.textarea} ref={node => { inputs.current[name] = node; }} onChange={event => change(name, event.target.value)} />
@@ -142,7 +144,7 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
       {newer(name, value => value[name])}
     </div>;
   };
-  const categories = <div className={styles.field}>
+  const categories = <div className={styles.field} data-figma-node="141:5198 141:5648">
     <FanText role="label">{t("fieldCategory")}</FanText>
     <ChoiceChips label={t("fieldCategory")} value={values.category} options={dailyCategoryOrder.map(key => ({ key, label: kindName(key, locale) }))} onChange={changeCategory} />
     {newer("category", value => kindName(value.category, locale))}
@@ -151,7 +153,7 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   const results = searching && (found?.key !== searchKey
     ? <FanSkeleton shape="block" height={64} />
     : found.items === "failed" ? null
-      : found.items.length === 0 ? <FanState kind="empty" className={styles.noResult} title={t(isPlace(values.category) ? "noPlace" : "noProduct")} />
+      : found.items.length === 0 ? <FanState kind="empty" className={styles.centered} title={t(isPlace(values.category) ? "noPlace" : "noProduct")} />
         : <ul className={styles.rows}>{found.items.map(suggestion => <li key={`${suggestion.brand}:${suggestion.name}`} data-row="">
           <FanListRow onClick={() => pick(suggestion)}>
             <span className={styles.lines}>
@@ -165,7 +167,7 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   const body = <form className={styles.form} noValidate onSubmit={submit} data-my-item-form={detail ? "detail" : "search"}>
     {categories}
     {detail ? fieldsOf(values.category).map(field) : field("name")}
-    {detail && <div className={styles.field}>
+    {detail && <div className={styles.field} data-figma-node="141:5225 141:5675">
       <FanText role="label">{t("fieldAd")}</FanText>
       <ChoiceChips label={t("fieldAd")} value={values.isAd ? "yes" : "no"} options={[{ key: "no", label: t("adNo") }, { key: "yes", label: items("ad") }]} onChange={key => change("isAd", key === "yes")} />
       {newer("isAd", value => value.isAd ? items("ad") : t("adNo"))}

@@ -38,7 +38,9 @@
 .form { display: grid; min-width: 0; gap: var(--space-4); }
 .field { display: grid; min-width: 0; gap: var(--space-2); }
 .field > label { display: flex; }
-.noResult { width: 100%; text-align: center; }
+/* 시트의 빈·오류 상태는 가운데(시안 141:2159·141:2825). 두 번 겹쳐 FanState 의 왼쪽 정렬보다 앞선다. */
+.centered.centered { width: 100%; align-items: center; justify-content: center; text-align: center; }
+.centered.centered [data-fan-action] { align-self: center; }
 .input, .textarea { box-sizing: border-box; width: 100%; padding-inline: var(--space-4); border: 1px solid var(--color-muted); background: var(--color-surface); color: var(--color-ink); font: inherit; }
 .input { height: 48px; border-radius: var(--radius-pill); }
 .textarea { /* design-lint-disable N35 -- 입력 칸 */ min-height: 80px; padding-block: var(--space-3); border-radius: var(--radius-card); resize: vertical; }
@@ -51,5 +53,5 @@
 
 /* The failure line sits above the button, and the text "add" under the confirm view, on a phone too. */
 .sheet footer > div:first-child { order: 0; justify-content: flex-start; }
-.sheet footer > div:first-child:has(> button) { justify-content: center; }
-.sheet footer > div:first-child > button { width: 100%; }
+.sheet footer > div:first-child:has(> .footerAdd) { justify-content: center; }
+.footerAdd { display: grid; width: 100%; }

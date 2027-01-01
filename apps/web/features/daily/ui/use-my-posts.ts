@@ -17,8 +17,8 @@ export function useMyPosts(locale: AppLocale) {
       const data = myPostsSchema.parse(await request(`/api/daily/mine?locale=${toContentLocale(locale)}`));
       setRead({ ownerKey, data, failed: false });
     } catch {
-      // A re-read that fails keeps what is on screen.
-      setRead(current => current?.ownerKey === ownerKey && current.data ? current : { ownerKey, failed: true });
+      // A re-read that fails keeps the line and the open post; the list says it could not be read.
+      setRead(current => ({ ownerKey, data: current?.ownerKey === ownerKey ? current.data : undefined, failed: true }));
     }
   }, [locale, ownerKey, request]);
   useEffect(() => { if (on) void reload(); }, [on, reload]);
