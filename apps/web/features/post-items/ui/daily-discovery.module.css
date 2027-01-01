@@ -1,6 +1,7 @@
 /* 일상 속 발견(Figma s79RelFmx3tDgvQk2vufDu 118:801). */
 .section { display: grid; min-width: 0; gap: var(--space-3); margin-block: var(--space-5) 0; padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); scroll-margin-top: calc(var(--space-16) + var(--space-6)); }
 .section:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.head { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 /* 다섯 칸은 카드가 아니라 분류별 개수 표시 칸이다(Figma 117:117). */
 .tile {

@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "장소를 제품으로 바꿔 저장하다 연결이 끊긴 뒤 같은 화면에서 다시 장소로 돌려 저장해도, 앞서 넣은 브랜드와 구매 주소가 장소에 남지 않아요.",
+    "분류를 바꿔 저장하면 새 분류에 없는 칸은 비워져요. 장소에는 브랜드·구매 주소가, 제품에는 지역·주소·영업시간이 남지 않아요.",
+    "화면 모양은 달라지지 않아요.",
+    "이 기능은 아직 개발 서버에서만 켜져 있어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/daily",
+  "images": ["release-notes/images/2027-01-01-daily-creator-input-kind-fields-390.png", "release-notes/images/2027-01-01-daily-creator-input-kind-fields-1440.png"]
+}

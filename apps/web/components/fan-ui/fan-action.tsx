@@ -52,12 +52,12 @@ type FanActionProps = Readonly<{
   ariaLabel?: string;
   ariaDescribedBy?: string;
   /** The user-written part of `ariaLabel` (a title or nickname). Only the Korean-leak check reads it; the rest of the label stays checked. */
-  /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
-  figmaNode?: string;
   sourcePart?: string;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
   helperText?: ReactNode;
+  /** 시안 노드 표시(`data-figma-node`). 버튼과 링크 모두에 단다. */
+  figmaNode?: string;
 }> & (
   | Readonly<{
       href: string;

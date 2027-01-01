@@ -7,7 +7,7 @@ import { parseNoticeDocument } from "@/server/notice/notice-domain";
 const nodeText = (node: JSONContent): string => node.type === "hardBreak" ? "\n" : node.text ?? (node.content ?? []).map(nodeText).join("");
 
 /** The first line the post itself wrote; an address line is not text. */
-function firstLine(document: JSONContent): string {
+export function firstLine(document: JSONContent): string {
   for (const node of document.content ?? []) {
     if (bareLinkLine(node)) continue;
     const line = nodeText(node).split("\n").map(value => value.trim()).find(Boolean);

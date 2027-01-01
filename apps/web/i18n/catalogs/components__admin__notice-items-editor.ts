@@ -2,6 +2,7 @@
 const copy = {
   saved: { ko: "저장했습니다.", en: "Saved." },
   saveFailed: { ko: "저장하지 못했습니다. 입력을 확인해 주세요.", en: "Could not save. Check the fields." },
+  saveStale: { ko: "다른 곳에서 먼저 바뀌었습니다. 새로 불러온 뒤 저장해 주세요.", en: "This changed elsewhere. Reload, then save." },
   title: { ko: "상세 정보 (아이템·장소)", en: "Details (items and places)" },
   loadFailed: { ko: "상세 정보를 불러오지 못했습니다.", en: "Could not load the details." },
   empty: { ko: "입력한 정보가 없습니다.", en: "No details yet." },

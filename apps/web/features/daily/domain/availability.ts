@@ -4,3 +4,8 @@ import "server-only";
 export function dailyTabEnabled() {
   return process.env.KYAA_DAILY_TAB === "true";
 }
+
+/** The creator's own items on 일상 (DEV only; the deploy script refuses "true" anywhere else). Needs the tab itself. */
+export function dailyCreatorInputEnabled() {
+  return dailyTabEnabled() && process.env.KYAA_DAILY_CREATOR_INPUT === "true";
+}

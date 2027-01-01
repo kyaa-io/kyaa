@@ -20,6 +20,7 @@ import { dailyCopy } from "@/i18n/catalogs/features__daily";
 import { type AppLocale, toContentLocale } from "@/i18n/locales";
 import { dailyPageSchema, type DailyCreator, type DailyPage } from "../domain/daily";
 import { DailyPostItem } from "./daily-post";
+import { MyPostsLine } from "./my-posts";
 import styles from "./daily.module.css";
 
 /** 시안의 얼굴 자리(390 106:312 · 1440 106:532)와 카드 자리(390 132:4190 · 1440 132:4577). 자리마다 하나씩 견준다. */
@@ -85,6 +86,7 @@ export function DailyScreen({ locale, creator, category }: { locale: AppLocale; 
   const href = (slug: string | null, kind: ItemCategory | null) => `/daily?${slug ? `creator=${slug}&` : ""}${kind ? `category=${kind}&` : ""}locale=${locale}`;
   return <div className={styles.screen} data-daily-screen="">
     <div className={styles.title}><FanHeading as="h1">{t("title")}</FanHeading></div>
+    <MyPostsLine locale={locale} className={styles.full} />
     <div className={`${styles.introRow} ${styles.full}`} data-figma-node="132:3043 132:3428 132:4192 132:4579 132:6094 132:6181">
       <section className={styles.intro} aria-labelledby="daily-intro" data-block="daily-intro" data-daily-intro="" data-figma-node="132:4193 132:4580">
         <FanHeading as="h2" id="daily-intro" variant="personal-page">{t("introTitle")}</FanHeading>
