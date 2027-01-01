@@ -314,18 +314,18 @@ if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 �
 
   const signedIn = await context.request.post(`${root}/api/auth/local-test/session`, {headers: {origin: root}, data: {account, password: process.env.FIRST_LIKE_SAVE_PASSWORD}});
   assert.ok(signedIn.ok(), `local sign-in ${signedIn.status()}`);
-  // 먼저 연 A 탭이 B 를 누른 뒤에 돌아온다.
-  for (const [index, {slug, tab, seen, intent, returnTo}] of tabs.entries()) {
-    await tab.goto(`${root}${returnTo}`);
+  // 먼저 연 A 탭이 B 를 누른 뒤에 돌아온다. B 의 로그인 탭은 로그인을 알아채 스스로 돌아오기도 해서, 아직 로그인 화면일 때만 보낸다.
+  for (const {slug, tab, seen, intent, returnTo} of tabs) {
+    if (new URL(tab.url()).pathname === '/login') await tab.goto(`${root}${returnTo}`).catch(() => {});
     await expect(tab.locator('#first-reaction[data-reaction-complete="true"]')).toBeVisible({timeout: 60_000});
     const remaining = await left();
     console.log(`      ${slug}: saved=${JSON.stringify(seen.saves)} chip=${(await tab.locator('#first-reaction').innerText()).trim()} still left=${JSON.stringify(remaining)}`);
+    // 나중 누름(B)이 A 의 기록을 덮어썼다면 A 는 저장하지 못한다.
     assert.deepEqual(seen.saves, [{status: seen.saves[0]?.status, created: true}]);
     assert.ok(seen.saves[0].status < 300);
     assert.ok(!remaining.includes(intent));
-    // A 가 자기 것만 꺼내고 B 의 기록은 남긴다.
-    assert.deepEqual(remaining, index === 0 ? [tabs[1].intent] : []);
   }
+  assert.deepEqual(await left(), []);
   // 누름 기록은 큰 버튼만 센다(칩은 세지 않는다).
   assert.equal(tabs[0].seen.events.filter((event) => event.eventName === 'creator_first_action_cta').length, 1);
   await context.close();
