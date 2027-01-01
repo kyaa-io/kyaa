@@ -25,6 +25,7 @@ import { CreatorEntryToast } from "./creator-entry-toast";
 import { pageHeadCopy } from "./page-head-copy";
 import { ReactionAction } from "@/features/reaction/ui/reaction-action";
 import { GroupShell } from "./group-shell";
+import { creatorPageFigma } from "./creator-page-figma";
 import { groupTabItems } from "./group-tab-links";
 import { useChatUnread } from "./use-chat-unread";
 import { useHasBrandShop } from "@/features/commerce/ui/use-brand-shop";
@@ -53,7 +54,7 @@ function useTabs(): FanTabItem[] {
   const unread = useChatUnread(fanNavigation && g.activeTab !== "rooms" ? g.page?.id ?? null : null);
   // KPEX has no chat rooms or fan-proof quiz: its tabs are Home, Board and Calendar (Figma 28:285).
   const shown = isKpexSlug(g.routeSlug) ? items.filter((item) => ["home", "board", "calendar"].includes(item.key)) : items;
-  return shown.map((item) => ({ ...item, ...(item.key === "rooms" && unread ? { count: unread } : {}), href: g.hrefFor(item.key), onSelect: () => g.selectTab(item.key), onPreload: () => g.preloadTab(item.key) }));
+  return shown.map((item) => ({ ...item, figmaNode: g.kind === "fan" ? creatorPageFigma.tabs[item.key] : undefined, ...(item.key === "rooms" && unread ? { count: unread } : {}), href: g.hrefFor(item.key), onSelect: () => g.selectTab(item.key), onPreload: () => g.preloadTab(item.key) }));
 }
 
 /** 머리·접속 띠·탭. 레이아웃 안에서 한 번만 마운트되어 탭을 바꿔도 같은 노드로 남는다. */
@@ -108,7 +109,7 @@ export function GroupPageHead() {
     description={summary}
     descriptionLabels={pageHeadCopy(g.locale)}
     descriptionAction={g.celebrity ? <TranslationControl locale={g.locale} translation={summaryTranslation} /> : undefined}
-    star={kpex || g.kind === "fan" && g.celebrity && g.authenticated && g.star?.state === "filled" ? undefined : g.star}
+    star={kpex || g.kind === "fan" && g.celebrity && g.authenticated && g.star?.state === "filled" ? undefined : g.star && g.kind === "fan" ? { ...g.star, figmaNode: creatorPageFigma.proofStar } : g.star}
     officialLabel={kpex ? kpexCopy[kpexLocale(g.locale)].official : undefined}
     badge={<GroupArtistBadge locale={g.locale} />}
     verified={g.kind !== "hobby" && Boolean(g.page?.celebrityId ?? g.celebrity) && !unverified && !g.page?.noOfficialMark}
@@ -116,7 +117,7 @@ export function GroupPageHead() {
     links={[...(g.celebrity?.websiteUrl && (kpex || g.celebrity.roles.includes("brand")) ? [{ kind: "website", href: g.celebrity.websiteUrl }] : []), ...(g.celebrity?.socialLinks.map((social) => ({ kind: social.platform, href: social.url })) ?? []), ...(g.page?.externalLinks ?? []).map((room) => ({ kind: room.kind, href: room.url }))]}
     grade={g.kind === "fan" && g.celebrity ? g.authenticated ? <CreatorFanGrade slug={g.celebrity.slug} locale={g.locale} resource={g.summary} /> : g.signedInHint && !g.ready ? <CreatorFanGradePlaceholder /> : undefined : undefined}
     // 페이지 좋아요(옛 히어로의 '좋아요 남기기'): 누르면 이 페이지의 좋아요 수가 오르고 홈 크리에이터 랭킹(좋아요 순)에 반영된다.
-    utility={g.kind === "fan" && g.celebrity ? <>{g.firstLike ? null : <ReactionAction slug={g.celebrity.slug} locale={g.locale} variant="header" showRewardDialog={g.celebrity.slug !== "gggi"} />}<FanPageOperatorLink slug={g.celebrity.slug} locale={g.locale} /></> : undefined}
+    utility={g.kind === "fan" && g.celebrity ? <>{g.firstLike ? null : <ReactionAction slug={g.celebrity.slug} locale={g.locale} variant="header" figmaNode={creatorPageFigma.likeChip} showRewardDialog={g.celebrity.slug !== "gggi"} />}<FanPageOperatorLink slug={g.celebrity.slug} locale={g.locale} /></> : undefined}
     menu={g.detail?.membership ? <GroupPageMenu key={g.ownerKey} detail={g.detail} locale={g.locale} refresh={g.refresh} /> : g.reserveMenu ? <span aria-hidden="true" /> : undefined}
     stats={stats}
     tabs={tabs}
@@ -165,6 +166,6 @@ function CreatorFrameShell({ children }: { children: ReactNode }) {
   const g = useGroupPage();
   const brand = g.celebrity?.roles.includes("brand");
   return <FanAppFrame locale={g.locale} groupsEnabled currentPath="/pages/groups" mainId="celebrity-detail-main">
-    <FanContentContainer as="main" id="celebrity-detail-main" className={`${fanpageStyles.page} ${brand ? styles.page : styles.creatorPage}`} tabIndex={-1}><GroupPageBody>{children}</GroupPageBody></FanContentContainer>
+    <FanContentContainer as="main" id="celebrity-detail-main" className={`${fanpageStyles.page} ${brand ? styles.page : styles.creatorPage}`} tabIndex={-1} data-figma-node={brand ? undefined : creatorPageFigma.body}><GroupPageBody>{children}</GroupPageBody></FanContentContainer>
   </FanAppFrame>;
 }

@@ -232,7 +232,7 @@ export function FanAppHeader({
       brandClassName={styles.brand}
       brandHref={`/?locale=${locale}` as Route}
       brandAriaLabel={locale === "ko" ? "kyaa 홈" : translate(locale, localizedMessages.m84a200a175f6, "kyaa home")}
-      figmaNode={activeFanSection(sectionPath(pathname, query, dailyEnabled)) === "daily" ? "85:179 85:1084 132:3042 132:3427 132:4191 132:4578 132:6093 132:6180" : undefined}
+      figmaNode={activeFanSection(sectionPath(pathname, query, dailyEnabled)) === "daily" ? "85:179 85:1084 132:3042 132:3427 132:4191 132:4578 132:6093 132:6180" : creatorSlugFromHomePath(pathname) !== null ? "65:941 65:979 65:1288 65:1326 65:1639 65:1685" : undefined}
     >
       <FanPrimaryNavigation
         activeItemClassName={styles.activeNav}
@@ -273,7 +273,7 @@ export function FanAppBottomNavigation({ locale, currentPath, groupsEnabled: exp
       className={[styles.bottomNavigation, groupsEnabled ? styles.groupsNavigation : ""].filter(Boolean).join(" ")}
       itemClassName={styles.bottomNavigationItem}
       items={items}
-      figmaNode={activeFanSection(pathname) === "daily" ? "85:279 132:3063 132:4212 132:6114" : undefined}
+      figmaNode={activeFanSection(pathname) === "daily" ? "85:279 132:3063 132:4212 132:6114" : creatorSlugFromHomePath(pathname) !== null ? "65:960 65:1307 65:1666" : undefined}
     />
   );
 }

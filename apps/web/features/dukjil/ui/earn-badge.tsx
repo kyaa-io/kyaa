@@ -33,6 +33,7 @@ export type EarnBadgeProps = {
   size?: "sm";
   /** `inline`: a fixed-width pill (60, holds +999) with the coin at its left end and the number at its right end, so in a vertical list every pill has the same left and right edge whatever the number. */
   slot?: boolean;
+  figmaNode?: string;
   className?: string;
 };
 
@@ -40,7 +41,7 @@ export type EarnBadgeProps = {
 export const POINT_COIN_SRC = REWARD_ICON_SRC.point;
 
 /** Point badge for buttons and tiles. State is carried by shape and text, never by colour alone; the hidden text names the points for screen readers. */
-export function EarnBadge({ variant, locale, points, pointLabel, stamp = false, remaining = null, remainingPer = "day", today = false, size, slot = false, className = "" }: EarnBadgeProps) {
+export function EarnBadge({ variant, locale, points, pointLabel, stamp = false, remaining = null, remainingPer = "day", today = false, size, slot = false, className = "", figmaNode }: EarnBadgeProps) {
   const cls = `${styles.badge} ${styles[variant]} ${className}`;
   // 포인트 표시는 이 알약 하나다(노란 바탕 · 동전 · `+N`). 대표 11/29 195363: 동전 옆은 숫자만, 단위(마일리지)는 화면 읽기 이름에만. 버튼 모서리에 걸칠 때만 위치(`corner`)가 붙는다.
   const pill = (coin: number) => <><img src={POINT_COIN_SRC} width={coin} height={coin} alt="" aria-hidden="true" /><span aria-hidden="true" data-point-value="">{pointLabel ?? `+${(points ?? 0).toLocaleString(locale)}`}</span></>;
@@ -56,7 +57,7 @@ export function EarnBadge({ variant, locale, points, pointLabel, stamp = false, 
     return <span className={[cornerStyles.mark, className].filter(Boolean).join(" ")} data-earn-badge="mark" title={label}><img src={POINT_COIN_SRC} width={12} height={12} alt="" aria-hidden="true" />{points !== undefined && <span aria-hidden="true" data-point-value="">{points.toLocaleString(locale)}</span>}{label && <span className={styles.srOnly}>{label}</span>}</span>;
   }
   if (variant === "corner") {
-    return <span className={[cornerStyles.pill, cornerStyles.badge, className].filter(Boolean).join(" ")} data-earn-badge="corner"><img src={POINT_COIN_SRC} width={16} height={16} alt="" aria-hidden="true" />{points !== undefined && <span aria-hidden="true">+{points.toLocaleString(locale)}</span>}{label && <span className={styles.srOnly}>{label}</span>}</span>;
+    return <span className={[cornerStyles.pill, cornerStyles.badge, className].filter(Boolean).join(" ")} data-earn-badge="corner" data-figma-node={figmaNode}><img src={POINT_COIN_SRC} width={16} height={16} alt="" aria-hidden="true" />{points !== undefined && <span aria-hidden="true">+{points.toLocaleString(locale)}</span>}{label && <span className={styles.srOnly}>{label}</span>}</span>;
   }
   if (variant === "balance") {
     return <span className={cls} data-earn-badge="balance"><img src={POINT_COIN_SRC} width={20} height={20} alt="" aria-hidden="true" /><span className={styles.balanceValue}>{(points ?? 0).toLocaleString(locale)}</span><span className={styles.srOnly}>{formatMileage(points ?? 0, locale, "auto", "unit")}</span></span>;
