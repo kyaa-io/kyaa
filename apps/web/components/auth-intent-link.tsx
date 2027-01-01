@@ -14,11 +14,12 @@ import {
   legacyIntentForAction,
   persistAuthIntent,
   persistNewTabAuthIntent,
+  sweepNewTabAuthIntents,
   type AuthIntent,
   type CreateAuthIntentInput,
 } from "./auth-intent";
 import { rememberOverlayTrigger } from "./ui/overlay/focus-return";
-import { getCrossTabStorage, getSessionStorage } from "../features/reliability/client/session-storage";
+import { crossTabStorageKeys, getCrossTabStorage, getSessionStorage } from "../features/reliability/client/session-storage";
 import { useByUsSession } from "./byus-session-provider";
 
 function fallbackHref(input: CreateAuthIntentInput, locale: AppLocale): string {
@@ -117,7 +118,9 @@ export function AuthIntentLink({
 
   /** The new tab has its own empty sessionStorage. Leave the intent its address names where that tab can read it. */
   function leaveIntentForNewTab() {
-    if (newTabIntent) persistNewTabAuthIntent(getCrossTabStorage(), createAuthIntent(input, { id: newTabIntent.id }));
+    if (!newTabIntent) return;
+    persistNewTabAuthIntent(getCrossTabStorage(), createAuthIntent(input, { id: newTabIntent.id }));
+    sweepNewTabAuthIntents(getCrossTabStorage(), crossTabStorageKeys());
   }
 
   function begin(event: MouseEvent<HTMLAnchorElement>) {

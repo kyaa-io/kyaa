@@ -54,3 +54,8 @@ const browserStorage = createSessionStorage(() => typeof window === "undefined" 
 export function getCrossTabStorage(): SessionStorageAccess {
   return browserStorage;
 }
+
+/** Every key the shared storage holds now, for clearing out what has expired. Empty when the storage is blocked. */
+export function crossTabStorageKeys(): string[] {
+  try { return Object.keys(window.localStorage); } catch { return []; }
+}

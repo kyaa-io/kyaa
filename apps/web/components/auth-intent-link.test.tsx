@@ -120,9 +120,10 @@ describe("AuthIntentLink", () => {
     expect(press(link)).toBe(true);
     expect(push).not.toHaveBeenCalled();
     expect(sessionStorage).toHaveLength(0);
-    const records = Object.values(JSON.parse(localStorage.getItem("byus:auth-intent:new-tab:v1")!)) as Array<{ id: string }>;
-    expect(records).toHaveLength(1);
-    const [left] = records;
+    expect(localStorage).toHaveLength(1);
+    const key = localStorage.key(0)!;
+    const left = JSON.parse(localStorage.getItem(key)!) as { id: string };
+    expect(key).toBe(`byus:auth-intent:new-tab:v2:${left.id}`);
     expect(left).toMatchObject({ actionType: "START_FAN_VERIFICATION", targetId: "kara" });
     expect(new URL(link.getAttribute("href")!, "https://byus.local").searchParams.get("authIntent")).toBe(left.id);
   });

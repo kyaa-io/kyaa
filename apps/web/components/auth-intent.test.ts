@@ -4,12 +4,12 @@ import {
   authIntentReturnTo,
   buildAuthLoginHref,
   consumeAuthIntent,
-  AUTH_INTENT_NEW_TAB_KEY,
-  AUTH_INTENT_NEW_TAB_LIMIT,
+  AUTH_INTENT_NEW_TAB_PREFIX,
   consumeNewTabAuthIntent,
   createAuthIntent,
   persistAuthIntent,
   persistNewTabAuthIntent,
+  sweepNewTabAuthIntents,
   readAuthIntent,
 } from "./auth-intent";
 
@@ -19,6 +19,7 @@ class MemoryStorage implements Storage {
   clear() { this.values.clear(); }
   getItem(key: string) { return this.values.get(key) ?? null; }
   key(index: number) { return [...this.values.keys()][index] ?? null; }
+  keys() { return [...this.values.keys()]; }
   removeItem(key: string) { this.values.delete(key); }
   setItem(key: string, value: string) { this.values.set(key, value); }
 }
@@ -106,20 +107,23 @@ describe("durable auth intent", () => {
     expect(consumeNewTabAuthIntent(storage, id, 5_000 + AUTH_INTENT_MAX_AGE_MS)).toBeNull();
     expect(storage.length).toBe(0);
 
-    storage.setItem("byus:auth-intent:new-tab:v1", "{\"actionType\":\"CREATE_REACTION\"}");
+    storage.setItem(`${AUTH_INTENT_NEW_TAB_PREFIX}${id}`, "{\"actionType\":\"CREATE_REACTION\"}");
     expect(consumeNewTabAuthIntent(storage, id)).toBeNull();
     expect(storage.length).toBe(0);
   });
 
-  it("keeps each creator's new-tab intent apart so the sign-in finished last still finds its own", () => {
+  const reaction = (targetId: string, intentId: string, now: number) => createAuthIntent({
+    sourcePath: `/${targetId}`, sourceQuery: "?locale=ko", actionType: "CREATE_REACTION", targetType: "celebrity", targetId, returnAnchor: "#first-reaction",
+  }, { id: intentId, now });
+  const secondId = "22222222-2222-4222-8222-222222222222";
+
+  it("keeps each creator's new-tab intent under its own key so the sign-in finished last still finds its own", () => {
     const storage = new MemoryStorage();
-    const reaction = (targetId: string, intentId: string, now: number) => createAuthIntent({
-      sourcePath: `/${targetId}`, sourceQuery: "?locale=ko", actionType: "CREATE_REACTION", targetType: "celebrity", targetId, returnAnchor: "#first-reaction",
-    }, { id: intentId, now });
     const first = reaction("elina", id, 5_000);
-    const second = reaction("yuna", "22222222-2222-4222-8222-222222222222", 6_000);
-    persistNewTabAuthIntent(storage, first, 5_000);
-    persistNewTabAuthIntent(storage, second, 6_000);
+    const second = reaction("yuna", secondId, 6_000);
+    persistNewTabAuthIntent(storage, first);
+    persistNewTabAuthIntent(storage, second);
+    expect(storage.keys().sort()).toEqual([`${AUTH_INTENT_NEW_TAB_PREFIX}${id}`, `${AUTH_INTENT_NEW_TAB_PREFIX}${secondId}`]);
 
     // The first tab returns after the second press. Its record is still there, and taking it leaves the other.
     expect(consumeNewTabAuthIntent(storage, first.id, 7_000)).toEqual(first);
@@ -128,23 +132,58 @@ describe("durable auth intent", () => {
     expect(storage.length).toBe(0);
   });
 
-  it("drops expired new-tab intents on the next press and keeps only the newest few", () => {
+  it.each(["getItem", "removeItem"] as const)("keeps another tab's intent written while a return is inside %s, and does not bring the consumed one back", (step) => {
+    // The other tab writes B at the worst moment: between this tab's read and its removal, or right after the removal.
     const storage = new MemoryStorage();
-    const reaction = (index: number, now: number) => createAuthIntent({
-      sourcePath: "/elina", sourceQuery: "?locale=ko", actionType: "CREATE_REACTION", targetType: "celebrity", targetId: "elina",
-    }, { id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, now });
-    const expired = reaction(0, 1_000);
-    persistNewTabAuthIntent(storage, expired, 1_000);
-    const later = 1_000 + AUTH_INTENT_MAX_AGE_MS;
-    const kept = Array.from({ length: AUTH_INTENT_NEW_TAB_LIMIT + 1 }, (_, index) => reaction(index + 1, later + index));
-    for (const intent of kept) persistNewTabAuthIntent(storage, intent, intent.createdAt);
+    const first = reaction("elina", id, 5_000);
+    const second = reaction("yuna", secondId, 6_000);
+    persistNewTabAuthIntent(storage, first);
+    const original = storage[step].bind(storage);
+    let interleaved = 0;
+    storage[step] = ((key: string) => {
+      const result = original(key);
+      if (interleaved++ === 0) persistNewTabAuthIntent(storage, second);
+      return result;
+    }) as never;
 
-    const stored = Object.keys(JSON.parse(storage.getItem(AUTH_INTENT_NEW_TAB_KEY)!));
-    expect(stored).toHaveLength(AUTH_INTENT_NEW_TAB_LIMIT);
-    expect(stored).not.toContain(expired.id);
-    // The oldest press beyond the limit is the one that left.
-    expect(stored).not.toContain(kept[0].id);
-    expect(stored).toContain(kept.at(-1)!.id);
+    expect(consumeNewTabAuthIntent(storage, first.id, 7_000)).toEqual(first);
+    expect(interleaved).toBeGreaterThan(0);
+    expect(storage.keys()).toEqual([`${AUTH_INTENT_NEW_TAB_PREFIX}${secondId}`]);
+    expect(consumeNewTabAuthIntent(storage, second.id, 8_000)).toEqual(second);
+    expect(consumeNewTabAuthIntent(storage, first.id, 8_000)).toBeNull();
+    expect(storage.length).toBe(0);
+  });
+
+  it("does not bring a consumed intent back when another tab writes its own while the return was reading", () => {
+    // The order the old single-key map lost: B's tab read the storage before A was consumed and wrote after.
+    const storage = new MemoryStorage();
+    const first = reaction("elina", id, 5_000);
+    persistNewTabAuthIntent(storage, first);
+    const seenByOtherTab = storage.keys();
+    expect(consumeNewTabAuthIntent(storage, first.id, 7_000)).toEqual(first);
+    persistNewTabAuthIntent(storage, reaction("yuna", secondId, 6_000));
+    sweepNewTabAuthIntents(storage, [...seenByOtherTab, ...storage.keys()], 7_000);
+
+    expect(storage.keys()).toEqual([`${AUTH_INTENT_NEW_TAB_PREFIX}${secondId}`]);
+  });
+
+  it("sweeps only expired or unreadable new-tab intents and the old single key", () => {
+    const storage = new MemoryStorage();
+    const expired = reaction("elina", id, 1_000);
+    const live = reaction("yuna", secondId, 1_000 + AUTH_INTENT_MAX_AGE_MS);
+    persistNewTabAuthIntent(storage, expired);
+    persistNewTabAuthIntent(storage, live);
+    storage.setItem(`${AUTH_INTENT_NEW_TAB_PREFIX}broken`, "{");
+    // A live record filed under another intent's key is not one any address can name.
+    storage.setItem(`${AUTH_INTENT_NEW_TAB_PREFIX}33333333-3333-4333-8333-333333333333`, JSON.stringify(live));
+    storage.setItem("byus:auth-intent:new-tab:v1", JSON.stringify({ [secondId]: live }));
+    storage.setItem("byus:auth-intent:v1:unrelated", "kept");
+    storage.setItem("byus.creator-page.seen.v1", "1");
+
+    sweepNewTabAuthIntents(storage, storage.keys(), live.createdAt + 1);
+
+    expect(storage.keys().sort()).toEqual(["byus.creator-page.seen.v1", "byus:auth-intent:v1:unrelated", `${AUTH_INTENT_NEW_TAB_PREFIX}${secondId}`].sort());
+    expect(consumeNewTabAuthIntent(storage, live.id, live.createdAt + 1)).toEqual(live);
   });
 
   it("retains only attendance drafts until their bounded event deadline", () => {
