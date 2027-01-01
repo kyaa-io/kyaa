@@ -12,6 +12,7 @@ import { PublicSeedProvider } from "@/features/fanpage/ui/public-seed";
 import { BrandShopSeed } from "@/features/commerce/ui/use-brand-shop";
 import { readBrandShopSeed } from "@/server/commerce/seed";
 import { creatorFirstLikePrepaint } from "@/server/groups/creator-first-like";
+import { CreatorFirstLikePrepaint } from "@/features/groups/ui/creator-first-like-prepaint";
 
 /** 모임 기능이 켜진 페이지의 머리·접속 띠·탭. wave와 기능이 꺼진 경로는 프레임 없이 옛 화면을 그린다. */
 export default async function CreatorPageLayout({ params, children }: { params: Promise<{ slug: string }>; children: ReactNode }) {
@@ -28,5 +29,5 @@ export default async function CreatorPageLayout({ params, children }: { params: 
   const signedIn = (await cookies()).has("privy-session");
   // 비로그인 브라우저의 팬페이지: 첫 그림 전에 인스타·SNS 첫 방문인지 정해, 큰 좋아요 자리가 처음부터 있거나 처음부터 없다.
   const firstLikePrepaint = (detail?.page.kind ?? (celebrity.roles.includes("brand") ? "brand" : "fan")) === "fan" ? await creatorFirstLikePrepaint() : null;
-  return <BrandShopSeed slug={slug} value={shopSeed}>{firstLikePrepaint?.script ? <script dangerouslySetInnerHTML={{ __html: firstLikePrepaint.script }} /> : null}<CreatorPageFrame firstLikeCandidate={firstLikePrepaint !== null} slug={slug} celebrity={celebrity} celebrityLocale={toContentLocale(locale)} initialDetail={detail ?? undefined} reserveMenu={signedIn} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag}><PublicSeedProvider seeds={gallerySeeds}>{children}</PublicSeedProvider></CreatorPageFrame></BrandShopSeed>;
+  return <BrandShopSeed slug={slug} value={shopSeed}>{firstLikePrepaint ? <CreatorFirstLikePrepaint script={firstLikePrepaint} /> : null}<CreatorPageFrame firstLikeCandidate={firstLikePrepaint !== null} slug={slug} celebrity={celebrity} celebrityLocale={toContentLocale(locale)} initialDetail={detail ?? undefined} reserveMenu={signedIn} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag}><PublicSeedProvider seeds={gallerySeeds}>{children}</PublicSeedProvider></CreatorPageFrame></BrandShopSeed>;
 }

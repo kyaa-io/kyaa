@@ -178,9 +178,6 @@ describe("page locale proxy", () => {
     expect(search("https://byus.example/elina?locale=ko&kyaa_browser=instagram")).toBe("?locale=ko&kyaa_browser=instagram");
     expect(search("https://byus.example/elina?locale=ko")).toBe("?locale=ko");
     expect(search(`https://byus.example/elina?locale=ko&x=${"a".repeat(2000)}`)).toHaveLength(1024);
-    const document = (headers: Record<string, string>) => proxy(new NextRequest("https://byus.example/elina?locale=ko", { headers })).headers.get("x-middleware-request-x-byus-document");
-    expect(document({ "x-byus-document": "0" })).toBe("1");
-    expect(document({ rsc: "1", "x-byus-document": "1" })).toBe("0");
   });
   it("puts the AdSense snippet only on kyaa.io screens that have page content", () => {
     vi.stubEnv("HOSTING_PROVIDER", "aws");

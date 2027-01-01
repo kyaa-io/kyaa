@@ -9,6 +9,7 @@ import { parseAppLocale, toContentLocale } from "@/i18n/locales";
 import { loadPublicGroupDetail, loadPublicGroupHasArtists, loadPublicGroupPostsEmpty } from "@/server/groups/public-detail";
 import { loadSeoCreator } from "@/server/seo/public-content";
 import { creatorFirstLikePrepaint } from "@/server/groups/creator-first-like";
+import { CreatorFirstLikePrepaint } from "@/features/groups/ui/creator-first-like-prepaint";
 
 /** 머리·접속 띠·탭은 여기서 한 번만 마운트된다. 탭(`?tab=`)을 바꿔도 다시 그려지지 않는다.
  * 비로그인 독자가 받는 공개 상세로 머리를 서버에서 바로 그리고, 브라우저가 로그인을 확인한 뒤 그 사람의 상세로 바꾼다. */
@@ -25,5 +26,5 @@ export default async function GroupPageLayout({ params, children }: { params: Pr
   // 로그인한 브라우저(Privy 세션 쿠키)면 회원 메뉴가 들어올 자리를 먼저 비워 두어, 이 사람의 상세가 도착할 때 제목 줄이 다시 접히지 않게 한다.
   const signedIn = (await cookies()).has("privy-session");
   const firstLikePrepaint = celebrity && page?.kind === "fan" ? await creatorFirstLikePrepaint() : null;
-  return <>{firstLikePrepaint?.script ? <script dangerouslySetInnerHTML={{ __html: firstLikePrepaint.script }} /> : null}<GroupPageFrame firstLikeCandidate={firstLikePrepaint !== null} pageId={pageId} initialDetail={detail ?? undefined} reserveMenu={signedIn} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag} celebrity={celebrity} celebrityLocale={celebrity ? toContentLocale(locale) : undefined}>{children}</GroupPageFrame></>;
+  return <>{firstLikePrepaint ? <CreatorFirstLikePrepaint script={firstLikePrepaint} /> : null}<GroupPageFrame firstLikeCandidate={firstLikePrepaint !== null} pageId={pageId} initialDetail={detail ?? undefined} reserveMenu={signedIn} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag} celebrity={celebrity} celebrityLocale={celebrity ? toContentLocale(locale) : undefined}>{children}</GroupPageFrame></>;
 }
