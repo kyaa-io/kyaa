@@ -18,7 +18,7 @@ async function visitor(options = {}) {
   await context.addInitScript(() => window.localStorage.setItem('kyaa.analytics-consent.v1', 'denied'));
   return context;
 }
-const large = (page) => page.locator('[data-figma-node="65:884 65:1109"] a');
+const large = (page) => page.locator('a[data-overlay-focus-key="first-reaction-large"]');
 // 로그인 확인이 끝난 칩(확인 전에는 비활성 버튼이다).
 const chip = (page) => page.locator('#first-reaction a, #first-reaction button:not(:disabled), #first-reaction[data-reaction-complete]');
 const write = (page) => page.locator('a[data-fan-action]').filter({hasText: /^글쓰기$/});
