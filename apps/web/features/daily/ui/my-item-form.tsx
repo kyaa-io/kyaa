@@ -26,9 +26,6 @@ const isPlace = (category: ItemCategory) => category === "place";
 /** The design's field frames (390 · 1440), for the design comparison. */
 const fieldNodes: Partial<Record<CreatorField, string>> = { brand: "141:5209 141:5659", name: "141:5213 141:5663", linkUrl: "141:5217 141:5667", comment: "141:5221 141:5671" };
 const categoryNodes: Record<ItemCategory, string> = { place: "141:5201 141:5651", fashion: "141:5203 141:5653", beauty: "141:5205 141:5655", food: "141:5207 141:5657" };
-const keys = Object.keys(blank) as (keyof Values)[];
-/** Whether the stored row holds what one save sent (the server trims the text). */
-const wrote = (row: Values, sent: Values) => keys.every(key => row[key] === (typeof sent[key] === "string" ? sent[key].trim() : sent[key]));
 
 export type ItemFormTarget = { noticeId: string; item: MyItem | null };
 type Status = "idle" | "saving" | "failed" | "full" | "stale" | "fetching" | "latestFailed";
@@ -52,6 +49,8 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   const addId = useRef("");
   /** What each save since that read sent: one of them may have been written without an answer. */
   const sent = useRef<Values[]>([]);
+  /** The id of every save this form has sent. The server takes a save over a version one of these wrote, and over nobody else's. */
+  const asked = useRef<string[]>([]);
   const [detail, setDetail] = useState(Boolean(target.item));
   const [image, setImage] = useState<string | null>(null);
   const [errors, setErrors] = useState<CreatorField[]>([]);
@@ -99,28 +98,18 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
     setErrors(wrong);
     if (wrong.length > 0) { inputs.current[fieldsOf(values.category).find(field => wrong.includes(field))!]?.focus(); return; }
     setStatus("saving");
-    // A product turned into a place loses its brand and shop address, which the place form has no field for.
-    const patch = (row: MyItem) => request(`/api/daily/mine/items/${row.id}`, { method: "PATCH", body: JSON.stringify({ action: "edit", updatedAt: row.updatedAt,
-      item: isPlace(values.category) && !isPlace(row.category) ? { ...item, brand: "", linkUrl: "" } : item }) });
-    const add = () => {
-      addId.current ||= crypto.randomUUID();
-      return request("/api/daily/mine/items", { method: "POST", body: JSON.stringify({ noticeId: target.noticeId, itemId: addId.current, item }) });
-    };
-    const before = [...sent.current];
+    // An earlier save may have been written without an answer. The server knows its id: it lets this one correct that row, and
+    // answers 409 once anyone else has written since, whatever they changed.
+    const requestId = crypto.randomUUID(), prior = asked.current.slice(-20);
+    asked.current.push(requestId);
     sent.current.push(values);
-    const send = async () => {
-      try {
-        return await (current ? patch(current) : add());
-      } catch (error) {
-        if (!(error instanceof GroupRequestError && error.status === 409) || before.length === 0) throw error;
-        // An earlier save of this form may have been written without an answer: correct that row, unless someone else has changed it.
-        const { item: row } = myItemResultSchema.parse(await request(`/api/daily/mine/items/${current?.id ?? addId.current}`));
-        if (!before.some(values => wrote(valuesOf(row), values))) throw error;
-        return patch(row);
-      }
-    };
+    addId.current ||= crypto.randomUUID();
+    // A product turned into a place loses its brand and shop address, which the place form has no field for.
+    const whole = isPlace(values.category) ? { ...item, brand: "", linkUrl: "" } : item;
     try {
-      myItemResultSchema.parse(await send());
+      myItemResultSchema.parse(await (current
+        ? request(`/api/daily/mine/items/${current.id}`, { method: "PATCH", body: JSON.stringify({ action: "edit", updatedAt: current.updatedAt, requestId, prior, item: isPlace(current.category) ? item : whole }) })
+        : request("/api/daily/mine/items", { method: "POST", body: JSON.stringify({ noticeId: target.noticeId, itemId: addId.current, requestId, prior, item: whole }) })));
       await reload();
       onSaved();
     } catch (error) {
@@ -150,11 +139,12 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
   };
   const manual = () => { setValues(list => ({ ...blank, category: list.category, name: list.name.trim(), comment: list.comment, isAd: list.isAd })); setImage(null); setDetail(true); };
 
-  /** "Latest value …  Use this" under a field the creator edited that someone else also changed. */
+  /** "Latest value …  Use this" under a field the creator edited that someone else also changed. Taking the newest value gives the
+   * field back: it follows the stored value again until the creator types in it. */
   const newer = (key: keyof Values, shown: (value: Values) => string) => latest && latest[key] !== values[key] && <div className={styles.latest}>
     <FanText role="meta">{t("latestValue")}</FanText>
     <FanText role="meta" className={styles.latestValue}>{shown(latest) || t("emptyValue")}</FanText>
-    <FanAction variant="neutral" size="sm" onClick={() => change(key, latest[key])}>{t("useLatest")}</FanAction>
+    <FanAction variant="neutral" size="sm" onClick={() => { if (busy) return; own.current = new Set([...own.current].filter(field => field !== key)); change(key, latest[key]); }}>{t("useLatest")}</FanAction>
   </div>;
   const field = (name: CreatorField) => {
     const id = `my-item-${name}`, wrong = errors.includes(name), tooLong = values[name].trim().length > limits[name];

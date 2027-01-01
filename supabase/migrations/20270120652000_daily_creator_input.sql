@@ -65,8 +65,11 @@ $$;
 
 -- Add, confirm, correct, take down or restore one item. `p_item` holds only the fields of the form that sent it: a key that is
 -- not there keeps the stored value. The evidence note is written here and nowhere else; `comment` is the public note.
+-- The screen names every change it asks for (`p_request_id`, kept as the revision's correlation id). A change goes through only on
+-- the version the screen read (`p_updated_at`) or on one written by a request of its own that got no answer (`p_prior`); the same
+-- request sent again gets the row it already wrote. What the row looks like now is never taken for proof of who changed it.
 create function public.write_my_daily_item(p_app_user_id uuid, p_action text, p_notice_id uuid, p_item_id uuid,
-  p_updated_at timestamptz, p_item jsonb, p_correlation_id uuid)
+  p_updated_at timestamptz, p_item jsonb, p_request_id uuid, p_prior uuid[] default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
   v_notice uuid := p_notice_id;
@@ -79,9 +82,11 @@ declare
   v_changed boolean;
   v_moved boolean;
   v_photo record;
+  v_action text := p_action;
+  v_writer uuid;
 begin
   perform public.fan_web_lock_active_user(p_app_user_id);
-  if p_action not in ('add', 'confirm', 'edit', 'hide', 'undo') then raise exception 'DAILY_MINE_INVALID' using errcode = '22023'; end if;
+  if p_request_id is null or p_action not in ('add', 'confirm', 'edit', 'hide', 'undo') then raise exception 'DAILY_MINE_INVALID' using errcode = '22023'; end if;
   if p_action <> 'add' then select notice_id into v_notice from public.notice_items where id = p_item_id; end if;
   select celebrity_id into v_celebrity from public.celebrity_notices
     where id = v_notice and post_type = 'artist_post' and publication_status = 'published' and archived_at is null for update;
@@ -91,18 +96,17 @@ begin
     from public.notice_items i where i.notice_id = v_notice;
 
   if p_action = 'add' then
-    -- The form names the new row, so a save sent again after a lost answer finds what the first one wrote.
     if p_item_id is null then raise exception 'DAILY_MINE_INVALID' using errcode = '22023'; end if;
     select * into v_old from public.notice_items where id = p_item_id for update;
-    if found then
-      if v_old.notice_id = v_notice and v_old.is_public and row(v_old.category, v_old.brand, v_old.name, v_old.link_url, v_old.comment,
-          v_old.region, v_old.address, v_old.hours, v_old.is_ad) is not distinct from row(p_item->>'category', nullif(btrim(p_item->>'brand'), ''),
-          btrim(p_item->>'name'), nullif(btrim(p_item->>'linkUrl'), ''), nullif(btrim(p_item->>'comment'), ''), nullif(btrim(p_item->>'region'), ''),
-          nullif(btrim(p_item->>'address'), ''), nullif(btrim(p_item->>'hours'), ''), coalesce((p_item->>'isAd')::boolean, false)) then
-        return public.my_daily_item_json(v_old);
-      end if;
-      raise exception 'DAILY_MINE_STALE' using errcode = 'P0001';
-    end if;
+    -- The form names the new row, so a save sent again finds what an earlier one wrote and corrects it like any other edit.
+    if found and v_old.notice_id <> v_notice then raise exception 'DAILY_MINE_STALE' using errcode = 'P0001'; end if;
+    if found then v_action := 'edit'; end if;
+  else
+    select * into v_old from public.notice_items where id = p_item_id and notice_id = v_notice for update;
+    if not found then raise exception 'DAILY_MINE_NOT_FOUND' using errcode = 'P0002'; end if;
+  end if;
+
+  if v_action = 'add' then
     if jsonb_array_length(v_before) >= 30 then raise exception 'DAILY_MINE_FULL' using errcode = 'P0001'; end if;
     -- A photo comes only with a value picked from the search, and only while it still names that same product.
     select i.image_url, i.image_source_url into v_photo from public.notice_items i
@@ -119,24 +123,32 @@ begin
       clock_timestamp(), v_note, 'creator', p_app_user_id)
     returning * into v_new;
   else
-    select * into v_old from public.notice_items where id = p_item_id and notice_id = v_notice for update;
-    -- Sent again after a lost answer: the item is already as asked, and a hide must still hand back the row its undo names.
-    if found and ((p_action = 'hide' and not v_old.is_public) or (p_action = 'undo' and v_old.is_public)) then
-      return public.my_daily_item_json(v_old);
+    -- The request of this account that wrote the version stored now: the revision in which the row came to this time. null when
+    -- anyone else wrote it.
+    select r.correlation_id into v_writer from public.notice_item_revisions r
+      where r.notice_id = v_notice and r.changed_by_kind = 'creator' and r.changed_by_app_user_id = p_app_user_id
+        and exists (select 1 from jsonb_array_elements(r.after_items) a
+          where a.value->>'id' = p_item_id::text and (a.value->>'updatedAt')::timestamptz = v_old.updated_at)
+        and not exists (select 1 from jsonb_array_elements(r.before_items) b
+          where b.value->>'id' = p_item_id::text and (b.value->>'updatedAt')::timestamptz = v_old.updated_at)
+      order by r.id desc limit 1;
+    -- Sent again after a lost answer: this request already wrote the row, and a hide must still hand back the row its undo names.
+    if v_writer = p_request_id then return public.my_daily_item_json(v_old); end if;
+    if v_old.updated_at is distinct from p_updated_at and not coalesce(v_writer = any(p_prior), false) then
+      raise exception 'DAILY_MINE_STALE' using errcode = 'P0001';
     end if;
-    if not found or (p_action <> 'undo' and not v_old.is_public) then raise exception 'DAILY_MINE_NOT_FOUND' using errcode = 'P0002'; end if;
-    if v_old.updated_at is distinct from p_updated_at then raise exception 'DAILY_MINE_STALE' using errcode = 'P0001'; end if;
-    if p_action = 'confirm' then
+    if v_action <> 'undo' and not v_old.is_public then raise exception 'DAILY_MINE_NOT_FOUND' using errcode = 'P0002'; end if;
+    if v_action = 'confirm' then
       -- A note someone else wrote would be shown as the creator's; they read it in the edit form first.
       if v_old.source_kind = 'ai' and v_old.comment is not null then raise exception 'DAILY_MINE_NOTE_UNREAD' using errcode = '22023'; end if;
       update public.notice_items set source_kind = 'creator', creator_confirmed_at = clock_timestamp(), creator_confirmed_note = v_note,
         updated_by_kind = 'creator', updated_by_app_user_id = p_app_user_id, updated_by_admin_allowlist_id = null, updated_at = clock_timestamp()
         where id = p_item_id returning * into v_new;
-    elsif p_action = 'hide' then
+    elsif v_action = 'hide' then
       update public.notice_items set is_public = false,
         updated_by_kind = 'creator', updated_by_app_user_id = p_app_user_id, updated_by_admin_allowlist_id = null, updated_at = clock_timestamp()
         where id = p_item_id returning * into v_new;
-    elsif p_action = 'undo' then
+    elsif v_action = 'undo' then
       -- Only straight back from this creator's own 'hide': the newest revision that changed the row.
       if not coalesce((
         select r.changed_by_kind = 'creator' and (b.value->>'isPublic')::boolean and not (a.value->>'isPublic')::boolean
@@ -181,9 +193,9 @@ begin
   select coalesce(jsonb_agg(public.notice_item_json(i, true) order by i.sort_order, i.created_at), '[]'::jsonb) into v_after
     from public.notice_items i where i.notice_id = v_notice;
   insert into public.notice_item_revisions(notice_id, changed_by_kind, changed_by_app_user_id, correlation_id, before_items, after_items)
-    values (v_notice, 'creator', p_app_user_id, p_correlation_id, v_before, v_after);
+    values (v_notice, 'creator', p_app_user_id, p_request_id, v_before, v_after);
   insert into public.audit_logs(actor_app_user_id, action, entity_type, entity_id, correlation_id, before_after_summary)
-    values (p_app_user_id, 'notice.item.creator.' || p_action, 'celebrity_notice', v_notice::text, p_correlation_id,
+    values (p_app_user_id, 'notice.item.creator.' || v_action, 'celebrity_notice', v_notice::text, p_request_id,
       jsonb_build_object('itemId', v_new.id));
   return public.my_daily_item_json(v_new);
 end $$;
@@ -315,12 +327,12 @@ end $$;
 revoke all on function public.save_notice_items(uuid, uuid, uuid, uuid, uuid, jsonb, boolean, jsonb) from public, anon, authenticated;
 revoke all on function public.read_my_daily_posts(uuid, public.content_locale) from public, anon, authenticated;
 revoke all on function public.read_my_daily_item(uuid, uuid) from public, anon, authenticated;
-revoke all on function public.write_my_daily_item(uuid, text, uuid, uuid, timestamptz, jsonb, uuid) from public, anon, authenticated;
+revoke all on function public.write_my_daily_item(uuid, text, uuid, uuid, timestamptz, jsonb, uuid, uuid[]) from public, anon, authenticated;
 revoke all on function public.search_my_daily_items(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.save_notice_items(uuid, uuid, uuid, uuid, uuid, jsonb, boolean, jsonb) to service_role;
 grant execute on function public.read_my_daily_posts(uuid, public.content_locale) to service_role;
 grant execute on function public.read_my_daily_item(uuid, uuid) to service_role;
-grant execute on function public.write_my_daily_item(uuid, text, uuid, uuid, timestamptz, jsonb, uuid) to service_role;
+grant execute on function public.write_my_daily_item(uuid, text, uuid, uuid, timestamptz, jsonb, uuid, uuid[]) to service_role;
 grant execute on function public.search_my_daily_items(uuid, text, text) to service_role;
 
 notify pgrst, 'reload schema';

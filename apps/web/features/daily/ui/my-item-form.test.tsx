@@ -11,16 +11,17 @@ type Row = MyItem;
 const base: Row = { id: "d1c00101-0000-4000-8000-000000000001", category: "place", brand: null, name: "숲", priceBand: null, linkUrl: null, comment: null, region: null, address: null, hours: null,
   accessNote: null, lat: null, lng: null, isAd: false, sortOrder: 0, verifiedByCreator: true, isPublic: true, updatedAt: "2027-01-01T10:00:00+09:00" };
 const placeFields = ["region", "address", "hours", "brand", "linkUrl", "comment"] as const;
-type Sent = { itemId?: string; updatedAt?: string; item: Record<string, unknown> };
+type Sent = { itemId?: string; updatedAt?: string; requestId: string; prior: string[]; item: Record<string, unknown> };
 
 /** A stand-in for the routes: one row, written like `write_my_daily_item`. `lose` drops the answer of the next write after it is stored. */
 function server(start: Row | null) {
-  const state = { row: start, lose: false, fail: false, calls: [] as string[], bodies: [] as Sent[], hold: null as Promise<void> | null };
+  // `writer`: the request that wrote the stored version, null once anyone else has.
+  const state = { row: start, writer: null as string | null, lose: false, fail: false, calls: [] as string[], bodies: [] as Sent[], hold: null as Promise<void> | null };
   let tick = 0;
   const stored = (row: Row, item: Sent["item"]): Row => ({ ...row, category: item.category as Row["category"], name: String(item.name).trim(), isAd: Boolean(item.isAd),
     ...Object.fromEntries(placeFields.filter(key => key in item).map(key => [key, String(item[key] ?? "").trim() || null])) });
   const touch = () => `2027-01-01T11:00:${String(++tick).padStart(2, "0")}+09:00`;
-  const other = (change: Partial<Row>) => { state.row = { ...state.row!, ...change, updatedAt: touch() }; };
+  const other = (change: Partial<Row>) => { state.row = { ...state.row!, ...change, updatedAt: touch() }; state.writer = null; };
   const request = async (path: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     if (path.includes("/suggest")) { state.calls.push("SUGGEST"); return { items: [] }; }
@@ -29,14 +30,10 @@ function server(start: Row | null) {
     const body = JSON.parse(String(init!.body)) as Sent;
     state.bodies.push(body);
     if (state.fail) { state.fail = false; throw new GroupRequestError(500, "FAILED"); }
-    if (method === "POST") {
-      const next = stored({ ...base, id: body.itemId! }, body.item);
-      if (state.row) { if (JSON.stringify({ ...next, updatedAt: "" }) !== JSON.stringify({ ...state.row, updatedAt: "" })) throw new GroupRequestError(409, "FAN_WEB_CONFLICT"); }
-      else state.row = { ...next, updatedAt: touch() };
-    } else {
-      if (body.updatedAt !== state.row!.updatedAt) throw new GroupRequestError(409, "FAN_WEB_CONFLICT");
-      state.row = { ...stored(state.row!, body.item), updatedAt: touch() };
-    }
+    if (state.row && state.writer === body.requestId) return { item: state.row };
+    if (state.row && body.updatedAt !== state.row.updatedAt && !body.prior.includes(state.writer ?? "")) throw new GroupRequestError(409, "FAN_WEB_CONFLICT");
+    state.row = { ...stored(state.row ?? { ...base, id: body.itemId! }, body.item), updatedAt: touch() };
+    state.writer = body.requestId;
     if (state.lose) { state.lose = false; throw new TypeError("Failed to fetch"); }
     return { item: state.row };
   };
@@ -76,7 +73,7 @@ describe("useItemForm, adding", () => {
     await press();
     expect(onSaved).toHaveBeenCalledOnce();
     expect(api.state.row).toMatchObject({ region: "제주", address: "남의 주소" });
-    expect(api.state.calls.filter(call => call !== "SUGGEST")).toEqual(["POST", "POST", "GET", "GET", "PATCH"]);
+    expect(api.state.calls.filter(call => call !== "SUGGEST")).toEqual(["POST", "POST", "GET", "PATCH"]);
   });
   it("keeps a field typed away and back between two unanswered saves", async () => {
     const api = server(null); open(api, null);
@@ -136,6 +133,32 @@ describe("useItemForm, correcting", () => {
     await press();
     expect(onSaved).toHaveBeenCalledOnce();
     expect(api.state.row).toMatchObject({ region: "제주" });
+  });
+  it("goes to the conflict after a lost answer when someone else changed only what the form does not show", async () => {
+    const api = server(base), onSaved = open(api, base);
+    type("지역", "제주"); api.state.lose = true; await press();
+    // Another window changes the photo: every value of the form is still what this form sent.
+    api.other({});
+    await press();
+    expect(primary()).toBe("최신 값 불러오기");
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(api.state.calls).toEqual(["PATCH", "PATCH"]);
+    expect(api.state.bodies[1].prior).toEqual([api.state.bodies[0].requestId]);
+  });
+  it("lets a field follow the newest value again once 'use this value' was pressed", async () => {
+    const api = server(base), onSaved = open(api, base);
+    api.other({ region: "부산" });
+    type("지역", "제주"); await press(); await press();
+    expect(value("지역")).toBe("제주");
+    fireEvent.click(screen.getByRole("button", { name: "이 값 쓰기" }));
+    expect(value("지역")).toBe("부산");
+    api.other({ region: "대구" });
+    await press(); await press();
+    expect(value("지역")).toBe("대구");
+    expect(screen.queryByText("최신 값")).toBeNull();
+    await press();
+    expect(onSaved).toHaveBeenCalledOnce();
+    expect(api.state.row).toMatchObject({ region: "대구" });
   });
   it("keeps a field put back to its first value after an unanswered save and someone else's change", async () => {
     const start = { ...base, region: "서울" }, api = server(start); open(api, start);

@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSheet, type FanDialogPrimary, type FanSheetProps } from "@/components/fan-ui/fan-dialog";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
@@ -101,6 +101,9 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
   const [busy, setBusy] = useState<"confirm" | "hide" | "undo" | null>(null);
   /** The post being worked on: a re-read may no longer list it among the newest of its new group. */
   const [kept, setKept] = useState<MyPost | null>(() => data?.posts.find(entry => entry.id === startPost) ?? null);
+  /** One id for each change asked of a version of an item, kept until it is answered: pressed again after a lost answer, the server
+   * knows the same request and no other. */
+  const asked = useRef(new Map<string, string>());
 
   if (view.kind === "form") return <FormSheet mine={mine} locale={locale} target={view.target} onClose={onClose} onDone={() => setView({ kind: "post", postId: view.postId })} />;
 
@@ -110,8 +113,11 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
 
   const act = async (action: "confirm" | "hide" | "undo", item: MyItem, postId: string) => {
     setBusy(action);
+    const key = `${action}:${item.id}:${item.updatedAt}`, requestId = asked.current.get(key) ?? crypto.randomUUID();
+    asked.current.set(key, requestId);
     try {
-      const result = myItemResultSchema.parse(await mine.request(`/api/daily/mine/items/${item.id}`, { method: "PATCH", body: JSON.stringify({ action, updatedAt: item.updatedAt }) }));
+      const result = myItemResultSchema.parse(await mine.request(`/api/daily/mine/items/${item.id}`, { method: "PATCH", body: JSON.stringify({ action, updatedAt: item.updatedAt, requestId }) }));
+      asked.current.delete(key);
       setKept(current => current?.id === postId ? { ...current, items: [...current.items.filter(entry => entry.id !== item.id), ...(result.item.isPublic ? [result.item] : [])] } : current);
       await mine.reload();
       setAt(0);
@@ -124,7 +130,7 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
     } catch (error) {
       // Nothing typed to keep: show the newest values.
       const stale = error instanceof GroupRequestError && (error.status === 409 || error.status === 404);
-      if (stale) await mine.reload();
+      if (stale) { asked.current.delete(key); await mine.reload(); }
       // A hidden item is no longer on screen, so an undo that failed is offered again.
       const again = action === "undo" && !stale ? { duration: 8000, action: { label: t("undo"), onClick: () => void act("undo", item, postId) } } : {};
       showFanToast({ title: t(stale ? "changedElsewhere" : "saveFailed"), tone: "error", ...again });
