@@ -53,6 +53,9 @@ const type = (label: string, value: string) => fireEvent.change(screen.getByLabe
 const value = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value;
 const press = async () => { await act(async () => { fireEvent.click(screen.getByTestId("primary")); }); };
 const primary = () => screen.getByTestId("primary").textContent;
+const chip = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+const product: Row = { ...base, category: "food", brand: "농심", name: "너구리", linkUrl: "https://nongshim.com/neoguri" };
+const kinds = ["place", "fashion", "beauty", "food"] as const, names = { place: "장소", fashion: "패션", beauty: "뷰티", food: "푸드" };
 const manual = () => fireEvent.click(screen.getByRole("button", { name: "직접 입력" }));
 
 describe("useItemForm, adding", () => {
@@ -183,6 +186,39 @@ describe("useItemForm, correcting", () => {
     await press(); await press();
     expect(value("지역")).toBe("제주");
     expect(value("영업시간")).toBe("09:00");
+  });
+  it("leaves no brand or shop address on a place that an unanswered save had turned into a product", async () => {
+    const api = server(base), onSaved = open(api, base);
+    chip("푸드"); type("브랜드", "농심"); type("구매 주소", "https://nongshim.com/neoguri");
+    api.state.lose = true; await press();
+    expect(api.state.row).toMatchObject({ category: "food", brand: "농심", linkUrl: "https://nongshim.com/neoguri" });
+    chip("장소"); await press();
+    expect(onSaved).toHaveBeenCalledOnce();
+    expect(api.state.calls).toEqual(["PATCH", "PATCH"]);
+    expect(api.state.bodies[1].item).toMatchObject({ category: "place", brand: "", linkUrl: "" });
+    expect(api.state.row).toMatchObject({ category: "place", brand: null, linkUrl: null });
+  });
+  it("leaves no area, address or hours on a product that an unanswered save had turned into a place", async () => {
+    const start = { ...product, category: "beauty" as const }, api = server(start), onSaved = open(api, start);
+    chip("장소"); type("지역", "제주"); type("주소", "애월읍 1"); type("영업시간", "09:00");
+    api.state.lose = true; await press();
+    expect(api.state.row).toMatchObject({ category: "place", region: "제주", brand: null });
+    chip("뷰티"); await press();
+    expect(onSaved).toHaveBeenCalledOnce();
+    expect(api.state.bodies[1].item).toMatchObject({ category: "beauty", region: "", address: "", hours: "" });
+    expect(api.state.row).toMatchObject({ category: "beauty", region: null, address: null, hours: null });
+  });
+  // Every change of kind: the fields the new kind has no use for go out empty, never left out.
+  it.each(kinds.flatMap(from => kinds.filter(to => to !== from).map(to => [from, to] as const)))("sends the other kind's fields empty when %s becomes %s", async (from, to) => {
+    const start = from === "place" ? { ...base, region: "서울", address: "성수동 1", hours: "09:00" } : { ...product, category: from };
+    const api = server(start), onSaved = open(api, start);
+    chip(names[to]); await press();
+    expect(onSaved).toHaveBeenCalledOnce();
+    const sent = api.state.bodies[0].item, between = from !== "place" && to !== "place";
+    expect(sent).toMatchObject(to === "place" ? { category: to, brand: "", linkUrl: "" } : { category: to, region: "", address: "", hours: "" });
+    // Between two kinds of product the brand and the shop address stay.
+    if (between) expect(api.state.row).toMatchObject({ brand: "농심", linkUrl: "https://nongshim.com/neoguri" });
+    else expect(api.state.row).toMatchObject({ brand: null, linkUrl: null, region: null, address: null, hours: null });
   });
   it("moves the typed values into a new item when the row is gone", async () => {
     const api = server(base), onSaved = open(api, base);

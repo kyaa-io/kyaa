@@ -64,7 +64,9 @@ returns jsonb language sql stable security definer set search_path='' as $$
 $$;
 
 -- Add, confirm, correct, take down or restore one item. `p_item` holds only the fields of the form that sent it: a key that is
--- not there keeps the stored value. The evidence note is written here and nowhere else; `comment` is the public note.
+-- not there keeps the stored value. A field the item's kind has no form field for is emptied here whatever was sent or stored: a
+-- place keeps no brand or shop address, a product no area, address or hours. The evidence note is written here and nowhere else;
+-- `comment` is the public note.
 -- The screen names every change it asks for (`p_request_id`, kept as the revision's correlation id). A change goes through only on
 -- the version the screen read (`p_updated_at`) or on one written by a request of its own that got no answer (`p_prior`); the same
 -- request sent again gets the row it already wrote. What the row looks like now is never taken for proof of who changed it.
@@ -115,9 +117,12 @@ begin
       limit 1;
     insert into public.notice_items(id, notice_id, source_kind, category, brand, name, link_url, comment, region, address, hours,
       image_url, image_source_url, is_public, is_ad, sort_order, creator_confirmed_at, creator_confirmed_note, updated_by_kind, updated_by_app_user_id)
-    values (p_item_id, v_notice, 'creator', p_item->>'category', nullif(btrim(p_item->>'brand'), ''), btrim(p_item->>'name'),
-      nullif(btrim(p_item->>'linkUrl'), ''), nullif(btrim(p_item->>'comment'), ''), nullif(btrim(p_item->>'region'), ''),
-      nullif(btrim(p_item->>'address'), ''), nullif(btrim(p_item->>'hours'), ''), v_photo.image_url, v_photo.image_source_url,
+    values (p_item_id, v_notice, 'creator', p_item->>'category',
+      case when p_item->>'category' <> 'place' then nullif(btrim(p_item->>'brand'), '') end, btrim(p_item->>'name'),
+      case when p_item->>'category' <> 'place' then nullif(btrim(p_item->>'linkUrl'), '') end, nullif(btrim(p_item->>'comment'), ''),
+      case when p_item->>'category' = 'place' then nullif(btrim(p_item->>'region'), '') end,
+      case when p_item->>'category' = 'place' then nullif(btrim(p_item->>'address'), '') end,
+      case when p_item->>'category' = 'place' then nullif(btrim(p_item->>'hours'), '') end, v_photo.image_url, v_photo.image_source_url,
       true, coalesce((p_item->>'isAd')::boolean, false),
       (select coalesce(least(max(sort_order) + 1, 999), 0) from public.notice_items where notice_id = v_notice),
       clock_timestamp(), v_note, 'creator', p_app_user_id)
@@ -173,6 +178,9 @@ begin
       if p_item ? 'address' then v_new.address := nullif(btrim(p_item->>'address'), ''); end if;
       if p_item ? 'hours' then v_new.hours := nullif(btrim(p_item->>'hours'), ''); end if;
       if p_item ? 'isAd' then v_new.is_ad := coalesce((p_item->>'isAd')::boolean, false); end if;
+      -- The row may be a product by now (an earlier save of this form that got no answer) while the form still leaves out the
+      -- product's fields: what the new kind has no field for never stays.
+      if v_new.category = 'place' then v_new.brand := null; v_new.link_url := null; end if;
       -- The photo and the price were found for the old product; the pin was found for the old place.
       v_changed := row(v_new.category, v_new.brand, v_new.name) is distinct from row(v_old.category, v_old.brand, v_old.name);
       if v_changed then v_new.image_url := null; v_new.image_source_url := null; v_new.price_band := null; end if;
