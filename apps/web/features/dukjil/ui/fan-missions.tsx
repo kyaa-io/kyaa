@@ -13,8 +13,12 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSectionLink } from "@/components/fan-ui/fan-section-link";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { CertificationGrid } from "@/features/certification/ui/certification-grid";
+import { fixedMenuLabel } from "@/components/fan-shell/fan-app-shell";
 import { fanLoginHref } from "@/components/login-href";
 import { walletCopy } from "@/features/group-wallet/ui/copy";
+import { CHEMI_PASSPORT_DAILY_POINTS } from "@/features/chemi/domain/reward";
+import { useChemiRelease } from "@/features/chemi/ui/chemi-release";
+import { creators as chemiCreators } from "@/features/chemi/ui/creator-choice";
 import type { DukjilActionKey } from "@/features/passport/domain/dukjil-types";
 import type { AppLocale } from "@/i18n/locales";
 import { activeToday, checkinNumbers, missionProgress } from "../domain/dukjil-ui";
@@ -25,10 +29,12 @@ import { EarnBadge } from "./earn-badge";
 import styles from "./fan-missions.module.css";
 import inkStyles from "@/components/fan-ui/fan-ink.module.css";
 
-type MissionKey = "checkin" | DukjilActionKey;
+type MissionKey = "checkin" | "chemi" | DukjilActionKey;
 type Mission = { key: MissionKey; label: string; art: string; href: string };
 
 const LEGACY_KEYS: readonly MissionKey[] = ["checkin", "post", "comment"];
+
+const CHEMI_ART = "/chemi/thumb-overview-128-v2.webp";
 
 /** A page with no creator (모임·취미·브랜드): where its activities happen. Its posts and comments pay no points and have no daily count on the server, so these rows carry neither. */
 export type GroupMissionLinks = { write: string; comment: string };
@@ -40,6 +46,7 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
   const headingId = useId();
   const listId = useId();
   const [showAll, setShowAll] = useState(false);
+  const chemiReleased = useChemiRelease();
   const on = state?.status === "on";
   const guest = state?.status !== "loading" && state?.authenticated === false;
   const today = activeToday(state?.today);
@@ -58,6 +65,7 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
     { key: "comment", label: t("dukjilTileComment"), art: "first-comment", href: board },
     { key: "reaction", label: activityLabel(locale, "reaction"), art: "first-like", href: board },
     { key: "share", label: t("dukjilTileShare"), art: "share", href: noPage ?? `/${slug}?tab=certifications&share=1&locale=${locale}` },
+    ...(chemiReleased && chemiCreators.some(creator => creator === slug) ? [{ key: "chemi" as const, label: fixedMenuLabel.chemi, art: CHEMI_ART, href: `/chemi?locale=${locale}` }] : []),
     { key: "invite", label: t("dukjilTileInvite"), art: "invite", href: `/my/invitations?locale=${locale}` },
     { key: "proof", label: t("dukjilTileProof"), art: "proof", href: proof },
   ];
@@ -77,10 +85,12 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
   const checkedIn = (state?.attendance?.attendedToday ?? false) || anywhere.attended;
   const checkinKnown = checkedIn || anywhere.known || (anywhere.failed && Boolean(state?.attendanceKnown));
   const view = missions
-    .filter(mission => group ? true : on ? Boolean(state?.catalog?.rules[mission.key]) : state?.status === "off" ? LEGACY_KEYS.includes(mission.key) : true)
+    .filter(mission => group || mission.key === "chemi" ? true : on ? Boolean(state?.catalog?.rules[mission.key]) : state?.status === "off" ? LEGACY_KEYS.includes(mission.key) : true)
     .map(mission => {
       if (group) return { mission, points: mission.key === "checkin" ? checkin.points : undefined, count: undefined, limit: null, remaining: null, done: false, period: "day" as const };
       if (mission.key === "checkin") return { mission, points: checkin.points, count: checkinKnown ? Number(checkedIn) : undefined, limit: 1 as number | null, remaining: null as number | null, done: checkedIn, period: "day" as const };
+      // No count and no done stamp: today's readings do not match the paid grants (no passport yet, or a saved 사주 opened again with another favorite).
+      if (mission.key === "chemi") return { mission, points: CHEMI_PASSPORT_DAILY_POINTS, count: 0, limit: null, remaining: null, done: false, period: "day" as const };
       return { mission, ...missionProgress(state?.catalog, state?.today, mission.key) };
     });
   // Catalog order stays put when a mission is done; completion only tints the row.
@@ -103,7 +113,7 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
         // D1 · F3: every row is the shared FanMissionRow (circle art · title · progress at the title's x · one fixed trailing column).
         // The trailing column holds the done tag or the reward.
         return <FanMissionRow mobileExtra={all && !group && on && index >= 6} key={mission.key} dataMission={mission.key} done={finished} href={href} onClick={onClick}
-          art={<MissionArt src={`/images/stamps/ink-v1/${mission.art}.webp`} />}
+          art={<MissionArt src={mission.key === "chemi" ? mission.art : `/images/stamps/ink-v1/${mission.art}.webp`} />}
           title={nameCount ? <>{mission.label}{nameCount}</> : mission.label}
           detail={progress || undefined}
           trailing={finished ? <MissionDoneStamp label={dukjilText(locale, "missionDoneShort")} />
@@ -114,10 +124,10 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
   const capped = !all && preview !== undefined && view.length > preview;
   const rows = rowList(capped && !showAll ? view.slice(0, preview) : view, capped ? listId : undefined);
   // 덕질 tab: three folds. Today = check-in and every activity with a daily limit; the rest wait in "more"; proof is the certification grid.
-  const isDaily = (key: MissionKey) => key === "checkin" || Boolean(ruleDailyLimit(state?.catalog?.rules[key]));
+  const isDaily = (key: MissionKey) => key === "checkin" || key === "chemi" || Boolean(ruleDailyLimit(state?.catalog?.rules[key]));
   const todayRows = view.filter(row => isDaily(row.mission.key));
   const moreRows = view.filter(row => !isDaily(row.mission.key) && row.mission.key !== "proof");
-  const todayLeft = guest ? todayRows.length : todayRows.filter(row => !row.done).length;
+  const todayLeft = guest ? todayRows.length : todayRows.filter(row => !row.done && row.mission.key !== "chemi").length;
   const todayKnown = !guest && !pending && todayRows.every(row => row.count !== undefined);
   const nudge = useNudgeOnce(on && !guest && todayKnown && todayLeft > 0);
   const [expanded, setExpanded] = useState(false);
