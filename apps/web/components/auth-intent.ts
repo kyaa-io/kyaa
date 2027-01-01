@@ -231,34 +231,57 @@ export function consumeAuthIntent(storage: SessionStorageAccess, id: string, now
 
 /**
  * A tab opened from a link with Cmd/Ctrl, Shift or the middle button starts with an empty sessionStorage.
- * The tab that was pressed leaves that one intent in storage every tab can read (one slot, the latest press).
+ * The tab that was pressed leaves the intent in storage every tab can read, one record per intent ID,
+ * so sign-in tabs opened for several creators each find their own.
  */
 export const AUTH_INTENT_NEW_TAB_KEY = "byus:auth-intent:new-tab:v1";
+/** Sign-in tabs a visitor realistically keeps open at once. Older records leave first. */
+export const AUTH_INTENT_NEW_TAB_LIMIT = 8;
 
-export function persistNewTabAuthIntent(storage: SessionStorageAccess, intent: AuthIntent): void {
-  const parsed = authIntentSchema.parse(intent);
-  try { storage.setItem(AUTH_INTENT_NEW_TAB_KEY, JSON.stringify(parsed)); }
+/** The records still usable now. Expired or malformed ones are dropped on the next write. */
+function readNewTabAuthIntents(storage: SessionStorageAccess, now: number): AuthIntent[] {
+  try {
+    const raw = storage.getItem(AUTH_INTENT_NEW_TAB_KEY);
+    if (!raw) return [];
+    const records: unknown = JSON.parse(raw);
+    if (!records || typeof records !== "object" || Array.isArray(records)) return [];
+    return Object.entries(records).flatMap(([id, record]) => {
+      const parsed = authIntentSchema.safeParse(record);
+      return parsed.success && parsed.data.id === id && parsed.data.expiresAt > now ? [parsed.data] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function writeNewTabAuthIntents(storage: SessionStorageAccess, intents: AuthIntent[]): void {
+  if (intents.length === 0) {
+    removeSafely(storage, AUTH_INTENT_NEW_TAB_KEY);
+    return;
+  }
+  try { storage.setItem(AUTH_INTENT_NEW_TAB_KEY, JSON.stringify(Object.fromEntries(intents.map((intent) => [intent.id, intent])))); }
   catch { /* The login URL still carries its safe return path and legacy action. */ }
 }
 
-/** Takes the new-tab intent only when it is the one this address names. Another tab's intent stays. */
+export function persistNewTabAuthIntent(storage: SessionStorageAccess, intent: AuthIntent, now = Date.now()): void {
+  const parsed = authIntentSchema.parse(intent);
+  const others = readNewTabAuthIntents(storage, now).filter((other) => other.id !== parsed.id);
+  const newestFirst = [parsed, ...others.sort((left, right) => right.createdAt - left.createdAt)];
+  writeNewTabAuthIntents(storage, newestFirst.slice(0, AUTH_INTENT_NEW_TAB_LIMIT));
+}
+
+/** Takes only the new-tab intent this address names. Other tabs' intents stay for their own return. */
 export function consumeNewTabAuthIntent(
   storage: SessionStorageAccess,
   id: string | null | undefined,
   now = Date.now(),
 ): AuthIntent | null {
   if (!id) return null;
-  try {
-    const raw = storage.getItem(AUTH_INTENT_NEW_TAB_KEY);
-    if (!raw) return null;
-    const parsed = authIntentSchema.parse(JSON.parse(raw));
-    if (parsed.id !== id) return null;
-    removeSafely(storage, AUTH_INTENT_NEW_TAB_KEY);
-    return parsed.expiresAt <= now ? null : parsed;
-  } catch {
-    removeSafely(storage, AUTH_INTENT_NEW_TAB_KEY);
-    return null;
-  }
+  const intents = readNewTabAuthIntents(storage, now);
+  const intent = intents.find((candidate) => candidate.id === id) ?? null;
+  // Writing back also clears records that expired or no longer parse.
+  writeNewTabAuthIntents(storage, intents.filter((candidate) => candidate !== intent));
+  return intent;
 }
 
 type AuthIntentAddress = Pick<AuthIntent, "id" | "sourcePath" | "sourceQuery" | "returnAnchor">;

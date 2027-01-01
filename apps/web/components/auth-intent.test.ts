@@ -4,6 +4,8 @@ import {
   authIntentReturnTo,
   buildAuthLoginHref,
   consumeAuthIntent,
+  AUTH_INTENT_NEW_TAB_KEY,
+  AUTH_INTENT_NEW_TAB_LIMIT,
   consumeNewTabAuthIntent,
   createAuthIntent,
   persistAuthIntent,
@@ -107,6 +109,42 @@ describe("durable auth intent", () => {
     storage.setItem("byus:auth-intent:new-tab:v1", "{\"actionType\":\"CREATE_REACTION\"}");
     expect(consumeNewTabAuthIntent(storage, id)).toBeNull();
     expect(storage.length).toBe(0);
+  });
+
+  it("keeps each creator's new-tab intent apart so the sign-in finished last still finds its own", () => {
+    const storage = new MemoryStorage();
+    const reaction = (targetId: string, intentId: string, now: number) => createAuthIntent({
+      sourcePath: `/${targetId}`, sourceQuery: "?locale=ko", actionType: "CREATE_REACTION", targetType: "celebrity", targetId, returnAnchor: "#first-reaction",
+    }, { id: intentId, now });
+    const first = reaction("elina", id, 5_000);
+    const second = reaction("yuna", "22222222-2222-4222-8222-222222222222", 6_000);
+    persistNewTabAuthIntent(storage, first, 5_000);
+    persistNewTabAuthIntent(storage, second, 6_000);
+
+    // The first tab returns after the second press. Its record is still there, and taking it leaves the other.
+    expect(consumeNewTabAuthIntent(storage, first.id, 7_000)).toEqual(first);
+    expect(consumeNewTabAuthIntent(storage, first.id, 7_000)).toBeNull();
+    expect(consumeNewTabAuthIntent(storage, second.id, 8_000)).toEqual(second);
+    expect(storage.length).toBe(0);
+  });
+
+  it("drops expired new-tab intents on the next press and keeps only the newest few", () => {
+    const storage = new MemoryStorage();
+    const reaction = (index: number, now: number) => createAuthIntent({
+      sourcePath: "/elina", sourceQuery: "?locale=ko", actionType: "CREATE_REACTION", targetType: "celebrity", targetId: "elina",
+    }, { id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, now });
+    const expired = reaction(0, 1_000);
+    persistNewTabAuthIntent(storage, expired, 1_000);
+    const later = 1_000 + AUTH_INTENT_MAX_AGE_MS;
+    const kept = Array.from({ length: AUTH_INTENT_NEW_TAB_LIMIT + 1 }, (_, index) => reaction(index + 1, later + index));
+    for (const intent of kept) persistNewTabAuthIntent(storage, intent, intent.createdAt);
+
+    const stored = Object.keys(JSON.parse(storage.getItem(AUTH_INTENT_NEW_TAB_KEY)!));
+    expect(stored).toHaveLength(AUTH_INTENT_NEW_TAB_LIMIT);
+    expect(stored).not.toContain(expired.id);
+    // The oldest press beyond the limit is the one that left.
+    expect(stored).not.toContain(kept[0].id);
+    expect(stored).toContain(kept.at(-1)!.id);
   });
 
   it("retains only attendance drafts until their bounded event deadline", () => {

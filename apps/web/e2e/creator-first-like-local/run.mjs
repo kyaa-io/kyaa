@@ -1,6 +1,7 @@
 // 인스타·SNS 첫 방문 큰 좋아요의 상황별 표 열두 줄과 누름 기록·키보드 순서·로그인 저장. 로컬 앱(kyaa-t3 localdev-port --login)에 붙어 돈다.
-// 로그인 저장(15·16·17번)은 좋아요 행을 실제로 남긴다. 그 크리에이터를 아직 좋아하지 않은 시험 계정과 비밀번호를 줄 때만 돈다:
+// 로그인 저장(15·16·17·18번)은 좋아요 행을 실제로 남긴다. 그 크리에이터를 아직 좋아하지 않은 시험 계정과 비밀번호를 줄 때만 돈다:
 //   FIRST_LIKE_SAVE=<계정>:<slug>,<계정>:<slug>,<계정>:<slug> FIRST_LIKE_SAVE_PASSWORD=<로컬 시험 비밀번호>
+//   FIRST_LIKE_TWO_TABS=<계정>:<slug A>:<slug B> (18번, 같은 브라우저의 두 로그인 탭)
 //   FIRST_LIKE_URL=http://localhost:3846 FIRST_LIKE_MEMBER=<local-login storageState.json> node e2e/creator-first-like-local/run.mjs
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -285,6 +286,46 @@ if (savePairs.length) await row(17, '큰 좋아요 → 로그인 → 좋아요 1
   await large(page).click();
   await page.waitForURL(/\/login\?/);
   await signInAndSave(page, context, account, seen);
+  await context.close();
+});
+
+// 같은 브라우저에서 두 크리에이터의 로그인 탭을 차례로 열고, 먼저 연 탭의 로그인을 나중에 끝낸다. 두 탭이 각자 자기 좋아요 1건을 저장한다.
+//   FIRST_LIKE_TWO_TABS=<계정>:<slug A>:<slug B> (그 계정이 아직 좋아하지 않은 두 크리에이터)
+const twoTabs = process.env.FIRST_LIKE_TWO_TABS?.split(':');
+if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 → A 로그인 복귀 저장 1건 → B 복귀 저장 1건', async () => {
+  const [account, slugA, slugB] = twoTabs;
+  const context = await visitor();
+  const tabs = [];
+  for (const slug of [slugA, slugB]) {
+    const seen = watch(context, slug);
+    const page = await open(context, fromInstagram(slug));
+    await check(page, 'large');
+    const opened = context.waitForEvent('page');
+    await large(page).click({modifiers: ['ControlOrMeta']});
+    const tab = await opened;
+    await tab.waitForURL(/\/login\?/, {timeout: 60_000});
+    tabs.push({slug, tab, seen, intent: new URL(tab.url()).searchParams.get('authIntent'), returnTo: new URL(tab.url()).searchParams.get('returnTo')});
+  }
+  const left = () => tabs[0].tab.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('byus:auth-intent:new-tab:v1') ?? '{}')));
+  assert.notEqual(tabs[0].intent, tabs[1].intent);
+  assert.deepEqual((await left()).sort(), [tabs[0].intent, tabs[1].intent].sort());
+  console.log(`      left for new tabs: ${slugA}=${tabs[0].intent} ${slugB}=${tabs[1].intent}`);
+
+  const signedIn = await context.request.post(`${root}/api/auth/local-test/session`, {headers: {origin: root}, data: {account, password: process.env.FIRST_LIKE_SAVE_PASSWORD}});
+  assert.ok(signedIn.ok(), `local sign-in ${signedIn.status()}`);
+  // 먼저 연 A 탭이 B 를 누른 뒤에 돌아온다.
+  for (const [index, {slug, tab, seen, intent, returnTo}] of tabs.entries()) {
+    await tab.goto(`${root}${returnTo}`);
+    await expect(tab.locator('#first-reaction[data-reaction-complete="true"]')).toBeVisible({timeout: 60_000});
+    const remaining = await left();
+    console.log(`      ${slug}: saved=${JSON.stringify(seen.saves)} chip=${(await tab.locator('#first-reaction').innerText()).trim()} still left=${JSON.stringify(remaining)}`);
+    assert.deepEqual(seen.saves, [{status: seen.saves[0]?.status, created: true}]);
+    assert.ok(seen.saves[0].status < 300);
+    assert.ok(!remaining.includes(intent));
+    // A 가 자기 것만 꺼내고 B 의 기록은 남긴다.
+    assert.deepEqual(remaining, index === 0 ? [tabs[1].intent] : []);
+  }
+  assert.equal(tabs[0].seen.events.filter((event) => event.eventName === 'creator_first_action_cta').length, 2);
   await context.close();
 });
 
