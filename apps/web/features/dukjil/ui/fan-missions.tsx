@@ -34,7 +34,7 @@ const LEGACY_KEYS: readonly MissionKey[] = ["checkin", "post", "comment"];
 export type GroupMissionLinks = { write: string; comment: string };
 
 /** One row per fan activity: what to do, the points, today's count against the daily limit, a stamp when done. Pressing a row goes to where that activity happens. `all` lists every catalog activity with an all-clear row on top (the 덕질 tab); without it a page shows its main activities. */
-export function FanMissions({ locale, slug, title, titleSuffix, passportHref, proofHref, footer, onAttendance, group, all = false, noPage, preview, loginReturn, figmaNode }: { locale: AppLocale; slug: string; title: string; titleSuffix?: ReactNode; passportHref: string; proofHref: string; footer?: ReactNode; onAttendance: (trigger: HTMLElement) => void; group?: GroupMissionLinks; all?: boolean; /** Where the activity rows go while the viewer has no page to do them on. */ noPage?: string; /** Show only this many rows first; the rest open with `전체 보기 ›` on the title line (팬페이지 390, PM 11/13: no long column of seven rows). */ preview?: number; /** Where a signed-out press comes back to after the login; the row's own address when absent. */ loginReturn?: string; figmaNode?: string }) {
+export function FanMissions({ locale, slug, title, titleSuffix, passportHref, proofHref, footer, onAttendance, group, all = false, noPage, preview, loginReturn, figmaNode, moreFigmaNode }: { locale: AppLocale; slug: string; title: string; titleSuffix?: ReactNode; passportHref: string; proofHref: string; footer?: ReactNode; onAttendance: (trigger: HTMLElement) => void; group?: GroupMissionLinks; all?: boolean; /** Where the activity rows go while the viewer has no page to do them on. */ noPage?: string; /** Show only this many rows first; the rest open with `전체 보기 ›` on the title line (팬페이지 390, PM 11/13: no long column of seven rows). */ preview?: number; /** Where a signed-out press comes back to after the login; the row's own address when absent. */ loginReturn?: string; figmaNode?: string; moreFigmaNode?: string }) {
   const state = useDukjil();
   const anywhere = useAttendedAnywhereToday(!group && state?.authenticated === true);
   const headingId = useId();
@@ -141,7 +141,7 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
           </div>
         )}
         {pending && <span className={styles.summary} aria-hidden="true"><FanSkeleton width={96} height={20} /></span>}
-        {capped && <FanSectionLink onClick={() => setShowAll(value => !value)} expanded={showAll} controls={listId}>{fanUiText(locale, showAll ? "collapse" : "viewAll")}</FanSectionLink>}
+        {capped && <FanSectionLink figmaNode={moreFigmaNode} onClick={() => setShowAll(value => !value)} expanded={showAll} controls={listId}>{fanUiText(locale, showAll ? "collapse" : "viewAll")}</FanSectionLink>}
       </div>
       {folded ? folds : rows}
       {state?.todayFailure && !guest && <FanState inline compact kind="error" title={dukjilText(locale, "dukjilLoadError")} actions={<FanAction variant="text" onClick={state.refresh}>{walletCopy(locale).retry}</FanAction>} />}

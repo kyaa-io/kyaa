@@ -52,7 +52,7 @@ type FanActionProps = Readonly<{
   ariaLabel?: string;
   ariaDescribedBy?: string;
   /** The user-written part of `ariaLabel` (a title or nickname). Only the Korean-leak check reads it; the rest of the label stays checked. */
-  /** 시안 대조(design-drift)가 읽는 Figma 노드 번호(링크 모양에만). */
+  /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
   figmaNode?: string;
   sourcePart?: string;
   leadingIcon?: ReactNode;
@@ -163,6 +163,7 @@ export function FanAction({
         aria-label={ariaLabel}
         aria-describedby={describedBy}
         data-source-part={sourcePart}
+        data-figma-node={figmaNode}
         data-overlay-navigates={buttonProps["data-overlay-navigates"]}
         data-fan-action=""
         data-fan-action-emphasis={variant === "primary" ? "primary" : undefined}
