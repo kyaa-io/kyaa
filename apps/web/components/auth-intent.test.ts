@@ -4,8 +4,10 @@ import {
   authIntentReturnTo,
   buildAuthLoginHref,
   consumeAuthIntent,
+  consumeNewTabAuthIntent,
   createAuthIntent,
   persistAuthIntent,
+  persistNewTabAuthIntent,
   readAuthIntent,
 } from "./auth-intent";
 
@@ -84,6 +86,27 @@ describe("durable auth intent", () => {
     storage.setItem("byus:fan-code-draft:kara-nualeaf", "KARA-2026");
     expect(readAuthIntent(storage, id, 5_000 + AUTH_INTENT_MAX_AGE_MS)).toBeNull();
     expect(storage.getItem("byus:fan-code-draft:kara-nualeaf")).toBeNull();
+  });
+
+  it("hands the intent of a sign-in opened in a new tab to the address that names it, once", () => {
+    const storage = new MemoryStorage();
+    const intent = createAuthIntent({
+      sourcePath: "/elina", sourceQuery: "?locale=ko", actionType: "CREATE_REACTION", targetType: "celebrity", targetId: "elina", returnAnchor: "#first-reaction",
+    }, { id, now: 5_000 });
+    persistNewTabAuthIntent(storage, intent);
+
+    expect(consumeNewTabAuthIntent(storage, "22222222-2222-4222-8222-222222222222", 5_001)).toBeNull();
+    expect(consumeNewTabAuthIntent(storage, null, 5_001)).toBeNull();
+    expect(consumeNewTabAuthIntent(storage, id, 5_001)).toEqual(intent);
+    expect(consumeNewTabAuthIntent(storage, id, 5_001)).toBeNull();
+
+    persistNewTabAuthIntent(storage, intent);
+    expect(consumeNewTabAuthIntent(storage, id, 5_000 + AUTH_INTENT_MAX_AGE_MS)).toBeNull();
+    expect(storage.length).toBe(0);
+
+    storage.setItem("byus:auth-intent:new-tab:v1", "{\"actionType\":\"CREATE_REACTION\"}");
+    expect(consumeNewTabAuthIntent(storage, id)).toBeNull();
+    expect(storage.length).toBe(0);
   });
 
   it("retains only attendance drafts until their bounded event deadline", () => {

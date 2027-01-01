@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createAuthIntent, persistAuthIntent } from "../../../components/auth-intent";
+import { createAuthIntent, persistAuthIntent, persistNewTabAuthIntent } from "../../../components/auth-intent";
 import { FAN_ACTIVITY_UPDATED } from "../../../components/fan-ui/fan-activity-updates";
 import { ReactionAction } from "./reaction-action";
 import { signupFunnelTracker } from "@/features/analytics/client/signup-funnel-tracker";
@@ -337,5 +337,35 @@ describe("ReactionAction", () => {
     fireEvent.click(screen.getByRole("button", { name: "다시 확인" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+  });
+
+  it("saves the like once in a tab that was opened for sign-in and holds no intent of its own", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(response({ reaction: null }))
+      .mockResolvedValueOnce(response({ ...existing(), created: true, passportExists: false }));
+    vi.stubGlobal("fetch", fetch);
+    sessionStorage.clear();
+    // The pressed tab left the intent for every tab. This tab only has the id in its address.
+    persistNewTabAuthIntent(localStorage, createAuthIntent({
+      sourcePath: "/c/kara", sourceQuery: "?locale=ko", actionType: "CREATE_REACTION", targetType: "celebrity", targetId: "kara",
+    }, { id: reactionIntentId }));
+    window.history.replaceState({}, "", `/c/kara?locale=ko&authIntent=${reactionIntentId}`);
+    render(<ReactionAction slug="kara" locale="ko" />);
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+    expect(localStorage.getItem("byus:auth-intent:new-tab:v1")).toBeNull();
+  });
+
+  it("does not save a like for an address that names an intent no tab left", async () => {
+    const fetch = vi.fn().mockResolvedValue(response({ reaction: null }));
+    vi.stubGlobal("fetch", fetch);
+    sessionStorage.clear();
+    localStorage.clear();
+    window.history.replaceState({}, "", `/c/kara?locale=ko&authIntent=${reactionIntentId}`);
+    render(<ReactionAction slug="kara" locale="ko" />);
+
+    expect(await screen.findByRole("button", { name: /좋아요 남기기/ })).toBeEnabled();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
   });
 });

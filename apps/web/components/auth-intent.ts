@@ -229,13 +229,50 @@ export function consumeAuthIntent(storage: SessionStorageAccess, id: string, now
   return intent;
 }
 
-export function authIntentReturnTo(intent: AuthIntent): string {
+/**
+ * A tab opened from a link with Cmd/Ctrl, Shift or the middle button starts with an empty sessionStorage.
+ * The tab that was pressed leaves that one intent in storage every tab can read (one slot, the latest press).
+ */
+export const AUTH_INTENT_NEW_TAB_KEY = "byus:auth-intent:new-tab:v1";
+
+export function persistNewTabAuthIntent(storage: SessionStorageAccess, intent: AuthIntent): void {
+  const parsed = authIntentSchema.parse(intent);
+  try { storage.setItem(AUTH_INTENT_NEW_TAB_KEY, JSON.stringify(parsed)); }
+  catch { /* The login URL still carries its safe return path and legacy action. */ }
+}
+
+/** Takes the new-tab intent only when it is the one this address names. Another tab's intent stays. */
+export function consumeNewTabAuthIntent(
+  storage: SessionStorageAccess,
+  id: string | null | undefined,
+  now = Date.now(),
+): AuthIntent | null {
+  if (!id) return null;
+  try {
+    const raw = storage.getItem(AUTH_INTENT_NEW_TAB_KEY);
+    if (!raw) return null;
+    const parsed = authIntentSchema.parse(JSON.parse(raw));
+    if (parsed.id !== id) return null;
+    removeSafely(storage, AUTH_INTENT_NEW_TAB_KEY);
+    return parsed.expiresAt <= now ? null : parsed;
+  } catch {
+    removeSafely(storage, AUTH_INTENT_NEW_TAB_KEY);
+    return null;
+  }
+}
+
+type AuthIntentAddress = Pick<AuthIntent, "id" | "sourcePath" | "sourceQuery" | "returnAnchor">;
+
+export function authIntentReturnTo(intent: AuthIntentAddress): string {
   const query = new URLSearchParams(intent.sourceQuery.startsWith("?") ? intent.sourceQuery.slice(1) : intent.sourceQuery);
   query.set("authIntent", intent.id);
   return `${intent.sourcePath}?${query.toString()}${intent.returnAnchor ?? ""}`;
 }
 
-export function buildAuthLoginHref(intent: AuthIntent, locale: AppLocale): string {
+export function buildAuthLoginHref(
+  intent: AuthIntentAddress & Pick<AuthIntent, "actionType" | "targetId">,
+  locale: AppLocale,
+): string {
   const query = new URLSearchParams({
     returnTo: withLocalePath(authIntentReturnTo(intent), locale),
     locale,

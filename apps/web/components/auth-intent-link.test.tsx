@@ -27,6 +27,7 @@ describe("AuthIntentLink", () => {
     Object.assign(session, { ready: true, pending: false, ownerId: null, generation: 0 });
     takeOverlayTrigger();
     sessionStorage.clear();
+    localStorage.clear();
     vi.spyOn(globalThis.crypto, "randomUUID").mockReturnValue("11111111-1111-4111-8111-111111111111");
   });
 
@@ -104,6 +105,37 @@ describe("AuthIntentLink", () => {
       actionType: "SUBMIT_FAN_CODE",
       targetId: "kara-live",
     });
+    // A press in this tab keeps its intent in this tab only.
+    expect(localStorage).toHaveLength(0);
+  });
+
+  it.each([
+    ["Cmd", (link: HTMLElement) => fireEvent.click(link, { metaKey: true })],
+    ["Ctrl", (link: HTMLElement) => fireEvent.click(link, { ctrlKey: true })],
+    ["middle-button", (link: HTMLElement) => fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }))],
+  ])("leaves the intent its address names for the tab a %s press opens", (_name, press) => {
+    render(<AuthIntentLink locale="ko" input={input} resumesInNewTab>팬 인증하기</AuthIntentLink>);
+    const link = screen.getByRole("link", { name: "팬 인증하기" });
+    expect(link.getAttribute("href")).toContain("returnTo=%2Fc%2Fkara%2Fverify%3Ftab%3Dhome%26locale%3Dko%26authIntent%3D");
+    expect(press(link)).toBe(true);
+    expect(push).not.toHaveBeenCalled();
+    expect(sessionStorage).toHaveLength(0);
+    const left = JSON.parse(localStorage.getItem("byus:auth-intent:new-tab:v1")!);
+    expect(left).toMatchObject({ actionType: "START_FAN_VERIFICATION", targetId: "kara" });
+    expect(new URL(link.getAttribute("href")!, "https://byus.local").searchParams.get("authIntent")).toBe(left.id);
+  });
+
+  it("leaves nothing for a new tab from a right-button press, a download, a signed-in member, or a link that does not resume there", () => {
+    render(<AuthIntentLink locale="ko" input={input}>로그인</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "로그인" }), { metaKey: true });
+    const view = render(<AuthIntentLink locale="ko" input={input} resumesInNewTab>팬 인증하기</AuthIntentLink>);
+    const link = screen.getByRole("link", { name: "팬 인증하기" });
+    fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 2 }));
+    fireEvent.click(link, { altKey: true });
+    authenticated = true;
+    view.rerender(<AuthIntentLink locale="ko" input={input} resumesInNewTab>팬 인증하기</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "팬 인증하기" }), { metaKey: true });
+    expect(localStorage).toHaveLength(0);
   });
 
   it("provides a native login link while Privy initializes without a known owner", () => {

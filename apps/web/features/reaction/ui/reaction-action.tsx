@@ -6,7 +6,7 @@ import { messages as localizedMessages } from "@/i18n/catalogs/features__reactio
 import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 
-import { getSessionStorage } from "@/features/reliability/client/session-storage";
+import { getCrossTabStorage, getSessionStorage } from "@/features/reliability/client/session-storage";
 import { withRequestDeadline } from "@/features/reliability/client/request-deadline";
 
 import { useAccountSettledAuth as usePrivy } from "@/features/auth/client/account-settled-auth";
@@ -14,7 +14,7 @@ import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AuthIntentLink } from "../../../components/auth-intent-link";
-import { consumeAuthIntent, readAuthIntent } from "../../../components/auth-intent";
+import { consumeAuthIntent, consumeNewTabAuthIntent, readAuthIntent } from "../../../components/auth-intent";
 import { notifyFanActivityUpdated, subscribeFanActivityUpdates } from "../../../components/fan-ui/fan-activity-updates";
 import { postReactionCopy } from "@/features/fan-posts/ui/post-reaction-copy";
 import { ArrowRight } from "../../../components/icons";
@@ -136,7 +136,8 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
   const resumeIntentIfNeeded = useCallback(() => {
     const id = new URLSearchParams(window.location.search).get("authIntent");
     if (!id || resumedIntent.current === id) return;
-    const intent = readAuthIntent(getSessionStorage(), id);
+    // A tab opened from the like with Cmd/Ctrl or the middle button has no intent of its own. The pressed tab left it.
+    const intent = readAuthIntent(getSessionStorage(), id) ?? consumeNewTabAuthIntent(getCrossTabStorage(), id);
     if (intent?.actionType !== "CREATE_REACTION" || intent.targetId !== slug) return;
     resumedIntent.current = id;
     consumeAuthIntent(getSessionStorage(), intent.id);
@@ -229,7 +230,7 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
     } : undefined;
     const doneLabel = locale === "ko" ? "좋아요 완료" : translate(locale, localizedMessages.reactionEventLiked, "Liked");
     return <div className={sectionClass} id={firstVisit ? undefined : "event-like"} data-pending={firstVisit && !ready ? "true" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined} data-first={firstVisit ? "true" : undefined}>
-      {ready && !authenticated ? <AuthIntentLink figmaNode={figmaNode} onBegin={countFirstAction} emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size })} focusKey={`${anchor}-large`} locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: `#${anchor}` }}>{star}{label}</AuthIntentLink>
+      {ready && !authenticated ? <AuthIntentLink resumesInNewTab figmaNode={figmaNode} onBegin={countFirstAction} emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size })} focusKey={`${anchor}-large`} locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: `#${anchor}` }}>{star}{label}</AuthIntentLink>
         : ready && actionState === "done" ? <FanActionStatus size={size} leadingIcon={star}>{doneLabel}</FanActionStatus>
         : <FanAction variant="primary" size={size} fullWidth leadingIcon={star} onClick={() => void (checkState === "error" ? readExisting() : postReaction())} disabled={!ready || checking || working} loading={!ready || checking || working}>{!ready || working ? t.working : checking ? t.checking : checkState === "error" ? t.retry : label}</FanAction>}
       {checkState === "error" ? <p role="alert" className={styles.error}>{t.statusError}</p> : null}
@@ -246,7 +247,7 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
     {variant === "card" && <><span className={styles.icon} aria-hidden="true"><Star strokeWidth={1.5} /></span>
     <div className={styles.copy}><h2 id="first-reaction-title">{t.title}</h2><span>{t.body}</span></div></>}
     {!ready ? <button disabled><Star strokeWidth={1.5} />{t.working}</button>
-      : !authenticated ? <AuthIntentLink figmaNode={figmaNode} focusKey="first-reaction" locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#first-reaction" }}><Star strokeWidth={1.5} />{actionLabel}<ArrowRight /></AuthIntentLink>
+      : !authenticated ? <AuthIntentLink resumesInNewTab figmaNode={figmaNode} focusKey="first-reaction" locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#first-reaction" }}><Star strokeWidth={1.5} />{actionLabel}<ArrowRight /></AuthIntentLink>
       : checkState === "error" && actionState !== "done" ? <button type="button" onClick={() => void readExisting()}><Star strokeWidth={1.5} />{t.retry}<ArrowRight /></button>
       : <button type="button" data-figma-node={figmaNode} onClick={() => void postReaction()} disabled={checking || working || actionState === "done"}><Star strokeWidth={1.5} />{actionState === "done" ? completedLabel : checking ? t.checking : working ? t.working : actionLabel}<ArrowRight /></button>}
     {!showRewardDialog && <span role="status">{actionState === "done" ? t.done : ""}</span>}

@@ -1,6 +1,6 @@
 // 인스타·SNS 첫 방문 큰 좋아요의 상황별 표 열두 줄과 누름 기록·키보드 순서·로그인 저장. 로컬 앱(kyaa-t3 localdev-port --login)에 붙어 돈다.
-// 로그인 저장(17번)은 좋아요 행을 실제로 남긴다. 그 크리에이터를 아직 좋아하지 않은 시험 계정과 비밀번호를 줄 때만 돈다:
-//   FIRST_LIKE_SAVE=<계정>:<크리에이터 slug> FIRST_LIKE_SAVE_PASSWORD=<로컬 시험 비밀번호>
+// 로그인 저장(15·16·17번)은 좋아요 행을 실제로 남긴다. 그 크리에이터를 아직 좋아하지 않은 시험 계정과 비밀번호를 줄 때만 돈다:
+//   FIRST_LIKE_SAVE=<계정>:<slug>,<계정>:<slug>,<계정>:<slug> FIRST_LIKE_SAVE_PASSWORD=<로컬 시험 비밀번호>
 //   FIRST_LIKE_URL=http://localhost:3846 FIRST_LIKE_MEMBER=<local-login storageState.json> node e2e/creator-first-like-local/run.mjs
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -214,34 +214,13 @@ await row(14, '390 키보드 이동은 큰 좋아요가 본문의 첫 자리', a
   await context.close();
 });
 
-for (const [number, title, press] of [
-  [15, 'Cmd·Ctrl 누름으로 새 탭에 열어도 누름 기록 1건', {modifiers: ['ControlOrMeta']}],
-  [16, '가운데 단추로 새 탭에 열어도 누름 기록 1건', {button: 'middle'}],
-]) await row(number, title, async () => {
-  const context = await visitor();
-  const sent = [];
-  await context.route('**/api/events', async (route) => {
-    sent.push(route.request().postData() ?? '');
-    await route.fulfill({status: 204});
-  });
-  const page = await open(context, fromInstagram());
-  await check(page, 'large');
-  const opened = context.waitForEvent('page');
-  await large(page).click(press);
-  const tab = await opened;
-  await tab.waitForURL(/\/login\?/, {timeout: 60_000});
-  assert.match(page.url(), /\/elina/);
-  const pressed = sent.filter((body) => body.includes('creator_first_action_cta')).length;
-  console.log(`      new tab: ${new URL(tab.url()).pathname} creator_first_action_cta sent=${pressed}`);
-  assert.equal(pressed, 1);
-  await context.close();
-});
-if (process.env.FIRST_LIKE_SAVE) await row(17, '큰 좋아요 → 로그인 → 좋아요 1건 저장·칩 완료·누름 1건·로그인 시작 1건', async () => {
-  const [account, slug] = process.env.FIRST_LIKE_SAVE.split(':');
-  const context = await visitor();
+// 로그인 저장(15·16·17번)은 줄마다 좋아요 행을 하나 남긴다. FIRST_LIKE_SAVE 에 줄 순서대로 <계정>:<slug> 를 쉼표로 적는다.
+const savePairs = (process.env.FIRST_LIKE_SAVE ?? '').split(',').filter(Boolean).map((pair) => pair.split(':'));
+const savePair = (number) => savePairs[number - 15] ?? savePairs[0];
+// 누름 기록·로그인 시작·좋아요 저장을 센다. 로그인 시작은 보내자마자 화면이 떠나 응답이 잡히지 않아 요청을 센다(저장된 행은 출력한 key 로 DB 에서 찾는다).
+function watch(context, slug) {
   const events = [];
   const saves = [];
-  // 로그인 시작은 보내자마자 화면이 떠나 응답이 잡히지 않는다. 요청을 세고, 저장된 행은 출력한 key 로 DB 에서 찾는다.
   context.on('request', (request) => {
     if (request.method() !== 'POST' || !request.url().endsWith('/api/events')) return;
     const {eventName, idempotencyKey, properties} = request.postDataJSON();
@@ -251,10 +230,10 @@ if (process.env.FIRST_LIKE_SAVE) await row(17, '큰 좋아요 → 로그인 → 
     if (response.request().method() !== 'POST' || !response.url().endsWith(`/api/celebrities/${slug}/reactions`)) return;
     saves.push({status: response.status(), created: (await response.json()).created});
   });
-  const page = await open(context, fromInstagram(slug));
-  await check(page, 'large');
-  await large(page).click();
-  await page.waitForURL(/\/login\?/);
+  return {events, saves};
+}
+// 로그인 화면이 열린 탭에서 로그인을 끝내고 돌아와 좋아요 1건·머리 칩 완료·누름 1건·로그인 시작 1건을 본다.
+async function signInAndSave(page, context, account, {events, saves}) {
   const loginUrl = page.url();
   // Google 로 시작한다. 로컬에는 Google 이 없어 그 뒤 세션은 로컬 시험 로그인 API 가 같은 브라우저에 만든다.
   await page.getByRole('button', {name: /Google/}).or(page.getByRole('link', {name: /Google/})).first().click();
@@ -270,6 +249,42 @@ if (process.env.FIRST_LIKE_SAVE) await row(17, '큰 좋아요 → 로그인 → 
   assert.ok(saves[0].status < 300);
   assert.deepEqual(events.map((event) => event.eventName).sort(), ['creator_first_action_cta', 'login_started']);
   assert.equal(events.find((event) => event.eventName === 'login_started').entryAction, 'reaction');
+}
+
+for (const [number, title, press] of [
+  [15, 'Cmd·Ctrl 로 새 탭에 열어 로그인 → 좋아요 1건 저장·칩 완료·누름 1건·로그인 시작 1건', {modifiers: ['ControlOrMeta']}],
+  [16, '가운데 단추로 새 탭에 열어 로그인 → 좋아요 1건 저장·칩 완료·누름 1건·로그인 시작 1건', {button: 'middle'}],
+]) if (savePairs.length) await row(number, title, async () => {
+  const [account, slug] = savePair(number);
+  const context = await visitor();
+  const seen = watch(context, slug);
+  const page = await open(context, fromInstagram(slug));
+  await check(page, 'large');
+  const opened = context.waitForEvent('page');
+  await large(page).click(press);
+  const tab = await opened;
+  await tab.waitForURL(/\/login\?/, {timeout: 60_000});
+  assert.match(page.url(), new RegExp(`/${slug}`));
+  const login = new URL(tab.url());
+  // 새 탭의 주소가 intent 를 싣고, 그 탭의 세션 저장소에는 intent 가 없다(누른 탭이 남긴 것으로 이어 간다).
+  assert.match(login.searchParams.get('authIntent') ?? '', /^[0-9a-f-]{36}$/);
+  assert.ok(login.searchParams.get('returnTo').includes(`authIntent=${login.searchParams.get('authIntent')}`));
+  const own = await tab.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith('byus:auth-intent:v1:')).length);
+  console.log(`      new tab: ${login.pathname} authIntent=${login.searchParams.get('authIntent')} tab sessionStorage intents=${own}`);
+  assert.equal(own, 0);
+  await signInAndSave(tab, context, account, seen);
+  assert.equal(await tab.evaluate(() => localStorage.getItem('byus:auth-intent:new-tab:v1')), null);
+  await context.close();
+});
+if (savePairs.length) await row(17, '큰 좋아요 → 로그인 → 좋아요 1건 저장·칩 완료·누름 1건·로그인 시작 1건', async () => {
+  const [account, slug] = savePair(17);
+  const context = await visitor();
+  const seen = watch(context, slug);
+  const page = await open(context, fromInstagram(slug));
+  await check(page, 'large');
+  await large(page).click();
+  await page.waitForURL(/\/login\?/);
+  await signInAndSave(page, context, account, seen);
   await context.close();
 });
 
