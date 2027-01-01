@@ -56,6 +56,8 @@ type FanActionProps = Readonly<{
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
   helperText?: ReactNode;
+  /** 시안 노드 표시(`data-figma-node`). 버튼에만 단다. */
+  figmaNode?: string;
 }> & (
   | Readonly<{
       href: string;
@@ -93,6 +95,7 @@ export function FanAction({
   leadingIcon,
   trailingIcon,
   helperText,
+  figmaNode,
   ...props
 }: FanActionProps) {
   const generatedHelperId = useId();
@@ -159,6 +162,7 @@ export function FanAction({
         aria-label={ariaLabel}
         aria-describedby={describedBy}
         data-source-part={sourcePart}
+        data-figma-node={figmaNode}
         data-overlay-navigates={buttonProps["data-overlay-navigates"]}
         data-fan-action=""
         data-fan-action-emphasis={variant === "primary" ? "primary" : undefined}

@@ -16,6 +16,7 @@ export type FanDialogPrimary = Readonly<{
   loading?: boolean;
   disabled?: boolean;
   variant?: "primary" | "danger";
+  figmaNode?: string;
 }>;
 export type FanDialogSecondary = Readonly<{ label: string; onClick: () => void; disabled?: boolean }>;
 
@@ -78,7 +79,7 @@ function Footer({ primary, secondary, start, busy, figmaNode }: { primary?: FanD
     {start ? <div className={styles.footerStart}>{start}</div> : null}
     {secondary ? <FanAction variant="neutral" onClick={secondary.onClick} disabled={secondary.disabled || busy}>{secondary.label}</FanAction> : null}
     {!primary ? null : primary.href ? <FanAction variant={variant} href={primary.href} onClick={primary.onClick}>{primary.label}</FanAction>
-      : <FanAction variant={variant} onClick={primary.onClick} disabled={primary.disabled} loading={primary.loading} data-overlay-navigates={primary.navigates ? "" : undefined}>{primary.label}</FanAction>}
+      : <FanAction variant={variant} onClick={primary.onClick} disabled={primary.disabled} loading={primary.loading} figmaNode={primary.figmaNode} data-overlay-navigates={primary.navigates ? "" : undefined}>{primary.label}</FanAction>}
   </footer>;
 }
 

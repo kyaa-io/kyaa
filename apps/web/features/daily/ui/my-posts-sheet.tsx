@@ -130,9 +130,10 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
       : !data ? <FanSkeletonRows rows={4} variant="post" />
       : <div data-my-list="">
         <div data-figma-node="141:1295 141:2116"><ChoiceChips label={t("mineTitle")} value={chip} onChange={setChip} options={[
-          { key: "pending", label: t("chipPending", data.counts.pending) }, { key: "empty", label: t("chipEmpty", data.counts.empty) }, { key: "done", label: t("chipDone", data.counts.done) }]} /></div>
+          { key: "pending", label: t("chipPending", data.counts.pending), figmaNode: "141:1296 141:2117" }, { key: "empty", label: t("chipEmpty", data.counts.empty), figmaNode: "141:1298 141:2119" },
+          { key: "done", label: t("chipDone", data.counts.done), figmaNode: "141:1300 141:2121" }]} /></div>
         {posts.length === 0 ? <FanState kind="empty" className={styles.centered} title={t(chip === "pending" ? "mineNone" : "mineListNone")} />
-          : <ul className={styles.rows} data-figma-node="141:1302 141:2123">{posts.map(entry => <li key={entry.id} data-row=""><FanListRow chevron onClick={() => { setAt(0); setKept(entry); setView({ kind: "post", postId: entry.id }); }}>
+          : <ul className={styles.rows} data-figma-node="141:1302 141:2123">{posts.map((entry, order) => <li key={entry.id} data-row=""><FanListRow chevron figmaNode={order === 0 ? "141:1303 141:2124" : undefined} onClick={() => { setAt(0); setKept(entry); setView({ kind: "post", postId: entry.id }); }}>
             <PostLine post={entry} locale={locale} withKinds />
           </FanListRow></li>)}</ul>}
       </div>;
@@ -145,7 +146,7 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
   const add = () => { setKept(post); setView({ kind: "form", postId: post.id, target: { noticeId: post.id, item: null } }); };
   const edit = (target: MyItem) => { setKept(post); setView({ kind: "form", postId: post.id, target: { noticeId: post.id, item: target } }); };
   const next = data?.posts.find(entry => entry.state === "pending" && entry.id !== post.id);
-  const addAction = (variant: "text" | "neutral") => <FanAction variant={variant} fullWidth onClick={add} leadingIcon={<FanIcon icon={Plus} size={20} />}>{t("addTitle")}</FanAction>;
+  const addAction = (variant: "text" | "neutral") => <FanAction figmaNode="141:3762 141:4215" variant={variant} fullWidth onClick={add} leadingIcon={<FanIcon icon={Plus} size={20} />}>{t("addTitle")}</FanAction>;
 
   const body = <div className={styles.post} data-my-post={post.state}>
     <div className={styles.postHead} data-figma-node="141:3726 141:4179"><PostLine post={post} locale={locale} /></div>
@@ -153,7 +154,7 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
     {confirmed.length > 0 && <ul className={styles.rows} data-figma-node="141:7380 141:7836">{confirmed.map(entry => <ItemLine key={entry.id} item={entry} locale={locale} name={name} onEdit={() => edit(entry)} />)}</ul>}
     {item && <section className={styles.check} aria-label={item.name} data-my-check={item.id}>
       <div className={styles.kindRow} data-figma-node="141:3733 141:4186">
-        <FanText role="label">{items(kindTitle[item.category])}</FanText>
+        <FanText role="label" className={styles.kind}>{items(kindTitle[item.category])}</FanText>
         {waiting.length > 1 && <span className={styles.stepper}>
           <FanIconButton aria-label={items("prevItem")} aria-disabled={index === 0} onClick={() => setAt(Math.max(index - 1, 0))}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>
           <FanText role="label" aria-live="polite">{index + 1}/{waiting.length}</FanText>
@@ -163,10 +164,10 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
       <div className={styles.itemTop} data-figma-node="141:3742 141:4195">{thumb(item, 96)}<ItemFacts item={item} locale={locale}><ItemSource item={item} locale={locale} creatorName={name} /></ItemFacts></div>
       <ItemDetails item={item} locale={locale} />
       {/* A note someone else wrote would show as the creator's, so they read it in the form first. */}
-      <div data-figma-node="141:3754 141:4207"><FanAction variant="primary" fullWidth className={styles.fill} loading={busy === "confirm"} disabled={busy !== null} onClick={() => item.comment ? edit(item) : void act("confirm", item, post.id)}>{t("confirm")}</FanAction></div>
+      <FanAction figmaNode="141:3754 141:4207" variant="primary" fullWidth className={styles.fill} loading={busy === "confirm"} disabled={busy !== null} onClick={() => item.comment ? edit(item) : void act("confirm", item, post.id)}>{t("confirm")}</FanAction>
       <div className={styles.answers} data-figma-node="141:3756 141:4209">
-        <FanAction variant="neutral" disabled={busy !== null} onClick={() => edit(item)}>{t("editTitle")}</FanAction>
-        <FanAction variant="neutral" loading={busy === "hide"} disabled={busy !== null} onClick={() => void act("hide", item, post.id)}>{t("reject")}</FanAction>
+        <FanAction figmaNode="141:3757 141:4210" variant="neutral" disabled={busy !== null} onClick={() => edit(item)}>{t("editTitle")}</FanAction>
+        <FanAction figmaNode="141:3759 141:4212" variant="neutral" loading={busy === "hide"} disabled={busy !== null} onClick={() => void act("hide", item, post.id)}>{t("reject")}</FanAction>
       </div>
     </section>}
     {!item && post.items.length > 0 && addAction("neutral")}
@@ -174,7 +175,7 @@ export function MyPostsSheet({ mine, data, locale, startPost, onClose }: { mine:
 
   return <Sheet onClose={onClose} locale={locale} parts={{
     figmaNodes: sheetNodes.post, title: t("checkTitle"), body, onBack: () => { setAt(0); setView({ kind: "list" }); },
-    footer: item ? <div className={styles.footerAdd} data-figma-node="141:3762 141:4215">{addAction("text")}</div> : undefined,
+    footer: item ? <div className={styles.footerAdd}>{addAction("text")}</div> : undefined,
     primary: post.items.length === 0 ? { label: t("addTitle"), onClick: add }
       : !item ? { label: t("nextPost"), onClick: () => { setAt(0); setKept(next ?? null); setView(next ? { kind: "post", postId: next.id } : { kind: "list" }); } } : undefined,
   }} />;

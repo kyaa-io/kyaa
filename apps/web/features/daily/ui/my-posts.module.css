@@ -9,7 +9,8 @@
 .entry { display: inline-flex; }
 
 .backTitle { display: inline-flex; align-items: center; gap: var(--space-1); }
-[data-my-list] > .chips { margin-bottom: var(--space-2); }
+/* 칩 아래 목록까지 16(시안 141:1295→141:1302). */
+[data-my-list] .chips { margin-bottom: var(--space-4); }
 .rows { display: grid; margin: 0; padding: 0; list-style: none; }
 .rows > li + li { border-top: 1px solid var(--color-line-subtle); }
 .picture { flex: none; width: 48px; height: 64px; overflow: hidden; border-radius: var(--radius-small); background: var(--color-accent-soft); }
@@ -21,6 +22,7 @@
 .postHead { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-bottom: 1px solid var(--color-line-subtle); }
 .check { display: grid; min-width: 0; gap: var(--space-4); }
 .kindRow { display: flex; min-height: var(--min-target); align-items: center; justify-content: space-between; gap: var(--space-2); }
+.kind { color: var(--color-muted); }
 .stepper { display: inline-flex; align-items: center; }
 .itemTop { display: flex; align-items: center; gap: var(--space-4); }
 .itemTop > :last-child { min-width: 0; flex: 1; }
