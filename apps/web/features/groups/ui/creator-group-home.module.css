@@ -43,4 +43,13 @@
    취미·브랜드 모임처럼 오른쪽 칸이 구역 제목으로 시작하면 36px 그대로 둔다(44로 두면 두 제목 윗선 차가 7 → 11px 로 벌어진다). */
 /* 1024 미만에서는 본문 칸의 첫 자식이라 키보드도 먼저 닿는다. order:-1 은 같은 값인 출석·패스포트 줄보다 위에 두기 위해서다. */
 .firstLike { order:-1; }
+/* 서버 HTML·하이드레이션 동안(pending): 첫 그림 전 표식(creator-first-visit.ts)이 없는 문서에서는 자리를 잡지 않는다. 표식이 있으면 처음부터 제 높이다. */
+:global(html:not([data-creator-first-like])) .firstLike[data-first-like="pending"] { display:none; }
+/* 본문 칸의 것은 1024 미만의 자리다. 폭을 알기 전 1024 이상에서는 오른쪽 칸의 것이 보인다. */
+@media (min-width:1024px) { .firstLikeNarrow { display:none; } }
+/* 글쓰기 두 벌(pending): 표식이 있으면 회색, 없으면 분홍만 남는다. 감싼 칸은 배치에 끼지 않는다. */
+.writeUnlessFirstLike, .writeIfFirstLike { display:contents; }
+:global(html[data-creator-first-like]) .writeUnlessFirstLike, :global(html:not([data-creator-first-like])) .writeIfFirstLike { display:none; }
+/* 큰 좋아요가 본문 칸의 첫 자식이어도 출석·패스포트 줄과 갤러리 사이는 큰 좋아요가 없을 때와 같은 16px 이다(groups.module.css 의 :first-child 규칙과 같은 값). */
+.main:has(> .shortcutRow) > .firstLike:first-child + [data-creator-media-preview] { margin-block-start:calc(var(--space-4) - var(--fan-section-gap)); }
 @media (min-width:1024px) { .main:has(~ aside > .shortcutRow:first-child) > .stories:first-child > .storiesHeader, .main:has(~ aside > .firstLike:first-child) > .stories:first-child > .storiesHeader { min-height:var(--min-target); } }

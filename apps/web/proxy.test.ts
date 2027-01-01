@@ -173,6 +173,12 @@ describe("page locale proxy", () => {
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     expect(response.headers.get("x-middleware-request-x-byus-pathname")).toBe(path);
   });
+  it("hands layouts the query the browser asked with, whatever header the browser sent", () => {
+    const search = (url: string) => proxy(new NextRequest(url, { headers: { "x-byus-search": "?utm_medium=social" } })).headers.get("x-middleware-request-x-byus-search");
+    expect(search("https://byus.example/elina?locale=ko&kyaa_browser=instagram")).toBe("?locale=ko&kyaa_browser=instagram");
+    expect(search("https://byus.example/elina?locale=ko")).toBe("?locale=ko");
+    expect(search(`https://byus.example/elina?locale=ko&x=${"a".repeat(2000)}`)).toHaveLength(1024);
+  });
   it("puts the AdSense snippet only on kyaa.io screens that have page content", () => {
     vi.stubEnv("HOSTING_PROVIDER", "aws");
     const flag = (url: string) => proxy(new NextRequest(url, { headers: { "x-forwarded-proto": "https", "x-forwarded-host": new URL(url).host, "x-byus-adsense": "1" } })).headers.get("x-middleware-request-x-byus-adsense");

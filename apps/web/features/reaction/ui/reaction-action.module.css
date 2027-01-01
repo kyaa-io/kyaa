@@ -20,6 +20,8 @@
 
 /* 이벤트 좋아요 카드의 버튼 자리(`variant="event"`). 모양은 FanAction이 정하고 여기는 오류 줄 간격만 잡는다. */
 .event{display:grid;gap:var(--space-1);min-width:0;scroll-margin-top:100px}.event .error{margin:0}
+/* 서버 HTML·하이드레이션 동안: 첫 그림 전 표식(creator-first-visit.ts)이 큰 좋아요를 고른 문서에서는 머리 칩이 처음부터 없다. */
+:global(html[data-creator-first-like]) .pill[data-yields-to-first-like]{display:none}
 /* 첫 방문 큰 좋아요: 로그인 확인 전에는 자리만 잡는다. 회원에게 버튼이 비치지 않고, 비로그인에게는 아래 내용이 다시 밀리지 않는다. */
 .event[data-pending]{visibility:hidden}
 /* 첫 방문 큰 좋아요는 눌림 색·호버를 바로 바꾸고 전환은 transform·opacity 만 둔다(루브릭 A6). */

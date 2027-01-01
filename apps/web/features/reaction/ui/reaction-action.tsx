@@ -50,16 +50,17 @@ type ActionState = "idle" | "working" | "done" | "error";
  * Each Privy owner and creator gets a separate stateful instance. This prevents
  * a completed CTA or an in-flight response from a prior account being reused.
  */
-export function ReactionAction({ slug, locale, variant = "card", sourcePath = creatorHomeHref(slug), showRewardDialog = true, firstVisit = false, figmaNode }: { slug: string; locale: AppLocale; variant?: "card" | "compact" | "header" | "event" | "meeting"; sourcePath?: string; showRewardDialog?: boolean; firstVisit?: boolean; figmaNode?: string }) {
+export function ReactionAction({ slug, locale, variant = "card", sourcePath = creatorHomeHref(slug), showRewardDialog = true, firstVisit = false, yieldsToFirstLike = false, figmaNode }: { /** 머리 칩: 첫 그림 전 표식이 큰 좋아요를 고르면 숨는다(서버 HTML·하이드레이션 동안). */ yieldsToFirstLike?: boolean; slug: string; locale: AppLocale; variant?: "card" | "compact" | "header" | "event" | "meeting"; sourcePath?: string; showRewardDialog?: boolean; firstVisit?: boolean; figmaNode?: string }) {
   const { ready, authenticated, getAccessToken, user } = usePrivy();
   const ownerId = user?.id;
-  return <ReactionActionForOwner key={`${ready ? "ready" : "loading"}:${authenticated ? "authenticated" : "guest"}:${ownerId ?? "unknown"}:${slug}`} slug={slug} locale={locale} variant={variant} sourcePath={sourcePath} showRewardDialog={showRewardDialog} firstVisit={firstVisit} figmaNode={figmaNode} ready={ready} authenticated={authenticated} ownerId={ownerId} getAccessToken={getAccessToken} />;
+  return <ReactionActionForOwner key={`${ready ? "ready" : "loading"}:${authenticated ? "authenticated" : "guest"}:${ownerId ?? "unknown"}:${slug}`} slug={slug} locale={locale} variant={variant} sourcePath={sourcePath} showRewardDialog={showRewardDialog} firstVisit={firstVisit} yieldsToFirstLike={yieldsToFirstLike} figmaNode={figmaNode} ready={ready} authenticated={authenticated} ownerId={ownerId} getAccessToken={getAccessToken} />;
 }
 
-function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardDialog, firstVisit, figmaNode, ready, authenticated, ownerId, getAccessToken }: {
+function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardDialog, firstVisit, yieldsToFirstLike, figmaNode, ready, authenticated, ownerId, getAccessToken }: {
   sourcePath: string;
   showRewardDialog: boolean;
   firstVisit: boolean;
+  yieldsToFirstLike: boolean;
   figmaNode: string | undefined;
   variant: "card" | "compact" | "header" | "event" | "meeting";
   slug: string;
@@ -243,7 +244,7 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
   const completedLabel = variant === "header"
     ? locale === "ko" ? "좋아요 완료" : locale === "mn" ? "Таалагдсанаа тэмдэглэсэн" : translate(locale, localizedMessages.reactionEventLiked, "Liked")
     : variant !== "card" && locale === "ko" ? "좋아요 완료" : t.done;
-  return <section className={sectionClass} id="first-reaction" aria-label={sectionLabel} aria-labelledby={variant === "card" ? "first-reaction-title" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined}>
+  return <section className={sectionClass} id="first-reaction" aria-label={sectionLabel} aria-labelledby={variant === "card" ? "first-reaction-title" : undefined} data-yields-to-first-like={yieldsToFirstLike ? "true" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined}>
     {variant === "card" && <><span className={styles.icon} aria-hidden="true"><Star strokeWidth={1.5} /></span>
     <div className={styles.copy}><h2 id="first-reaction-title">{t.title}</h2><span>{t.body}</span></div></>}
     {!ready ? <button disabled><Star strokeWidth={1.5} />{t.working}</button>

@@ -9,7 +9,7 @@ import type { FanStarActionProps } from "@/components/fan-ui/fan-star-action";
 import type { FanPageKind } from "@/components/fan-ui/fan-entity-card";
 import { useOwnedFanResource } from "@/components/fan-ui/use-owned-fan-resource";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
-import { useCreatorFirstVisit } from "./use-creator-first-visit";
+import { useCreatorFirstVisit, type CreatorFirstLike } from "./use-creator-first-visit";
 import { fanSessionCookiePresent } from "@/features/auth/client/fan-session";
 import { mySummaryPath, mySummarySchema } from "@/features/my/domain/my-summary";
 import { fanPageReturnPath, fanVerifyHref, sanitizeLiveReturnTo } from "@/features/quiz/domain/live-return-context";
@@ -75,8 +75,8 @@ export type GroupPageContextValue = {
   artistTag?: boolean;
   /** 서버가 로그인 쿠키를 봤다. 로그인 확인이 끝날 때까지 회원 값(내 팬 등급) 자리를 같은 크기로 잡아 둔다. */
   signedInHint?: boolean;
-  /** 인스타·SNS 첫 방문 비로그인의 홈: 머리 좋아요 칩 대신 본문의 큰 좋아요를 보인다. */
-  firstLike?: boolean;
+  /** 인스타·SNS 첫 방문 비로그인의 홈: 머리 좋아요 칩 대신 본문의 큰 좋아요를 보인다. `pending` 은 서버 HTML 과 하이드레이션 동안이고, 그동안은 `<html>` 의 첫 그림 전 표식이 둘 중 하나를 고른다. */
+  firstLike?: CreatorFirstLike;
   /** The server read the page's public posts and found none: the home gallery has nothing to hold space for and the story preview opens at its empty height. */
   publicPostsEmpty?: boolean;
 };
@@ -97,7 +97,9 @@ const TAB_KEYS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** 페이지 상세·연결 크리에이터·접속·팬 등급을 한 번만 읽고, 가입 상태를 소유한다. 탭 본문은 useGroupPage()로 읽는다. */
-export function GroupPageProvider({ pageId, slug, celebrity: serverCelebrity, celebrityLocale, locale: localeProp, initialTab, initialDetail, reserveMenu = false, publicPostsEmpty = false, artistTag = false, children }: {
+export function GroupPageProvider({ pageId, slug, celebrity: serverCelebrity, celebrityLocale, locale: localeProp, initialTab, initialDetail, reserveMenu = false, firstLikeCandidate = false, publicPostsEmpty = false, artistTag = false, children }: {
+  /** 서버가 로그인 쿠키를 하나도 못 본 팬페이지: 첫 HTML 에 큰 좋아요 자리가 있다. 쿠키를 봤으면(false) 로그인 확인을 기다리는 동안에도 큰 좋아요는 없다. */
+  firstLikeCandidate?: boolean;
   pageId?: string;
   /** 서버가 비로그인 독자로 읽은 상세. 이 사람의 상세가 처음 도착할 때까지 머리를 그린다. */
   initialDetail?: GroupDetail;
@@ -140,7 +142,7 @@ export function GroupPageProvider({ pageId, slug, celebrity: serverCelebrity, ce
 
   const [activeTab, setActiveTab] = useOptimistic(queryTab);
   // 크리에이터 페이지의 어느 탭이든 '본 적 있음'을 남긴다. 큰 좋아요는 홈 탭에서만 보인다.
-  const firstVisit = useCreatorFirstVisit(Boolean(celebrity) && (page?.kind ?? (celebrity?.roles.includes("brand") ? "brand" : "fan")) === "fan", auth.authenticated || reserveMenu || fanSessionCookiePresent());
+  const firstVisit = useCreatorFirstVisit(Boolean(celebrity) && (page?.kind ?? (celebrity?.roles.includes("brand") ? "brand" : "fan")) === "fan", auth.authenticated || reserveMenu || fanSessionCookiePresent() || !firstLikeCandidate, firstLikeCandidate);
   const selectTab = useCallback((tab: string) => { startTransition(() => setActiveTab(tab)); }, [setActiveTab]);
   const preload = usePreloadGroupResource();
   const preloadTab = useCallback((tab: string) => {
@@ -216,7 +218,7 @@ export function GroupPageProvider({ pageId, slug, celebrity: serverCelebrity, ce
     locale, routePageId: pageId ?? null, routeSlug: slug ?? null, page: pageMatches ? page : undefined, detail: pageMatches ? viewerDetail.data : undefined, membership, celebrity,
     celebrityFailed: linked.error, retryCelebrity: linked.retry, kind, authenticated, ready, ownerKey, loading: detail.loading || !ready, error: detail.error || Boolean(page && !pageMatches), failure: detail.failure,
     refresh, hrefFor, activeTab, selectTab, preloadTab, startJoin, joinPending: pending, joinLabel: fanUiText(locale, kind === "fan" ? "starVerify" : "starJoin"), joinFormOpen, closeJoinForm: () => setJoinFormOpen(false), joinAnswer: answer, setJoinAnswer: setAnswer, submitJoin: () => void join({ answer }), joinFailed, actionFailed,
-    star, summary, presence, reserveMenu: Boolean(provisional && reserveMenu), signedInHint: reserveMenu, firstLike: firstVisit && activeTab === "home", artistTag, publicPostsEmpty,
+    star, summary, presence, reserveMenu: Boolean(provisional && reserveMenu), signedInHint: reserveMenu, firstLike: activeTab === "home" ? firstVisit : "no", artistTag, publicPostsEmpty,
   }), [activeTab, answer, authenticated, firstVisit, celebrity, viewerDetail.data, detail.error, detail.failure, detail.loading, hrefFor, join, joinFailed, actionFailed, joinFormOpen, kind, linked.error, linked.retry, locale, membership, ownerKey, page, pageId, pageMatches, pending, preloadTab, presence, provisional, publicPostsEmpty, ready, refresh, reserveMenu, artistTag, selectTab, slug, star, startJoin, summary]);
   const presenceValue = useMemo(() => (presencePageId ? { pageId: presencePageId, result: presence } : null), [presence, presencePageId]);
   // A fan-made (Unverified) creator page pays no 덕질 points, so its screens show no point badges.

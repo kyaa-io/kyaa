@@ -48,6 +48,14 @@ describe("ReactionAction", () => {
     expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
   });
 
+  it("marks the header chip that steps aside for the large like only while the first-visit answer is pending", () => {
+    Object.assign(privy, { authenticated: false, user: undefined });
+    const view = render(<ReactionAction slug="kara" locale="ko" variant="header" yieldsToFirstLike />);
+    expect(view.container.querySelector("#first-reaction")).toHaveAttribute("data-yields-to-first-like", "true");
+    view.rerender(<ReactionAction slug="kara" locale="ko" variant="header" />);
+    expect(view.container.querySelector("#first-reaction")).not.toHaveAttribute("data-yields-to-first-like");
+  });
+
   it("counts the first-visit large like once however often it is pressed", async () => {
     Object.assign(privy, { authenticated: false, user: undefined });
     const firstAction = vi.spyOn(signupFunnelTracker, "firstAction").mockImplementation(() => undefined);
@@ -354,7 +362,7 @@ describe("ReactionAction", () => {
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
-    expect(localStorage.getItem("byus:auth-intent:new-tab:v1")).toBeNull();
+    expect(localStorage).toHaveLength(0);
   });
 
   it("does not save a like for an address that names an intent no tab left", async () => {

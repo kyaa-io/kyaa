@@ -1,4 +1,5 @@
 import { inAppBrowserKind } from "@/components/login-browser-policy";
+import { ACQUISITION_ENTRY_EVALUATED_KEY, ACQUISITION_TOUCH_STORAGE_KEY, classifyAcquisitionChannel } from "@/features/analytics/domain/acquisition-attribution";
 
 /** SNS apps whose visitors get the large like on their first creator page. */
 const SNS_APPS = ["instagram", "threads", "facebook", "tiktok", "x"];
@@ -35,4 +36,26 @@ export function enterCreatorPage({ signedIn, touchChannel }: { signedIn: boolean
   } catch {
     return false;
   }
+}
+
+/** Set on `<html>` before the first paint when this tab's creator-page visit is a first one from SNS. */
+export const CREATOR_FIRST_LIKE_ATTRIBUTE = "data-creator-first-like";
+
+/** What the request alone says about an SNS arrival: the app's own browser or its handoff marker, and the channel of a fresh first touch. */
+export function snsArrivalOfRequest(input: { userAgent: string; search: string; referrer: string; siteOrigin: string }): { app: boolean; channel: boolean } {
+  const query = new URLSearchParams(input.search);
+  return {
+    app: SNS_APPS.includes(inAppBrowserKind(input.userAgent)) || SNS_APPS.includes(query.get("kyaa_browser") ?? ""),
+    channel: classifyAcquisitionChannel({ searchParams: query, referrer: input.referrer, siteOrigin: input.siteOrigin }) === "social",
+  };
+}
+
+/**
+ * Runs in the server HTML of a signed-out creator page, before anything is painted. It gives `enterCreatorPage`'s answer for
+ * this document (the request's part is passed in, the browser's storage is read here), writes it as the tab's answer so the
+ * hook reads the same one after hydration, and marks `<html>` so the large like's place is in the first paint or not at all.
+ */
+export function creatorFirstLikePrepaintScript(arrival: { app: boolean; channel: boolean }): string {
+  const key = (value: string) => JSON.stringify(value);
+  return `(()=>{try{var t=sessionStorage,v=t.getItem(${key(VISIT_KEY)}),f;if(v)f=v==="first";else{var s=${arrival.app}||t.getItem(${key(SNS_ENTRY_KEY)})!==null;if(!s){var a=t.getItem(${key(ACQUISITION_TOUCH_STORAGE_KEY)});if(a){try{s=JSON.parse(a).channel==="social"}catch(e){}}else s=${arrival.channel}&&!t.getItem(${key(ACQUISITION_ENTRY_EVALUATED_KEY)})}f=s&&localStorage.getItem(${key(SEEN_KEY)})===null;t.setItem(${key(VISIT_KEY)},f?"first":"return")}if(f)document.documentElement.setAttribute(${key(CREATOR_FIRST_LIKE_ATTRIBUTE)},"")}catch(e){}})();`;
 }
