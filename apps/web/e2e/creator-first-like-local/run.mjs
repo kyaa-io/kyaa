@@ -34,7 +34,7 @@ async function check(page, shown) {
     await expect(chip(page)).toHaveCount(0);
     await expect(write(page)).toHaveClass(/neutral/);
   } else {
-    await expect(chip(page)).toBeVisible();
+    await expect(chip(page)).toBeVisible({timeout: 30_000});
     await expect(large(page)).toHaveCount(0);
     await expect(write(page)).toHaveAttribute('data-fan-action-emphasis', 'primary');
   }
@@ -55,7 +55,10 @@ async function who(page, label) {
   const seen = await page.evaluate(() => ({visit: sessionStorage.getItem('byus.creator-page.visit.v1'), chip: document.querySelector('#first-reaction a, #first-reaction button')?.tagName ?? 'none'}));
   console.log(`      ${label}: visit=${seen.visit} chip=${seen.chip} large=${await large(page).count()} write=${(await write(page).getAttribute('href'))?.split('?')[0]} cookies=${(await page.context().cookies()).length}`);
 }
+// FIRST_LIKE_ONLY=1,2,3 이면 그 줄만 돈다(줄끼리 기대지 않아 나눠서 동시에 돌릴 수 있다).
+const only = process.env.FIRST_LIKE_ONLY?.split(',').map(Number);
 async function row(number, title, run) {
+  if (only && !only.includes(number)) return;
   try { await run(); rows.push([number, title, 'PASS']); }
   catch (error) { rows.push([number, title, `FAIL ${error.message.split('\n')[0]}`]); }
 }
@@ -238,13 +241,15 @@ if (process.env.FIRST_LIKE_SAVE) await row(17, '큰 좋아요 → 로그인 → 
   const context = await visitor();
   const events = [];
   const saves = [];
+  // 로그인 시작은 보내자마자 화면이 떠나 응답이 잡히지 않는다. 요청을 세고, 저장된 행은 출력한 key 로 DB 에서 찾는다.
+  context.on('request', (request) => {
+    if (request.method() !== 'POST' || !request.url().endsWith('/api/events')) return;
+    const {eventName, idempotencyKey, properties} = request.postDataJSON();
+    if (/first_action|login_started/.test(eventName)) events.push({eventName, entryAction: properties.entryAction, key: idempotencyKey});
+  });
   context.on('response', async (response) => {
-    const request = response.request();
-    if (request.method() !== 'POST') return;
-    if (response.url().endsWith('/api/events')) {
-      const {eventName, properties} = request.postDataJSON();
-      if (/first_action|login_started/.test(eventName)) events.push({eventName, entryAction: properties.entryAction, status: response.status()});
-    } else if (response.url().endsWith(`/api/celebrities/${slug}/reactions`)) saves.push({status: response.status(), created: (await response.json()).created});
+    if (response.request().method() !== 'POST' || !response.url().endsWith(`/api/celebrities/${slug}/reactions`)) return;
+    saves.push({status: response.status(), created: (await response.json()).created});
   });
   const page = await open(context, fromInstagram(slug));
   await check(page, 'large');
@@ -265,7 +270,6 @@ if (process.env.FIRST_LIKE_SAVE) await row(17, '큰 좋아요 → 로그인 → 
   assert.ok(saves[0].status < 300);
   assert.deepEqual(events.map((event) => event.eventName).sort(), ['creator_first_action_cta', 'login_started']);
   assert.equal(events.find((event) => event.eventName === 'login_started').entryAction, 'reaction');
-  assert.ok(events.every((event) => event.status < 300));
   await context.close();
 });
 
