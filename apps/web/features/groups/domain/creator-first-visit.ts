@@ -38,6 +38,14 @@ export function enterCreatorPage({ signedIn, touchChannel }: { signedIn: boolean
   }
 }
 
+/**
+ * What the server's HTML says about the first-visit large like:
+ * - `held`: a signed-out browser's creator page. The place is in the HTML and the pre-paint script answers.
+ * - `unknown`: no sign-in cookie, but the server could not tell that this is a creator page (a public read failed). The browser's own reads answer.
+ * - `signed-in`: the request had a sign-in cookie. There is no large like, even before the browser confirms the session.
+ */
+export type CreatorFirstLikeSeed = "held" | "unknown" | "signed-in";
+
 /** Set on `<html>` before the first paint when this tab's creator-page visit is a first one from SNS. */
 export const CREATOR_FIRST_LIKE_ATTRIBUTE = "data-creator-first-like";
 

@@ -7,11 +7,11 @@ export type CreatorFirstLike = "no" | "pending" | "yes";
 
 /**
  * The browser-only answer of `enterCreatorPage`, read before the paint that follows hydration.
- * `candidate`: the server saw no sign-in cookie, so its HTML holds the place and the pre-paint script has already answered.
+ * `held`: the server's HTML holds the place and the pre-paint script has already answered.
  */
-export function useCreatorFirstVisit(creatorPage: boolean, signedIn: boolean, candidate: boolean): CreatorFirstLike {
-  // Without the server's place there is nothing to hold: the answer starts as no, as it did before the place existed.
-  const [first, setFirst] = useState<boolean | null>(candidate ? null : false);
+export function useCreatorFirstVisit(creatorPage: boolean, signedIn: boolean, held: boolean): CreatorFirstLike {
+  // Without the server's place (an in-app move, or a server read that failed) the answer starts as no and is settled below once the page is known.
+  const [first, setFirst] = useState<boolean | null>(held ? null : false);
   useLayoutEffect(() => {
     if (!creatorPage) return;
     setFirst(enterCreatorPage({

@@ -15,6 +15,7 @@ import fanpageStyles from "@/features/fanpage/ui/fanpage.module.css";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import type { PublishedCelebrity } from "@/server/content/content-domain";
 import type { GroupDetail } from "../domain/contracts";
+import type { CreatorFirstLikeSeed } from "../domain/creator-first-visit";
 import { groupsCopy, pageUnavailable } from "./copy";
 import { CreatorFanGrade, CreatorFanGradePlaceholder } from "./creator-fan-grade";
 import { GroupArtistBadge } from "./group-artist-badge";
@@ -150,8 +151,8 @@ function GroupPageBody({ children }: { children: ReactNode }) {
 }
 
 /** `/pages/groups/{id}`의 레이아웃. 라우트 그룹 안이라 쿼리가 바뀌어도 다시 그려지지 않는다. */
-export function GroupPageFrame({ pageId, locale, initialTab, initialDetail, reserveMenu, firstLikeCandidate, publicPostsEmpty, artistTag, celebrity, celebrityLocale, children }: { pageId: string; locale?: AppLocale; initialTab?: string; initialDetail?: GroupDetail; reserveMenu?: boolean; firstLikeCandidate?: boolean; publicPostsEmpty?: boolean; artistTag?: boolean; celebrity?: PublishedCelebrity; celebrityLocale?: string; children: ReactNode }) {
-  return <GroupPageProvider pageId={pageId} locale={locale} initialTab={initialTab} initialDetail={initialDetail} reserveMenu={reserveMenu} firstLikeCandidate={firstLikeCandidate} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag} celebrity={celebrity} celebrityLocale={celebrityLocale}><GroupFrameShell locale={locale}>{children}</GroupFrameShell></GroupPageProvider>;
+export function GroupPageFrame({ pageId, locale, initialTab, initialDetail, reserveMenu, firstLikeSeed, publicPostsEmpty, artistTag, celebrity, celebrityLocale, children }: { pageId: string; locale?: AppLocale; initialTab?: string; initialDetail?: GroupDetail; reserveMenu?: boolean; firstLikeSeed?: CreatorFirstLikeSeed; publicPostsEmpty?: boolean; artistTag?: boolean; celebrity?: PublishedCelebrity; celebrityLocale?: string; children: ReactNode }) {
+  return <GroupPageProvider pageId={pageId} locale={locale} initialTab={initialTab} initialDetail={initialDetail} reserveMenu={reserveMenu} firstLikeSeed={firstLikeSeed} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag} celebrity={celebrity} celebrityLocale={celebrityLocale}><GroupFrameShell locale={locale}>{children}</GroupFrameShell></GroupPageProvider>;
 }
 function GroupFrameShell({ locale, children }: { locale?: AppLocale; children: ReactNode }) {
   const g = useGroupPage();
@@ -159,8 +160,8 @@ function GroupFrameShell({ locale, children }: { locale?: AppLocale; children: R
 }
 
 /** `/{slug}`의 레이아웃. 서버가 읽은 크리에이터로 머리를 바로 그린다. */
-export function CreatorPageFrame({ slug, celebrity, celebrityLocale, locale, initialTab, initialDetail, reserveMenu, firstLikeCandidate, publicPostsEmpty, artistTag, children }: { slug: string; celebrity: PublishedCelebrity; celebrityLocale?: string; locale?: AppLocale; initialTab?: string; initialDetail?: GroupDetail; reserveMenu?: boolean; firstLikeCandidate?: boolean; publicPostsEmpty?: boolean; artistTag?: boolean; children: ReactNode }) {
-  return <GroupPageProvider slug={slug} celebrity={celebrity} celebrityLocale={celebrityLocale} locale={locale} initialTab={initialTab} initialDetail={initialDetail} reserveMenu={reserveMenu} firstLikeCandidate={firstLikeCandidate} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag}><CreatorFrameShell>{children}</CreatorFrameShell></GroupPageProvider>;
+export function CreatorPageFrame({ slug, celebrity, celebrityLocale, locale, initialTab, initialDetail, reserveMenu, firstLikeSeed, publicPostsEmpty, artistTag, children }: { slug: string; celebrity: PublishedCelebrity; celebrityLocale?: string; locale?: AppLocale; initialTab?: string; initialDetail?: GroupDetail; reserveMenu?: boolean; firstLikeSeed?: CreatorFirstLikeSeed; publicPostsEmpty?: boolean; artistTag?: boolean; children: ReactNode }) {
+  return <GroupPageProvider slug={slug} celebrity={celebrity} celebrityLocale={celebrityLocale} locale={locale} initialTab={initialTab} initialDetail={initialDetail} reserveMenu={reserveMenu} firstLikeSeed={firstLikeSeed} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag}><CreatorFrameShell>{children}</CreatorFrameShell></GroupPageProvider>;
 }
 function CreatorFrameShell({ children }: { children: ReactNode }) {
   const g = useGroupPage();

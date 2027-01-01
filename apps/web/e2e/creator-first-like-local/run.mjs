@@ -3,6 +3,7 @@
 //   FIRST_LIKE_SAVE=<계정>:<slug>,<계정>:<slug>,<계정>:<slug> FIRST_LIKE_SAVE_PASSWORD=<로컬 시험 비밀번호>
 //   FIRST_LIKE_TWO_TABS=<계정>:<slug A>:<slug B> (18번, 같은 브라우저의 두 로그인 탭)
 //   FIRST_LIKE_RACE=<계정>:<slug A>:<slug B> (19번, A 복귀가 자기 기록을 읽는 사이에 B 기록이 쓰이는 순서를 끼워 넣음)
+//   FIRST_LIKE_SEED_FAIL=<모임 페이지 ID> (20번, 서버의 첫 조회만 실패하게 만든 앱에서 돈다: 검토 작업 폴더의 loadPublicGroupDetail 이 null 을 돌려주게 바꾼다)
 //   FIRST_LIKE_URL=http://localhost:3846 FIRST_LIKE_MEMBER=<local-login storageState.json> node e2e/creator-first-like-local/run.mjs
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -306,10 +307,12 @@ if (savePairs.length) await row(17, '큰 좋아요 → 로그인 → 좋아요 1
 // 같은 브라우저에서 두 크리에이터의 로그인 탭을 차례로 열고, 먼저 연 탭의 로그인을 나중에 끝낸다. 두 탭이 각자 자기 좋아요 1건을 저장한다.
 //   FIRST_LIKE_TWO_TABS=<계정>:<slug A>:<slug B> (그 계정이 아직 좋아하지 않은 두 크리에이터)
 const twoTabs = process.env.FIRST_LIKE_TWO_TABS?.split(':');
-if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 → A 로그인 복귀 저장 1건 → B 복귀 저장 1건', async () => {
+if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 → A 복귀 저장 1건(B 기록 남음·B 탭은 로그인 화면) → 그 뒤 B 복귀 저장 1건(B 기록 없음)', async () => {
   const [account, slugA, slugB] = twoTabs;
   const context = await visitor();
   const tabs = [];
+  const returnB = {asked: undefined};
+  returnB.gate = new Promise((open) => { returnB.open = open; });
   // 같은 브라우저의 두 번째 크리에이터는 첫 방문이 아니라 머리 칩이 나온다(2번 줄). 칩도 같은 로그인 링크다.
   for (const [slug, shown] of [[slugA, 'large'], [slugB, 'chip']]) {
     const seen = await watch(context, slug);
@@ -318,6 +321,12 @@ if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 �
     const opened = context.waitForEvent('page');
     await (shown === 'large' ? large(page) : page.locator('#first-reaction a[href*="/login"]')).click({modifiers: ['ControlOrMeta']});
     const tab = await opened;
+    // B 의 로그인 탭은 A 가 만든 로그인을 알아채 스스로 돌아간다. 그 이동(문서·화면 안 이동 모두)을 A 가 끝난 것을 볼 때까지 붙잡아 순서를 정한다.
+    if (slug === slugB) await tab.route((url) => url.pathname === `/${slugB}`, async (route) => {
+      returnB.asked ??= Date.now();
+      await returnB.gate;
+      await route.continue();
+    });
     await tab.waitForURL(/\/login\?/, {timeout: 60_000});
     tabs.push({slug, tab, seen, intent: new URL(tab.url()).searchParams.get('authIntent'), returnTo: new URL(tab.url()).searchParams.get('returnTo')});
   }
@@ -328,17 +337,31 @@ if (twoTabs) await row(18, '같은 브라우저에서 A 새 탭 → B 새 탭 �
 
   const signedIn = await context.request.post(`${root}/api/auth/local-test/session`, {headers: {origin: root}, data: {account, password: process.env.FIRST_LIKE_SAVE_PASSWORD}});
   assert.ok(signedIn.ok(), `local sign-in ${signedIn.status()}`);
-  // 먼저 연 A 탭이 B 를 누른 뒤에 돌아온다. B 의 로그인 탭은 로그인을 알아채 스스로 돌아오기도 해서, 아직 로그인 화면일 때만 보낸다.
-  for (const {slug, tab, seen, intent, returnTo} of tabs) {
+  const finish = async ({slug, tab, seen, intent, returnTo}) => {
     if (new URL(tab.url()).pathname === '/login') await tab.goto(`${root}${returnTo}`).catch(() => {});
     await expect(tab.locator('#first-reaction[data-reaction-complete="true"]')).toBeVisible({timeout: 60_000});
+    const at = Date.now();
     const remaining = await left();
-    console.log(`      ${slug}: saved=${JSON.stringify(seen.saves)} chip=${(await tab.locator('#first-reaction').innerText()).trim()} still left=${JSON.stringify(remaining)}`);
-    // 나중 누름(B)이 A 의 기록을 덮어썼다면 A 는 저장하지 못한다.
+    console.log(`      ${slug}: done=${new Date(at).toISOString()} saved=${JSON.stringify(seen.saves)} chip=${(await tab.locator('#first-reaction').innerText()).trim()} still left=${JSON.stringify(remaining)}`);
     assert.deepEqual(seen.saves, [{status: seen.saves[0]?.status, created: true}]);
     assert.ok(seen.saves[0].status < 300);
     assert.ok(!remaining.includes(intent));
-  }
+    return {at, remaining};
+  };
+  const [a, b] = tabs;
+  // 먼저 연 A 가 B 를 누른 뒤에 돌아온다. 그때 B 탭은 열린 채 아직 로그인 화면이고, B 의 기록은 남아 있고, B 의 저장은 없다.
+  const doneA = await finish(a);
+  assert.deepEqual(doneA.remaining, [b.intent]);
+  assert.equal(b.tab.isClosed(), false);
+  assert.equal(new URL(b.tab.url()).pathname, '/login');
+  assert.deepEqual(b.seen.saves, []);
+  // 그 뒤에 B 가 돌아온다.
+  const releasedB = Date.now();
+  returnB.open();
+  const doneB = await finish(b);
+  console.log(`      order: A done → +${releasedB - doneA.at}ms B let back (its tab asked ${returnB.asked === undefined || returnB.asked > releasedB ? 'after that' : 'by itself before A was done or while it was checked'}) → +${doneB.at - releasedB}ms B done`);
+  assert.ok(doneA.at <= releasedB && releasedB < doneB.at);
+  assert.ok(returnB.asked !== undefined, 'B did not come back through the held address');
   assert.deepEqual(await left(), []);
   // 누름 기록은 큰 버튼만 센다(칩은 세지 않는다).
   assert.equal(tabs[0].seen.events.filter((event) => event.eventName === 'creator_first_action_cta').length, 1);
@@ -402,6 +425,35 @@ if (race) for (const step of (process.env.FIRST_LIKE_RACE_STEP ?? 'getItem,remov
   assert.ok(a.seen.saves[0].status < 300 && b.seen.saves[0].status < 300);
   assert.equal(a.seen.saves.length, 1);
   assert.deepEqual(await leftForNewTabs(tabB), []);
+  await context.close();
+});
+
+// 서버가 첫 HTML 을 만들며 공개 상세를 읽지 못했고, 브라우저의 조회는 성공한다. 방문 판정은 브라우저가 읽은 뒤에 정해진다.
+const unread = process.env.FIRST_LIKE_SEED_FAIL;
+if (unread) for (const [shown, title, prepare] of [
+  ['large', '비로그인 첫 방문은 큰 좋아요 1개·판정 first·칩이 보인 적 없음', async () => {}],
+  ['chip', '본 적 있는 브라우저는 칩·판정 return', async (context) => { const seen = await open(context, home()); await check(seen, 'chip'); await seen.close(); }],
+  ['chip', '로그인 쿠키가 있으면 칩·판정 return·큰 좋아요가 보인 적 없음', (context) => context.addCookies(member)],
+]) await row(20, `서버 조회 실패 → 브라우저 조회 성공: ${title}`, async () => {
+  const context = await visitor();
+  await prepare(context);
+  await context.addInitScript(() => {
+    window.__shown = {chip: 0, large: 0};
+    const visible = (selector) => [...document.querySelectorAll(selector)].some((node) => node.getBoundingClientRect().height > 0 && getComputedStyle(node).visibility !== 'hidden');
+    const tick = () => { if (visible('#first-reaction')) window.__shown.chip += 1; if (visible('[data-first="true"]')) window.__shown.large += 1; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  const page = await context.newPage();
+  const response = await page.goto(`${root}/pages/groups/${unread}?locale=ko&kyaa_browser=instagram`);
+  // 서버 HTML 에 큰 좋아요 자리도 첫 그림 전 스크립트의 판정도 없어야 이 줄의 조건이 맞다.
+  const html = await response.text();
+  assert.ok(!html.includes('data-first-like='), 'the server read did not fail');
+  await check(page, shown);
+  const {visit, frames} = await page.evaluate(() => ({visit: sessionStorage.getItem('byus.creator-page.visit.v1'), frames: window.__shown}));
+  console.log(`      seed unread: visit=${visit} large=${await large(page).count()} frames shown=${JSON.stringify(frames)}`);
+  assert.equal(visit, shown === 'large' ? 'first' : 'return');
+  assert.equal(await large(page).count(), shown === 'large' ? 1 : 0);
+  assert.equal(shown === 'large' ? frames.chip : frames.large, 0);
   await context.close();
 });
 
