@@ -44,19 +44,22 @@ export function DailyPostItem({ post, locale, returnTo, category, figmaNode }: {
   /** 카드 부품 안의 정보 줄(132:159)은 카드마다 다른 인스턴스 id 를 갖는다. */
   const leadNode = figmaNode?.split(" ").map(node => `I${node};132:159`).join(" ");
   return <li className={styles.post} data-row="" data-daily-post={post.id} data-figma-node={figmaNode}>
+    {/* One link holds the picture and the line under it: the line alone is 26 tall, and the count tag and the author already take the 44 around it. */}
+    <Link className={styles.picture} href={href} aria-label={[name, post.text, leadText].filter(Boolean).join(" · ")}>
+      <div className={styles.media}><DailyPicture picture={post.picture} locale={locale} /></div>
+      {/* A card with no item keeps the line's height, so a row's authors stay level. */}
+      <div className={styles.lead} data-daily-lead="" data-figma-node={leadNode}>{lead && <>
+        {lead.isAd && <FanTag tone="notice" size="sm">{t("ad")}</FanTag>}
+        <FanText role="label" className={styles.leadName}>{lead.name}</FanText>
+        {more && <FanText role="meta" className={styles.leadMore}>{more}</FanText>}
+      </>}</div>
+    </Link>
     <PostItemsProvider info={info} locale={locale} hasPhoto sheetItems dailyBuy creator={{ slug: post.celebritySlug, name, image: post.celebrityImage }}>
-      <div className={styles.media}>
-        <Link className={styles.picture} href={href} aria-label={[name, post.text, leadText].filter(Boolean).join(" · ")}><DailyPicture picture={post.picture} locale={locale} /></Link>
+      <div className={styles.over}>
         {post.picture.kind === "cover" && <span className={styles.play} aria-hidden="true"><FanIcon icon={Play} size={16} filled /></span>}
         <PostItemsCounts first={category} />
       </div>
     </PostItemsProvider>
-    {/* The picture's link already reads these words; this one only lets the line be pressed. A card with no item keeps the line's height, so a row's authors stay level. */}
-    {lead ? <Link className={styles.lead} href={href} tabIndex={-1} aria-hidden="true" data-daily-lead="" data-figma-node={leadNode}>
-      {lead.isAd && <FanTag tone="notice" size="sm">{t("ad")}</FanTag>}
-      <FanText role="label" className={styles.leadName}>{lead.name}</FanText>
-      {more && <FanText role="meta" className={styles.leadMore}>{more}</FanText>}
-    </Link> : <span className={styles.lead} data-daily-lead="" data-figma-node={leadNode} />}
     <Link className={styles.author} href={`${creatorHomeHref(post.celebritySlug)}?locale=${locale}` as Route}>
       <span className={styles.face}><CreatorAvatar slug={post.celebritySlug} src={post.celebrityImage} size={32} photos={undefined} /></span>
       <FanText role="item">{name}</FanText>
