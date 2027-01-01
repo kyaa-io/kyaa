@@ -47,8 +47,10 @@ declare page jsonb; cards int := 0; seen text[] := '{}'; expected text[]; before
 begin
   select array_agg('daily-case-'||slug order by n) into expected from daily_case where card;
   loop
-    page := public.list_daily_posts(null,'fashion',before,before_id,2,'ko','daily-cards-test',true);
-    if (page->>'total')::int <> cardinality(expected) then raise exception 'total %', page->>'total'; end if;
+    page := public.list_daily_posts(null,'fashion',before,before_id,2,'ko','daily-cards-test',true,before is null);
+    -- The first page asks for the count; a page after it does not and gets no `total`.
+    if before is null and (page->>'total')::int is distinct from cardinality(expected) then raise exception 'total %', page->>'total'; end if;
+    if before is not null and page ? 'total' then raise exception 'total on a later page'; end if;
     if exists (select from jsonb_array_elements(page->'items') e where jsonb_typeof(e->'picture') <> 'object') then raise exception 'row without a picture'; end if;
     seen := seen || array(select e->>'slug' from jsonb_array_elements(page->'items') with ordinality x(e,o) order by o);
     exit when not (page->>'hasMore')::boolean;
@@ -61,14 +63,17 @@ begin
   select body_json into body from public.celebrity_notice_localizations where notice_id=pg_temp.case_id(11) and locale='ko';
   if public.daily_post_picture(body)->>'src' is distinct from '/api/public/notice-media/'||pg_temp.case_id(41) then
     raise exception 'cover after a repeated address %', public.daily_post_picture(body); end if;
+  -- An open tab from before the count: cards, and no `total` from the database either.
+  page := public.list_daily_posts(null,'fashion',null,null,20,'ko','daily-cards-test',true);
+  if page ? 'total' or jsonb_array_length(page->'items') <> cardinality(expected) then raise exception 'total without p_total'; end if;
   -- An app built before p_cards: every readable post, `coverSize`, and neither `picture` nor `total`.
   page := public.list_daily_posts(null,'fashion',null,null,20,'ko','daily-cards-test');
   if page ? 'total' or jsonb_array_length(page->'items') <> 9 or exists (select from jsonb_array_elements(page->'items') e where e ? 'picture' or not e ? 'coverSize') then
     raise exception 'old answer changed'; end if;
   if has_function_privilege('anon','public.daily_post_picture(jsonb)','execute') or has_function_privilege('authenticated','public.daily_post_picture(jsonb)','execute')
-    or has_function_privilege('authenticated','public.list_daily_posts(uuid,text,timestamptz,uuid,integer,public.content_locale,text,boolean)','execute') then raise exception 'execute rights'; end if;
+    or has_function_privilege('authenticated','public.list_daily_posts(uuid,text,timestamptz,uuid,integer,public.content_locale,text,boolean,boolean)','execute') then raise exception 'execute rights'; end if;
 end $$;
 \t on
 \a
-select public.list_daily_posts(null,'fashion',null,null,2,'ko','daily-cards-test',true);
+select public.list_daily_posts(null,'fashion',null,null,2,'ko','daily-cards-test',true,true);
 rollback;

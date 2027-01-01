@@ -1,5 +1,6 @@
--- The 일상 list says how many posts the chosen kind has (DAILY-DISCOVERY-R4-0101). list_daily_posts gets p_cards (default false):
--- without it the answer is what 20270120585000_daily_posts.sql gave, so an app built before this keeps reading it.
+-- The 일상 list says how many posts the chosen kind has (DAILY-DISCOVERY-R4-0101). list_daily_posts gets p_cards (only posts
+-- with a picture, and the picture) and p_total (the count), both default false: without them the
+-- answer is what 20270120585000_daily_posts.sql gave, so an app built before this keeps reading it.
 begin;
 set local lock_timeout='5s';
 
@@ -57,7 +58,7 @@ drop function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, pu
 
 create function public.list_daily_posts(p_app_user_id uuid, p_category text default null, p_before timestamptz default null,
   p_before_id uuid default null, p_limit integer default 10, p_locale public.content_locale default 'ko', p_creator text default null,
-  p_cards boolean default false)
+  p_cards boolean default false, p_total boolean default false)
 returns jsonb language sql stable security definer set search_path='' as $$
   with posts as materialized (
     select n.id, n.slug, n.display_published_at, c.slug as celebrity_slug, c.image_url as celebrity_image,
@@ -74,7 +75,7 @@ returns jsonb language sql stable security definer set search_path='' as $$
       and public.creator_listed(c.id)
       and public.fan_web_content_target(p_app_user_id, 'notice', n.id, p_locale) is not null
   ), readable as materialized (
-    -- With p_cards a post without a picture is not in the list at all: not in the rows, the creators, `hasMore` or `total`.
+    -- With p_cards a post without a picture is not in the list at all: not in the rows, the creators, `hasMore` or the count of p_total.
     select * from posts where picture is not null or not p_cards
   ), feed as materialized (
     -- The same items posted again by the same creator within 24 hours (one video on two platforms) show once: the newest.
@@ -115,12 +116,12 @@ returns jsonb language sql stable security definer set search_path='' as $$
         from feed group by celebrity_slug) g), '[]'::jsonb),
     'hasMore', (select count(*) from candidates) > least(greatest(coalesce(p_limit, 10), 1), 20)
   )
-  -- Every card under the same creator and kind, whatever the page.
-  || case when p_cards then jsonb_build_object('total', (select count(*) from matching)) else '{}'::jsonb end
+  -- Counted only when asked for: every post under the same creator and kind, whatever the page.
+  || case when p_total then jsonb_build_object('total', (select count(*) from matching)) else '{}'::jsonb end
 $$;
 
-revoke all on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text, boolean) from public, anon, authenticated, service_role;
-grant execute on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text, boolean) to service_role;
+revoke all on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text, boolean, boolean) from public, anon, authenticated, service_role;
+grant execute on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text, boolean, boolean) to service_role;
 
 notify pgrst, 'reload schema';
 commit;

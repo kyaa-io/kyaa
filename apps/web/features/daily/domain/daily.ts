@@ -18,8 +18,8 @@ export const dailyRowsSchema = z.object({
   items: z.array(z.object({ ...shared, ...author, title: z.string(), body: z.unknown(), picture }).strict()).max(20),
   creators: z.array(creator),
   hasMore: z.boolean(),
-  /** Every card under the same creator and kind, whatever the page. */
-  total: count,
+  /** Every card under the same creator and kind, whatever the page. There only with `p_total`. */
+  total: count.optional(),
 }).strict();
 
 /** One card of the feed. */

@@ -4,12 +4,12 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const read = vi.hoisted(() => vi.fn());
-const answer = vi.hoisted(() => ({ state: { status: "ready", data: { posts: [], creators: [], nextCursor: null } as { posts: []; creators: []; nextCursor: null; total?: number } }, retry: () => {} }));
+const answer = vi.hoisted(() => ({ state: { status: "ready", data: { posts: [], creators: [], nextCursor: null } as { posts: []; creators: []; nextCursor: string | null; total?: number } }, retry: () => {} }));
 vi.mock("@/features/fanpage/ui/use-community-resource", () => ({ useCommunityResource: (url: string) => { read(url); return answer; } }));
 vi.mock("./daily-post", () => ({ DailyPostItem: () => null }));
 import { DailyScreen } from "./daily-screen";
 
-afterEach(() => { cleanup(); read.mockReset(); });
+afterEach(() => { cleanup(); read.mockReset(); vi.unstubAllGlobals(); });
 
 describe("DailyScreen", () => {
   it("says what the tab is and offers the kinds, without one the posts do not have", () => {
@@ -33,5 +33,15 @@ describe("DailyScreen", () => {
     view.rerender(<DailyScreen locale="ko" creator={null} category={null} />);
     expect(count()).toBeEmptyDOMElement();
     delete answer.state.data.total;
+  });
+  it("asks for the number with the first page only", () => {
+    answer.state.data = { posts: [], creators: [], nextCursor: "next", total: 30 };
+    // The end of the first page is on the screen; the end of the second is not yet.
+    let ends = 0;
+    vi.stubGlobal("IntersectionObserver", class { constructor(private seen: (entries: { isIntersecting: boolean }[]) => void) {} observe(node: Element) { if (node.tagName === "LI" && ends++ === 0) this.seen([{ isIntersecting: true }]); } unobserve() {} disconnect() {} });
+    render(<DailyScreen locale="ko" creator={null} category="beauty" />);
+    const urls = [...new Set(read.mock.calls.map(([url]) => url))];
+    expect(urls).toEqual(["/api/daily?locale=ko&category=beauty&total=1", "/api/daily?locale=ko&category=beauty&cursor=next"]);
+    answer.state.data = { posts: [], creators: [], nextCursor: null };
   });
 });

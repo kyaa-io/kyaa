@@ -18,9 +18,9 @@ function firstLine(document: JSONContent): string {
 
 /** The rows of `list_daily_posts` as feed cards, one card for every row: which posts have a picture is decided in SQL (`daily_post_picture`),
  * the same place `total` counts. */
-export function dailyFeed(raw: unknown, withTotal: boolean) {
+export function dailyFeed(raw: unknown) {
   const data = dailyRowsSchema.parse(raw);
   const posts = data.items.map(({ title, body, ...item }): DailyPost => ({ ...item, text: firstLine(parseNoticeDocument(body) as JSONContent) || title }));
   const last = data.items.at(-1);
-  return dailyPageSchema.parse({ posts, creators: data.creators, ...(withTotal ? { total: data.total } : {}), nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id })).toString("base64url") : null });
+  return dailyPageSchema.parse({ posts, creators: data.creators, total: data.total, nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id })).toString("base64url") : null });
 }

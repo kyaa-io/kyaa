@@ -248,9 +248,10 @@ export function createContentHandlers(deps: ContentDependencies) {
       const creator = one(url, "creator");
       const p_creator = creator === undefined ? null : celebritySlugSchema.parse(creator);
       const { p_before, p_before_id, p_locale } = pageParams(request);
-      const raw = await deps.rpc("list_daily_posts", { p_app_user_id, p_category, p_before, p_before_id, p_limit: 10, p_locale, p_creator, p_cards: true });
-      // Sent only when asked for: a reader that does not know `total` refuses an answer that carries it.
-      return json(dailyFeed(raw, one(url, "total") === "1"));
+      const raw = await deps.rpc("list_daily_posts", { p_app_user_id, p_category, p_before, p_before_id, p_limit: 10, p_locale, p_creator, p_cards: true,
+        // Counted only when asked for: a reader that does not know `total` refuses an answer that carries it.
+        p_total: one(url, "total") === "1" });
+      return json(dailyFeed(raw));
     }),
     attachmentPolicy: (request: Request, slug: string) => run(async () => { celebritySlugSchema.parse(slug); return json(checked(postAttachmentPolicySchema,await deps.rpc('read_fan_post_attachment_policy',{p_app_user_id:await owner(request),p_slug:slug}))); }),
     posts: (request: Request, slug: string) => run(async () => {
