@@ -25,6 +25,8 @@ export type FanTabItem = Readonly<{
   count?: number;
   /** `panels` 탭에서 이 탭이 선택됐을 때 그릴 내용. */
   panel?: ReactNode;
+  /** 링크·버튼에 다는 시안 노드 표시(`data-figma-node`). */
+  figmaNode?: string;
 }>;
 
 export function TabLabel({ item }: { item: FanTabItem }) {
@@ -106,14 +108,14 @@ function FanNavTabs({ variant, label, current, items, id, className }: Readonly<
       const preload = item.onPreload ? { onPointerEnter: item.onPreload, onTouchStart: item.onPreload } : {};
       const href = item.href;
       return href
-        ? <Link key={item.key} className={styles.tab} href={href as Route} scroll={false} prefetch={item.shallowReplace ? false : item.prefetch ? true : undefined} aria-current={selected === item.key ? "page" : undefined} onNavigate={(event) => {
+        ? <Link key={item.key} className={styles.tab} href={href as Route} scroll={false} prefetch={item.shallowReplace ? false : item.prefetch ? true : undefined} aria-current={selected === item.key ? "page" : undefined} data-figma-node={item.figmaNode} onNavigate={(event) => {
             if (item.shallowReplace) {
               event.preventDefault();
               window.history.replaceState(null, "", href + window.location.hash);
             }
             choose(item);
           }} {...preload}><TabLabel item={item} /></Link>
-        : <button key={item.key} type="button" className={styles.tab} aria-pressed={selected === item.key} onClick={item.immediate ? item.onSelect : () => choose(item)} {...preload}><TabLabel item={item} /></button>;
+        : <button key={item.key} type="button" className={styles.tab} aria-pressed={selected === item.key} data-figma-node={item.figmaNode} onClick={item.immediate ? item.onSelect : () => choose(item)} {...preload}><TabLabel item={item} /></button>;
     })}
   </nav>;
 }

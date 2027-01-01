@@ -14,6 +14,7 @@ const copy = {
   failed: text("게시물을 불러오지 못했습니다", "Couldn’t load posts", "投稿を読み込めませんでした", "内容加载失败", "內容載入失敗", "No se pudieron cargar las publicaciones", "Postingan gagal dimuat", "Không tải được bài đăng", "โหลดโพสต์ไม่ได้", "Não foi possível carregar as publicações", "Impossible de charger les publications", "Не удалось загрузить публикации", "Нийтлэлийг ачаалж чадсангүй"),
   viewFanpage: text("팬페이지 보기", "View fan pages", "ファンページを見る", "查看粉丝页面", "查看粉絲頁面", "Ver páginas de fans", "Lihat halaman fan", "Xem trang fan", "ดูแฟนเพจ", "Ver páginas de fãs", "Voir les pages de fans", "Открыть фан-страницы", "Фэн хуудас үзэх"),
   viewAll: text("전체 보기", "View all", "すべて見る", "查看全部", "查看全部", "Ver todo", "Lihat semua", "Xem tất cả", "ดูทั้งหมด", "Ver tudo", "Tout voir", "Показать все", "Бүгдийг үзэх"),
+  count: text("게시물 {0}", "Posts {0}", "投稿 {0}", "帖子 {0}", "貼文 {0}", "Publicaciones {0}", "Postingan {0}", "Bài đăng {0}", "โพสต์ {0}", "Publicações {0}", "Publications {0}", "Публикации {0}", "Нийтлэл {0}"),
   others: text("{0}의 다른 일상", "More from {0}", "{0}の他の投稿", "{0}的更多内容", "{0}的更多內容", "Más de {0}", "Lainnya dari {0}", "Bài khác của {0}", "โพสต์อื่นของ {0}", "Mais de {0}", "Plus de {0}", "Ещё от {0}", "{0}-ийн бусад нийтлэл"),
   likes: text("좋아요 {0}", "Likes {0}", "いいね {0}", "赞 {0}", "讚 {0}", "Me gusta {0}", "Suka {0}", "Thích {0}", "ถูกใจ {0}", "Curtidas {0}", "J’aime {0}", "Нравится {0}", "Таалагдсан {0}"),
 } satisfies Record<string, Text>;

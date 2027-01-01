@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { FanAvatarRail } from "@/components/fan-ui/fan-avatar-rail";
@@ -18,37 +18,38 @@ import { kindName } from "@/features/post-items/ui/post-items";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { dailyCopy } from "@/i18n/catalogs/features__daily";
 import { type AppLocale, toContentLocale } from "@/i18n/locales";
-import { dailyPageSchema, type DailyCreator } from "../domain/daily";
+import { dailyPageSchema, type DailyCreator, type DailyPage } from "../domain/daily";
 import { DailyPostItem } from "./daily-post";
 import styles from "./daily.module.css";
 
-/** 시안의 얼굴·칩·카드 자리(390 106:312 · 1440 106:532). 자리마다 하나씩 견준다. */
+/** 시안의 얼굴 자리(390 106:312 · 1440 106:532)와 카드 자리(390 132:4190 · 1440 132:4577). 자리마다 하나씩 견준다. */
 const FACE_NODES = ["106:316 106:536", "106:317 106:537", "106:318 106:538"];
-const CARD_NODES = ["106:382 106:627", "106:407 106:652", "106:432 106:677", "106:457 106:702", "106:482 106:727", "106:507 106:752"];
+const CARD_NODES = ["132:4382 132:4976", "132:4416 132:5006", "132:4450 132:5040", "132:4484 132:5074", "132:4514 132:5104", "132:4544 132:5134"];
 const parsePage = (value: unknown) => dailyPageSchema.parse(value);
 /** How many pages each list had open, so going back draws the same length again and the browser can return to the same place. */
 const opened = new Map<string, number>();
 
-type ListProps = { locale: AppLocale; creator: string | null; category: ItemCategory | null; returnTo: string; onCreators: (creators: DailyCreator[] | "failed") => void };
+type ListProps = { locale: AppLocale; creator: string | null; category: ItemCategory | null; returnTo: string; onFirstPage: (page: DailyPage | "failed", list: string) => void };
 
 function Skeletons({ locale }: { locale: AppLocale }) {
   return <>{[0, 1, 2, 3, 4, 5].map(key => <li key={key} className={styles.post} data-row="" data-daily-post="" aria-busy="true">
     <div className={styles.media}><FanSkeleton shape="block" className={styles.skeletonPicture} /></div>
+    <div className={styles.lead}><FanSkeleton width={120} height={16} /></div>
     <div className={styles.author}>{key === 0 && <FanSkeletonStatus locale={locale} />}<FanSkeleton shape="circle" width={24} height={24} /><FanSkeleton width={64} height={16} /></div>
   </li>)}</>;
 }
 
 /** One page of the list. The next page mounts under it when its end comes near the screen. */
 function DailyPageCards({ cursor, index, ...props }: ListProps & { cursor: string | null; index: number }) {
-  const { locale, creator, category, returnTo, onCreators } = props;
+  const { locale, creator, category, returnTo, onFirstPage } = props;
   const key = `${locale}:${creator ?? ""}:${category ?? ""}`;
-  const query = new URLSearchParams({ locale: toContentLocale(locale), ...(creator ? { creator } : {}), ...(category ? { category } : {}), ...(cursor ? { cursor } : {}) });
+  const query = new URLSearchParams({ locale: toContentLocale(locale), ...(creator ? { creator } : {}), ...(category ? { category } : {}), ...(cursor ? { cursor } : {}), ...(category && !cursor ? { total: "1" } : {}) });
   const page = useCommunityResource(`/api/daily?${query}`, parsePage);
   const [next, setNext] = useState(() => (opened.get(key) ?? 1) > index + 1);
   const end = useRef<HTMLLIElement>(null);
   const data = page.state.status === "ready" ? page.state.data : null;
   const nextCursor = data?.nextCursor ?? null, failed = page.state.status === "error";
-  useEffect(() => { if (index === 0 && (data || failed)) onCreators(data ? data.creators : "failed"); }, [data, failed, index, onCreators]);
+  useEffect(() => { if (index === 0 && (data || failed)) onFirstPage(data ?? "failed", `${creator ?? "all"}:${category ?? "all"}`); }, [data, failed, index, creator, category, onFirstPage]);
   useEffect(() => {
     const node = end.current;
     if (!node || next || typeof IntersectionObserver === "undefined") return;
@@ -72,30 +73,44 @@ function DailyPageCards({ cursor, index, ...props }: ListProps & { cursor: strin
 export function DailyScreen({ locale, creator, category }: { locale: AppLocale; creator: string | null; category: ItemCategory | null }) {
   const t = dailyCopy(locale);
   const [creators, setCreators] = useState<DailyCreator[] | "failed" | null>(null);
+  /** How many posts the chosen kind has, kept with the list it was counted for so a new filter never shows the old number. */
+  const [counted, setCounted] = useState<{ list: string; total: number | null } | null>(null);
+  const list = `${creator ?? "all"}:${category ?? "all"}`;
+  const total = counted?.list === list ? counted.total : undefined;
+  const onFirstPage = useCallback((page: DailyPage | "failed", of: string) => {
+    setCreators(page === "failed" ? "failed" : page.creators);
+    setCounted({ list: of, total: page === "failed" ? null : page.total ?? null });
+  }, []);
   const faces = Array.isArray(creators) ? creators : [];
   const href = (slug: string | null, kind: ItemCategory | null) => `/daily?${slug ? `creator=${slug}&` : ""}${kind ? `category=${kind}&` : ""}locale=${locale}`;
   return <div className={styles.screen} data-daily-screen="">
     <div className={styles.title}><FanHeading as="h1">{t("title")}</FanHeading></div>
-    <section className={styles.intro} aria-labelledby="daily-intro" data-block="daily-intro" data-daily-intro="" data-figma-node="106:367 106:612">
-      <FanHeading as="h2" id="daily-intro" variant="personal-page">{t("introTitle")}</FanHeading>
-      <FanText as="p" role="body">{t("introBody")}</FanText>
-    </section>
+    <div className={`${styles.introRow} ${styles.full}`} data-figma-node="132:3043 132:3428 132:4192 132:4579 132:6094 132:6181">
+      <section className={styles.intro} aria-labelledby="daily-intro" data-block="daily-intro" data-daily-intro="" data-figma-node="132:4193 132:4580">
+        <FanHeading as="h2" id="daily-intro" variant="personal-page">{t("introTitle")}</FanHeading>
+        <FanText as="p" role="body">{t("introBody")}</FanText>
+      </section>
+    </div>
     {/* 390 은 얼굴 28 칩 한 줄, 768부터는 얼굴 줄. 한쪽은 CSS 로 감춰 읽기 도구에도 하나만 남는다. */}
-    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.faces} data-figma-node="118:44">
-      {creators === null ? <FanSkeleton shape="block" height={44} /> : <FanTabs variant="chip" label={t("title")} current={creator ?? "all"} items={[{ key: "all", label: t("all"), href: href(null, category) },
+    {(!Array.isArray(creators) || creators.length > 1) && <div className={`${styles.faces} ${styles.full}`} data-figma-node="132:3045 132:4194 132:6096">
+      {creators === null ? <FanSkeleton shape="block" height={44} /> : <FanTabs variant="chip" label={t("title")} current={creator ?? "all"} items={[{ key: "all", label: t("all"), href: href(null, category), figmaNode: "132:4195" },
         ...faces.map(entry => ({ key: entry.slug, href: href(entry.slug, category), label: <span className={styles.faceChip}>
           <CreatorAvatar slug={entry.slug} src={entry.image} size={28} photos={undefined} />{creatorName(entry.slug, locale, entry.name)}
         </span> }))]} />}
     </div>}
-    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.rail} data-figma-node="106:314 106:534">
+    {(!Array.isArray(creators) || creators.length > 1) && <div className={`${styles.rail} ${styles.full}`} data-figma-node="132:3430 132:4581 132:6183">
       <FanAvatarRail locale={locale} label={t("title")} current={creator ?? "all"} loading={creators === null ? 3 : 0}
-        items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null, category), figmaNode: "106:315 106:535" },
+        items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null, category), figmaNode: "106:315 106:535 132:4582" },
           ...faces.map((entry, at) => ({ key: entry.slug, name: creatorName(entry.slug, locale, entry.name), image: { slug: entry.slug, src: entry.image }, href: href(entry.slug, category), figmaNode: FACE_NODES[at] }))]} />
     </div>}
-    <div className={styles.kinds} data-figma-node="106:370 106:615">
-      <FanTabs variant="chip" label={t("kinds")} current={category ?? "all"} items={[{ key: "all", label: t("all"), href: href(creator, null) },
+    <div className={`${styles.kinds} ${styles.full}`} data-figma-node="132:3050 132:3435 132:4199 132:4586 132:6101 132:6188">
+      <FanTabs variant="chip" label={t("kinds")} current={category ?? "all"} items={[{ key: "all", label: t("all"), href: href(creator, null), figmaNode: "132:4200 132:4587" },
         ...dailyCategoryOrder.map(kind => ({ key: kind, label: kindName(kind, locale), href: href(creator, kind) }))]} />
     </div>
-    <ul className={styles.list} data-figma-node="106:381 106:626"><DailyPageCards key={`${creator ?? "all"}:${category ?? "all"}`} index={0} cursor={null} locale={locale} creator={creator} category={category} returnTo={href(creator, category)} onCreators={setCreators} /></ul>
+    {/* The line stays in the page on 전체 too, empty, so a screen reader hears the number when a kind is chosen. */}
+    <div role="status" className={category && total !== null ? `${styles.count} ${styles.full}` : undefined} data-daily-count="" data-figma-node="132:4574 132:5258">
+      {category && (total === undefined ? <FanSkeleton width={64} height={16} /> : total !== null && <FanText role="meta" data-figma-node="132:4575 132:5259">{t("count", total)}</FanText>)}
+    </div>
+    <ul className={`${styles.list} ${styles.full}`} data-figma-node="132:3056 132:3441 132:4205 132:4592 132:6175 132:6194"><DailyPageCards key={list} index={0} cursor={null} locale={locale} creator={creator} category={category} returnTo={href(creator, category)} onFirstPage={onFirstPage} /></ul>
   </div>;
 }
