@@ -18,8 +18,15 @@ function server(start: Row | null) {
   // `writer`: the request that wrote the stored version, null once anyone else has.
   const state = { row: start, writer: null as string | null, lose: false, fail: false, calls: [] as string[], bodies: [] as Sent[], hold: null as Promise<void> | null };
   let tick = 0;
-  const stored = (row: Row, item: Sent["item"]): Row => ({ ...row, category: item.category as Row["category"], name: String(item.name).trim(), isAd: Boolean(item.isAd),
-    ...Object.fromEntries(placeFields.filter(key => key in item).map(key => [key, String(item[key] ?? "").trim() || null])) });
+  const stored = (row: Row, item: Sent["item"]): Row => {
+    const next: Row = { ...row, category: item.category as Row["category"], name: String(item.name).trim(), isAd: Boolean(item.isAd),
+      ...Object.fromEntries(placeFields.filter(key => key in item).map(key => [key, String(item[key] ?? "").trim() || null])) };
+    // The kind the stored row had decides what is emptied; a place that stays a place keeps its brand and shop address.
+    if (next.category !== "place") Object.assign(next, { region: null, address: null, hours: null });
+    else Object.assign(next, row.category === "place" ? { brand: row.brand, linkUrl: row.linkUrl } : { brand: null, linkUrl: null });
+    if (next.category !== row.category || next.brand !== row.brand || next.name !== row.name) next.priceBand = null;
+    return next;
+  };
   const touch = () => `2027-01-01T11:00:${String(++tick).padStart(2, "0")}+09:00`;
   const other = (change: Partial<Row>) => { state.row = { ...state.row!, ...change, updatedAt: touch() }; state.writer = null; };
   const request = async (path: string, init?: RequestInit) => {
@@ -195,8 +202,20 @@ describe("useItemForm, correcting", () => {
     chip("장소"); await press();
     expect(onSaved).toHaveBeenCalledOnce();
     expect(api.state.calls).toEqual(["PATCH", "PATCH"]);
-    expect(api.state.bodies[1].item).toMatchObject({ category: "place", brand: "", linkUrl: "" });
+    // The form read a place and saves a place: it leaves the two fields out, and the stored product is what empties them.
+    expect(api.state.bodies[1].item).toMatchObject({ category: "place" });
+    expect(api.state.bodies[1].item).not.toHaveProperty("brand");
+    expect(api.state.bodies[1].item).not.toHaveProperty("linkUrl");
     expect(api.state.row).toMatchObject({ category: "place", brand: null, linkUrl: null });
+  });
+  it("keeps the brand, shop address and price an operator put on a place when the creator saves it as a place", async () => {
+    const start = { ...base, brand: "운영자 브랜드", linkUrl: "https://example.com/shop", priceBand: "1만원대", region: "서울" };
+    const api = server(start), onSaved = open(api, start);
+    type("지역", "제주"); type("팬에게 보이는 한마디", "또 갈 곳"); await press();
+    expect(onSaved).toHaveBeenCalledOnce();
+    expect(api.state.bodies[0].item).not.toHaveProperty("brand");
+    expect(api.state.bodies[0].item).not.toHaveProperty("linkUrl");
+    expect(api.state.row).toMatchObject({ category: "place", region: "제주", comment: "또 갈 곳", brand: "운영자 브랜드", linkUrl: "https://example.com/shop", priceBand: "1만원대" });
   });
   it("leaves no area, address or hours on a product that an unanswered save had turned into a place", async () => {
     const start = { ...product, category: "beauty" as const }, api = server(start), onSaved = open(api, start);
@@ -205,20 +224,27 @@ describe("useItemForm, correcting", () => {
     expect(api.state.row).toMatchObject({ category: "place", region: "제주", brand: null });
     chip("뷰티"); await press();
     expect(onSaved).toHaveBeenCalledOnce();
-    expect(api.state.bodies[1].item).toMatchObject({ category: "beauty", region: "", address: "", hours: "" });
+    expect(api.state.bodies[1].item).toMatchObject({ category: "beauty" });
+    expect(api.state.bodies[1].item).not.toHaveProperty("region");
     expect(api.state.row).toMatchObject({ category: "beauty", region: null, address: null, hours: null });
   });
-  // Every change of kind: the fields the new kind has no use for go out empty, never left out.
-  it.each(kinds.flatMap(from => kinds.filter(to => to !== from).map(to => [from, to] as const)))("sends the other kind's fields empty when %s becomes %s", async (from, to) => {
-    const start = from === "place" ? { ...base, region: "서울", address: "성수동 1", hours: "09:00" } : { ...product, category: from };
+  // All sixteen saves from one kind to another or to the same: the other kind's fields go out empty only between place and
+  // product, and a kind that stays keeps everything the form has no field for.
+  it.each(kinds.flatMap(from => kinds.map(to => [from, to] as const)))("saves %s as %s", async (from, to) => {
+    const kept = { brand: "농심", linkUrl: "https://nongshim.com/neoguri", priceBand: "1만원대" };
+    const start = from === "place" ? { ...base, ...kept, region: "서울", address: "성수동 1", hours: "09:00" } : { ...product, ...kept, category: from };
     const api = server(start), onSaved = open(api, start);
-    chip(names[to]); await press();
+    if (to !== from) chip(names[to]);
+    await press();
     expect(onSaved).toHaveBeenCalledOnce();
-    const sent = api.state.bodies[0].item, between = from !== "place" && to !== "place";
-    expect(sent).toMatchObject(to === "place" ? { category: to, brand: "", linkUrl: "" } : { category: to, region: "", address: "", hours: "" });
-    // Between two kinds of product the brand and the shop address stay.
-    if (between) expect(api.state.row).toMatchObject({ brand: "농심", linkUrl: "https://nongshim.com/neoguri" });
-    else expect(api.state.row).toMatchObject({ brand: null, linkUrl: null, region: null, address: null, hours: null });
+    const sent = api.state.bodies[0].item, crossed = (from === "place") !== (to === "place");
+    expect(sent.category).toBe(to);
+    if (crossed) expect(sent).toMatchObject(to === "place" ? { brand: "", linkUrl: "" } : { region: "", address: "", hours: "" });
+    else for (const key of to === "place" ? ["brand", "linkUrl"] : ["region", "address", "hours"]) expect(sent).not.toHaveProperty(key);
+    if (crossed) expect(api.state.row).toMatchObject({ brand: null, linkUrl: null, region: null, address: null, hours: null, priceBand: null });
+    else if (to === "place") expect(api.state.row).toMatchObject({ ...kept, region: "서울", address: "성수동 1", hours: "09:00" });
+    // Between two kinds of product the brand and the shop address stay; the price goes with the kind it was found for.
+    else expect(api.state.row).toMatchObject({ brand: kept.brand, linkUrl: kept.linkUrl, priceBand: to === from ? kept.priceBand : null });
   });
   it("moves the typed values into a new item when the row is gone", async () => {
     const api = server(base), onSaved = open(api, base);

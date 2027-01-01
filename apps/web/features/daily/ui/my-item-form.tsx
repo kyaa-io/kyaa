@@ -86,13 +86,12 @@ export function useItemForm({ target, mine, locale, onSaved }: { target: ItemFor
     if (isPlace(category) !== isPlace(values.category)) { setValues(list => ({ ...blank, category, name: list.name, comment: list.comment, isAd: list.isAd })); setImage(null); setErrors([]); }
     else change("category", category);
   };
-  // Every field goes out, the ones the kind has no field for empty: the stored row may be of the other kind by now (an earlier
-  // save that got no answer), and a field left out would keep what that row holds.
+  // The fields of the kind on screen go out, and a field left out keeps what is stored. Only a save that moves the item between
+  // place and product also sends the other kind's fields empty. Whether the stored row really changes kind is the server's call.
   const payload = () => ({
     category: values.category, name: values.name, comment: values.comment, isAd: values.isAd,
-    ...(isPlace(values.category)
-      ? { region: values.region, address: values.address, hours: values.hours, brand: "", linkUrl: "" }
-      : { brand: values.brand, linkUrl: values.linkUrl, region: "", address: "", hours: "" }),
+    ...(isPlace(values.category) ? { region: values.region, address: values.address, hours: values.hours } : { brand: values.brand, linkUrl: values.linkUrl }),
+    ...(current && isPlace(current.category) !== isPlace(values.category) ? isPlace(values.category) ? { brand: "", linkUrl: "" } : { region: "", address: "", hours: "" } : {}),
     ...(image ? { imageUrl: image } : {}),
   });
   const save = async () => {

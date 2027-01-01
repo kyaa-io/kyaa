@@ -64,9 +64,10 @@ returns jsonb language sql stable security definer set search_path='' as $$
 $$;
 
 -- Add, confirm, correct, take down or restore one item. `p_item` holds only the fields of the form that sent it: a key that is
--- not there keeps the stored value. A field the item's kind has no form field for is emptied here whatever was sent or stored: a
--- place keeps no brand or shop address, a product no area, address or hours. The evidence note is written here and nowhere else;
--- `comment` is the public note.
+-- not there keeps the stored value. A brand and a shop address belong to a product: they are emptied when the stored row stops
+-- being a product, judged by the row as it is stored at that moment and not by what the form read. On a row that is a place and
+-- stays one they are not this form's to write, so what an operator entered there stays whatever was sent. A product keeps no
+-- area, address or hours. The evidence note is written here and nowhere else; `comment` is the public note.
 -- The screen names every change it asks for (`p_request_id`, kept as the revision's correlation id). A change goes through only on
 -- the version the screen read (`p_updated_at`) or on one written by a request of its own that got no answer (`p_prior`); the same
 -- request sent again gets the row it already wrote. What the row looks like now is never taken for proof of who changed it.
@@ -178,9 +179,11 @@ begin
       if p_item ? 'address' then v_new.address := nullif(btrim(p_item->>'address'), ''); end if;
       if p_item ? 'hours' then v_new.hours := nullif(btrim(p_item->>'hours'), ''); end if;
       if p_item ? 'isAd' then v_new.is_ad := coalesce((p_item->>'isAd')::boolean, false); end if;
-      -- The row may be a product by now (an earlier save of this form that got no answer) while the form still leaves out the
-      -- product's fields: what the new kind has no field for never stays.
-      if v_new.category = 'place' then v_new.brand := null; v_new.link_url := null; end if;
+      -- A product that becomes a place loses the product's fields, whatever the form sent: the row may be a product only since
+      -- an earlier save of this form that got no answer. A place that stays a place keeps the two as they are stored.
+      if v_new.category = 'place' and v_old.category <> 'place' then v_new.brand := null; v_new.link_url := null;
+      elsif v_new.category = 'place' then v_new.brand := v_old.brand; v_new.link_url := v_old.link_url;
+      end if;
       -- The photo and the price were found for the old product; the pin was found for the old place.
       v_changed := row(v_new.category, v_new.brand, v_new.name) is distinct from row(v_old.category, v_old.brand, v_old.name);
       if v_changed then v_new.image_url := null; v_new.image_source_url := null; v_new.price_band := null; end if;
