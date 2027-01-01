@@ -6,6 +6,7 @@ import { embeddedApp, landingHandoff, requiresGoogleBrowserHandoff, type Handoff
 import { recordProductEventV1 } from "@/features/analytics/client/product-event-client";
 import { withCarriedTouch } from "@/features/analytics/client/carry-touch";
 import { CARRY_PARAM } from "@/features/analytics/domain/carry-param";
+import { rememberSnsEntry } from "@/features/groups/domain/creator-first-visit";
 import { sendGa4Event } from "@/features/analytics/client/ga4-client";
 import { FanAction } from "./fan-ui/fan-action";
 import { FanIconButton } from "./fan-ui/fan-icon-button";
@@ -112,6 +113,7 @@ export function LandingBrowserDialog({locale}:{locale:AppLocale}) {
     const source = url.searchParams.get("kyaa_browser");
     if (!embedded) {
       if (source && /^(instagram|threads|kakao|facebook|line|tiktok|telegram|x|webview)$/.test(source)) {
+        rememberSnsEntry(source);
         url.searchParams.delete("kyaa_browser");
         history.replaceState(history.state,"",url);
         measure("arrival",source);

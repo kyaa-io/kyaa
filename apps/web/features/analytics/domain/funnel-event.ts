@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { signupContextSchema } from "./signup-funnel-event";
 import { acquisitionChannelSchema, acquisitionLanding } from "./acquisition-attribution";
 
 /** Funnel events of the self ledger. Names follow funnel-audit/ga4-plan.md so the same moments can later go to GA4. */
-export const FUNNEL_CLIENT_EVENT_NAMES = ["page_view", "share_completed", "chemi_result_next"] as const;
+export const FUNNEL_CLIENT_EVENT_NAMES = ["page_view", "share_completed", "chemi_result_next", "creator_first_action_cta"] as const;
 export const FUNNEL_SERVER_EVENT_NAMES = [
   "fan_verification_started",
   "fan_verification_submitted",
@@ -72,10 +73,14 @@ export const chemiNextPropertiesSchema = z.discriminatedUnion("step", [
 ]);
 export type ChemiNextProperties = z.infer<typeof chemiNextPropertiesSchema>;
 
+/** The large like a first visitor from SNS presses on a creator page: the sign-up context's arrival fields only. */
+const firstActionPropertiesSchema = signupContextSchema.pick({ channel: true, landing: true, browser: true, os: true });
+
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
 const pageViewKey = new RegExp(`^page-view:${uuid}$`);
 const shareKey = new RegExp(`^share:${uuid}:completed$`);
 const chemiNextKey = new RegExp(`^chemi-next:${uuid}$`);
+const firstActionKey = new RegExp(`^creator-first:${uuid}$`);
 
 /** Screens that are never counted: staff tools and sign-in plumbing. */
 const untrackedPath = /^\/(?:admin|operator|creator|api|auth|connect)(?:\/|$)/;
@@ -116,6 +121,7 @@ export function validateFunnelClientEvent(event: EventShape, context: z.Refineme
     page_view: ["web.page_view", pageViewKey, pageViewPropertiesSchema],
     share_completed: ["web.share", shareKey, sharePropertiesSchema],
     chemi_result_next: ["web.chemi_result", chemiNextKey, chemiNextPropertiesSchema],
+    creator_first_action_cta: ["web.creator_first_action", firstActionKey, firstActionPropertiesSchema],
   } as const;
   if (!Object.hasOwn(rules, event.eventName)) return;
   const [source, key, properties] = rules[event.eventName as keyof typeof rules];

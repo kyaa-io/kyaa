@@ -103,6 +103,15 @@ export function createSignupFunnelTracker(environment: TrackerEnvironment) {
         properties: { ...properties, audience, action, placement } });
     } catch { /* Never prevent the link's default action. */ }
   }
+  /** The large like of a first visit from SNS was pressed: only how the visitor arrived, no creator or member. */
+  function firstAction(locale: "ko" | "en"): void {
+    try {
+      const { channel, landing, browser, os } = context(locale);
+      deliver({ ...emptyEntities, eventName: "creator_first_action_cta", source: "web.creator_first_action",
+        idempotencyKey: `creator-first:${environment.uuid()}`, occurredAt: new Date(environment.now()).toISOString(),
+        properties: { channel, landing, browser, os } });
+    } catch { /* Never prevent the link's default action. */ }
+  }
   function beginLogin(provider: SignupProvider, trigger: SignupTrigger, locale: "ko" | "en"): LoginMeasurementAttempt | null {
     try {
       const attempt = attemptSchema.parse({
@@ -154,7 +163,7 @@ export function createSignupFunnelTracker(environment: TrackerEnvironment) {
       if (outcome === "succeeded" && attempt.trigger !== "session_restore" && attempt.provider !== "unknown") sendGa4Event("login", { method: attempt.provider });
     } catch { /* Telemetry does not establish or revoke a session. */ }
   }
-  return { guideView, guideCta, beginLogin, pendingLogin, resumeLogin, forgetLoginAttempt, result };
+  return { guideView, guideCta, firstAction, beginLogin, pendingLogin, resumeLogin, forgetLoginAttempt, result };
 }
 
 export const signupFunnelTracker = createSignupFunnelTracker({

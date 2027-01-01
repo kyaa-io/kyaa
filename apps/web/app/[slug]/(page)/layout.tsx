@@ -11,6 +11,8 @@ import { loadCreatorGallerySeeds } from "@/server/fanpage/public-seeds";
 import { PublicSeedProvider } from "@/features/fanpage/ui/public-seed";
 import { BrandShopSeed } from "@/features/commerce/ui/use-brand-shop";
 import { readBrandShopSeed } from "@/server/commerce/seed";
+import { creatorFirstLikeSeed } from "@/server/groups/creator-first-like";
+import { CreatorFirstLikePrepaint } from "@/features/groups/ui/creator-first-like-prepaint";
 
 /** 모임 기능이 켜진 페이지의 머리·접속 띠·탭. wave와 기능이 꺼진 경로는 프레임 없이 옛 화면을 그린다. */
 export default async function CreatorPageLayout({ params, children }: { params: Promise<{ slug: string }>; children: ReactNode }) {
@@ -25,5 +27,7 @@ export default async function CreatorPageLayout({ params, children }: { params: 
   // 비로그인 독자가 받는 공개 상세로 갤러리·머리를 서버 HTML에 그린다. 브라우저는 로그인 확인 뒤 그 사람의 상세로 바꾼다.
   const [publicPostsEmpty, artistTag] = detail ? await Promise.all([loadPublicGroupPostsEmpty(detail.page.id), loadPublicGroupHasArtists(detail.page.id)]) : [false, false];
   const signedIn = (await cookies()).has("privy-session");
-  return <BrandShopSeed slug={slug} value={shopSeed}><CreatorPageFrame slug={slug} celebrity={celebrity} celebrityLocale={toContentLocale(locale)} initialDetail={detail ?? undefined} reserveMenu={signedIn} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag}><PublicSeedProvider seeds={gallerySeeds}>{children}</PublicSeedProvider></CreatorPageFrame></BrandShopSeed>;
+  // 비로그인 브라우저의 팬페이지: 첫 그림 전에 인스타·SNS 첫 방문인지 정해, 큰 좋아요 자리가 처음부터 있거나 처음부터 없다.
+  const firstLike = await creatorFirstLikeSeed((detail?.page.kind ?? (celebrity.roles.includes("brand") ? "brand" : "fan")) === "fan");
+  return <BrandShopSeed slug={slug} value={shopSeed}>{firstLike.script ? <CreatorFirstLikePrepaint script={firstLike.script} /> : null}<CreatorPageFrame firstLikeSeed={firstLike.seed} slug={slug} celebrity={celebrity} celebrityLocale={toContentLocale(locale)} initialDetail={detail ?? undefined} reserveMenu={signedIn} publicPostsEmpty={publicPostsEmpty} artistTag={artistTag}><PublicSeedProvider seeds={gallerySeeds}>{children}</PublicSeedProvider></CreatorPageFrame></BrandShopSeed>;
 }

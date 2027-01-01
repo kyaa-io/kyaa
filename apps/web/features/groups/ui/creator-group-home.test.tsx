@@ -1,4 +1,5 @@
 import {render,screen,fireEvent} from '@testing-library/react';
+import {renderToString} from 'react-dom/server';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {CreatorGroupHome} from './creator-group-home';
 import {legacyVisualCreator,legacyVisualFixture} from '../../../e2e/groups-local/legacy-visual-fixtures';
@@ -6,7 +7,11 @@ import {feedPageSchema} from '@/features/fan-posts/domain/feed';
 const resource=vi.hoisted(()=>({read:vi.fn(),data:undefined as unknown}));
 // 폭 기준은 useCompactHeader 와 같은 (max-width:1023px). 시험 기본은 1440 이고, 390 은 viewport.compact=true 로 바꾼다.
 const viewport=vi.hoisted(()=>({compact:false}));
-beforeEach(()=>{viewport.compact=false;vi.stubGlobal('matchMedia',(query:string)=>({matches:query==='(max-width:1023px)'&&viewport.compact,media:query,addEventListener:()=>{},removeEventListener:()=>{}}));});
+// 머리·탭을 그리는 틀이 주는 값 가운데 홈이 읽는 것만. null 이면 틀 없이 그린다(기본).
+const frame=vi.hoisted(()=>({value:null as null|{firstLike:'no'|'pending'|'yes'}}));
+vi.mock('./group-page-context',async(importOriginal)=>({...await importOriginal<typeof import('./group-page-context')>(),useOptionalGroupPage:()=>frame.value}));
+vi.mock('@/features/reaction/ui/reaction-action',()=>({ReactionAction:({variant,firstVisit}:{variant?:string;firstVisit?:boolean})=>variant==='event'&&firstVisit?<button data-testid='large-like'>좋아요</button>:null}));
+beforeEach(()=>{viewport.compact=false;frame.value=null;vi.stubGlobal('matchMedia',(query:string)=>({matches:query==='(max-width:1023px)'&&viewport.compact,media:query,addEventListener:()=>{},removeEventListener:()=>{}}));});
 afterEach(()=>{vi.unstubAllGlobals();});
 vi.mock('./creator-group-home-aside',()=>({CreatorGroupHomeAside:({shortcuts}:{shortcuts?:React.ReactNode})=><aside>{shortcuts}</aside>}));
 vi.mock('@/features/media/ui/creator-media-panel',()=>({CreatorMediaPanel:()=>null}));
@@ -91,4 +96,40 @@ it('keeps the notice tab at 10 rows on any width',()=>{
  render(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
  fireEvent.click(screen.getByRole('button',{name:'공지'}));
  expect(resource.read).toHaveBeenLastCalledWith(expect.stringContaining('source=official&limit=10'));
+});
+
+// 인스타·SNS 첫 방문 큰 좋아요의 자리. 서버 HTML(폭·판정을 모름)에는 두 자리에 다 있고 CSS 가 고르며, 브라우저가 폭과 판정을 안 뒤에는 한 벌만 남는다.
+const firstLikePlaces=(html:string)=>html.match(/data-first-like="[a-z]+"/g)??[];
+it('holds the large like in both places and both write buttons in the server HTML while the answer is pending',()=>{
+ frame.value={firstLike:'pending'};
+ const html=renderToString(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
+ expect(firstLikePlaces(html)).toEqual(['data-first-like="pending"','data-first-like="pending"']);
+ // 본문 칸의 것(좁은 폭 자리)이 먼저고 오른쪽 칸의 것이 뒤다.
+ expect(html.indexOf('firstLikeNarrow')).toBeGreaterThan(-1);
+ expect(html.indexOf('firstLikeNarrow')).toBeLessThan(html.indexOf('<aside'));
+ expect(html.match(/data-testid="large-like"/g)).toHaveLength(2);
+ expect(html.match(/<span class="[^"]*write(?:Unless|If)FirstLike[^"]*">/g)).toHaveLength(2);
+ expect(html.match(/글쓰기/g)).toHaveLength(2);
+});
+it('holds no place for the large like in the server HTML of a browser the server saw signed in or not on a first visit page',()=>{
+ for(const firstLike of ['no',undefined] as const){
+  frame.value=firstLike?{firstLike}:null;
+  const html=renderToString(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
+  expect(firstLikePlaces(html)).toEqual([]);expect(html).not.toContain('large-like');expect(html.match(/글쓰기/g)).toHaveLength(1);
+ }
+});
+it.each([[true,'main'],[false,'aside']] as const)('keeps one large like once the width is known (compact %s → %s) and one write button',(compact,place)=>{
+ viewport.compact=compact;frame.value={firstLike:'yes'};
+ const view=render(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
+ const like=screen.getByTestId('large-like');
+ expect(Boolean(like.closest('aside'))).toBe(place==='aside');
+ expect(like.parentElement).toHaveAttribute('data-first-like','yes');
+ const writes=()=>[...view.container.querySelectorAll('[class*="toolbar"] a')];
+ expect(writes()).toHaveLength(1);
+ expect(writes()[0].className).toMatch(/neutral/);
+ // 판정이 아니오로 끝나면 자리도 글쓰기 두 벌도 없다.
+ frame.value={firstLike:'no'};view.rerender(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
+ expect(screen.queryByTestId('large-like')).toBeNull();
+ expect(writes()).toHaveLength(1);
+ expect(writes()[0]).toHaveAttribute('data-fan-action-emphasis','primary');
 });

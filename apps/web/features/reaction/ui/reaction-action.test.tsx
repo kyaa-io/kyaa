@@ -2,9 +2,10 @@ import "@testing-library/jest-dom/vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createAuthIntent, persistAuthIntent } from "../../../components/auth-intent";
+import { createAuthIntent, persistAuthIntent, persistNewTabAuthIntent } from "../../../components/auth-intent";
 import { FAN_ACTIVITY_UPDATED } from "../../../components/fan-ui/fan-activity-updates";
 import { ReactionAction } from "./reaction-action";
+import { signupFunnelTracker } from "@/features/analytics/client/signup-funnel-tracker";
 
 const privy = vi.hoisted(() => ({
   ready: true,
@@ -45,6 +46,34 @@ describe("ReactionAction", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "패스포트 만들기" })).not.toBeInTheDocument();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+  });
+
+  it("marks the header chip that steps aside for the large like only while the first-visit answer is pending", () => {
+    Object.assign(privy, { authenticated: false, user: undefined });
+    const view = render(<ReactionAction slug="kara" locale="ko" variant="header" yieldsToFirstLike />);
+    expect(view.container.querySelector("#first-reaction")).toHaveAttribute("data-yields-to-first-like", "true");
+    view.rerender(<ReactionAction slug="kara" locale="ko" variant="header" />);
+    expect(view.container.querySelector("#first-reaction")).not.toHaveAttribute("data-yields-to-first-like");
+  });
+
+  it("counts the first-visit large like once however often it is pressed", async () => {
+    Object.assign(privy, { authenticated: false, user: undefined });
+    const firstAction = vi.spyOn(signupFunnelTracker, "firstAction").mockImplementation(() => undefined);
+    vi.useFakeTimers();
+    try {
+      render(<ReactionAction slug="kara" locale="ko" variant="event" firstVisit />);
+      const link = screen.getByRole("link", { name: "좋아요" });
+      fireEvent.click(link);
+      fireEvent.click(link);
+      // The link accepts another press after a second when the login screen has not opened yet.
+      vi.advanceTimersByTime(1_500);
+      fireEvent.click(link);
+      expect(firstAction).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+      firstAction.mockRestore();
+      Object.assign(privy, { authenticated: true, user: { id: "owner-a" } });
+    }
   });
 
   it("restores a Fan Action like with no legacy blockchain job", async () => {
@@ -316,5 +345,35 @@ describe("ReactionAction", () => {
     fireEvent.click(screen.getByRole("button", { name: "다시 확인" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+  });
+
+  it("saves the like once in a tab that was opened for sign-in and holds no intent of its own", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(response({ reaction: null }))
+      .mockResolvedValueOnce(response({ ...existing(), created: true, passportExists: false }));
+    vi.stubGlobal("fetch", fetch);
+    sessionStorage.clear();
+    // The pressed tab left the intent for every tab. This tab only has the id in its address.
+    persistNewTabAuthIntent(localStorage, createAuthIntent({
+      sourcePath: "/c/kara", sourceQuery: "?locale=ko", actionType: "CREATE_REACTION", targetType: "celebrity", targetId: "kara",
+    }, { id: reactionIntentId }));
+    window.history.replaceState({}, "", `/c/kara?locale=ko&authIntent=${reactionIntentId}`);
+    render(<ReactionAction slug="kara" locale="ko" />);
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+    expect(localStorage).toHaveLength(0);
+  });
+
+  it("does not save a like for an address that names an intent no tab left", async () => {
+    const fetch = vi.fn().mockResolvedValue(response({ reaction: null }));
+    vi.stubGlobal("fetch", fetch);
+    sessionStorage.clear();
+    localStorage.clear();
+    window.history.replaceState({}, "", `/c/kara?locale=ko&authIntent=${reactionIntentId}`);
+    render(<ReactionAction slug="kara" locale="ko" />);
+
+    expect(await screen.findByRole("button", { name: /좋아요 남기기/ })).toBeEnabled();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
   });
 });

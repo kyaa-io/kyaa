@@ -229,13 +229,75 @@ export function consumeAuthIntent(storage: SessionStorageAccess, id: string, now
   return intent;
 }
 
-export function authIntentReturnTo(intent: AuthIntent): string {
+/**
+ * A tab opened from a link with Cmd/Ctrl, Shift or the middle button starts with an empty sessionStorage.
+ * The tab that was pressed leaves the intent in storage every tab can read, under a key of its own:
+ * one tab never reads and rewrites a value another tab's intent lives in.
+ */
+export const AUTH_INTENT_NEW_TAB_PREFIX = "byus:auth-intent:new-tab:v2:";
+/** The single key that held every record until the keys were split. Whatever it still holds is dropped, not moved. */
+const AUTH_INTENT_NEW_TAB_LEGACY_KEY = "byus:auth-intent:new-tab:v1";
+
+function newTabStorageKey(id: string): string {
+  return `${AUTH_INTENT_NEW_TAB_PREFIX}${id}`;
+}
+
+/** One write to this intent's own key. */
+export function persistNewTabAuthIntent(storage: SessionStorageAccess, intent: AuthIntent): void {
+  const parsed = authIntentSchema.parse(intent);
+  try { storage.setItem(newTabStorageKey(parsed.id), JSON.stringify(parsed)); }
+  catch { /* The login URL still carries its safe return path and legacy action. */ }
+}
+
+/** Takes the new-tab intent this address names, touching only that intent's key. */
+export function consumeNewTabAuthIntent(
+  storage: SessionStorageAccess,
+  id: string | null | undefined,
+  now = Date.now(),
+): AuthIntent | null {
+  if (!id || !z.uuid().safeParse(id).success) return null;
+  const key = newTabStorageKey(id);
+  try {
+    const raw = storage.getItem(key);
+    if (!raw) return null;
+    removeSafely(storage, key);
+    const parsed = authIntentSchema.safeParse(JSON.parse(raw));
+    return parsed.success && parsed.data.id === id && parsed.data.expiresAt > now ? parsed.data : null;
+  } catch {
+    removeSafely(storage, key);
+    return null;
+  }
+}
+
+/**
+ * Removes new-tab intents nobody will come back for: expired or unreadable ones, and the old single key.
+ * `keys` is every key the shared storage holds now. A record another tab can still use is left alone.
+ */
+export function sweepNewTabAuthIntents(storage: SessionStorageAccess, keys: readonly string[], now = Date.now()): void {
+  for (const key of keys) {
+    if (key === AUTH_INTENT_NEW_TAB_LEGACY_KEY) { removeSafely(storage, key); continue; }
+    if (!key.startsWith(AUTH_INTENT_NEW_TAB_PREFIX)) continue;
+    let usable = false;
+    try {
+      const parsed = authIntentSchema.safeParse(JSON.parse(storage.getItem(key) ?? "null"));
+      usable = parsed.success && newTabStorageKey(parsed.data.id) === key && parsed.data.expiresAt > now;
+    } catch { /* Unreadable: removed below. */ }
+    if (!usable) removeSafely(storage, key);
+  }
+}
+
+type AuthIntentAddress = Pick<AuthIntent, "id" | "sourcePath" | "sourceQuery" | "returnAnchor">;
+
+export function authIntentReturnTo(intent: AuthIntentAddress): string {
   const query = new URLSearchParams(intent.sourceQuery.startsWith("?") ? intent.sourceQuery.slice(1) : intent.sourceQuery);
   query.set("authIntent", intent.id);
   return `${intent.sourcePath}?${query.toString()}${intent.returnAnchor ?? ""}`;
 }
 
-export function buildAuthLoginHref(intent: AuthIntent, locale: AppLocale): string {
+export function buildAuthLoginHref(
+  intent: AuthIntentAddress & Pick<AuthIntent, "actionType" | "targetId">,
+  locale: AppLocale,
+): string {
   const query = new URLSearchParams({
     returnTo: withLocalePath(authIntentReturnTo(intent), locale),
     locale,

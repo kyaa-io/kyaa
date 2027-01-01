@@ -165,6 +165,10 @@ export function classifyAcquisitionChannel(input: {
   }
 }
 
+/** sessionStorage: this tab's first touch, and the mark that the tab's entry was already evaluated. */
+export const ACQUISITION_TOUCH_STORAGE_KEY = "byus.acquisition.session.v1";
+export const ACQUISITION_ENTRY_EVALUATED_KEY = "byus.acquisition.entry-evaluated.v1";
+
 export function readStoredAcquisitionTouch(value: string | null): AcquisitionTouch | null {
   if (!value) return null;
   try {
