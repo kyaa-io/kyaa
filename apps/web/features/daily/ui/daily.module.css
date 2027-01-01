@@ -25,9 +25,10 @@
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .post { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; gap: var(--space-1) var(--space-2); }
 .media { grid-column: 1 / -1; position: relative; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-card); background: var(--color-accent-soft); }
-/* 사진과 대표 정보 줄이 한 링크다. 사진 위의 태그·재생 표시는 링크 밖에서 같은 칸에 겹쳐 둔다. */
-.picture { grid-area: 1 / 1 / auto / -1; display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); color: var(--color-ink); text-decoration: none; }
-.over { grid-area: 1 / 1 / auto / -1; align-self: start; position: relative; min-width: 0; aspect-ratio: 3 / 4; pointer-events: none; }
+/* 사진과 대표 정보 줄이 한 링크다. 사진 위의 태그·재생 표시는 링크 밖에서 사진 위에 겹쳐 둔다. */
+.top { grid-column: 1 / -1; position: relative; min-width: 0; }
+.picture { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); color: var(--color-ink); text-decoration: none; }
+.over { position: absolute; inset: 0 0 auto; aspect-ratio: 3 / 4; pointer-events: none; }
 .media > * { width: 100%; height: 100%; }
 .media > :not([role="status"]) { display: block; }
 .picture img { width: 100%; height: 100%; margin: 0; object-fit: cover; object-position: 50% 30%; }
