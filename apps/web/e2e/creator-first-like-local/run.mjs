@@ -1,4 +1,6 @@
-// 인스타·SNS 첫 방문 큰 좋아요의 상황별 표 열두 줄과 누름 1건·키보드 순서 두 줄. 로컬 앱(kyaa-t3 localdev-port --login)에 붙어 돈다.
+// 인스타·SNS 첫 방문 큰 좋아요의 상황별 표 열두 줄과 누름 기록·키보드 순서·로그인 저장. 로컬 앱(kyaa-t3 localdev-port --login)에 붙어 돈다.
+// 로그인 저장(17번)은 좋아요 행을 실제로 남긴다. 그 크리에이터를 아직 좋아하지 않은 시험 계정과 비밀번호를 줄 때만 돈다:
+//   FIRST_LIKE_SAVE=<계정>:<크리에이터 slug> FIRST_LIKE_SAVE_PASSWORD=<로컬 시험 비밀번호>
 //   FIRST_LIKE_URL=http://localhost:3846 FIRST_LIKE_MEMBER=<local-login storageState.json> node e2e/creator-first-like-local/run.mjs
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -206,6 +208,64 @@ await row(14, '390 키보드 이동은 큰 좋아요가 본문의 첫 자리', a
   const top = await large(page).boundingBox();
   const below = await page.locator('nav[class*="creatorShortcuts"]:visible').boundingBox();
   assert.ok(top.y < below.y, `large ${top.y} shortcuts ${below.y}`);
+  await context.close();
+});
+
+for (const [number, title, press] of [
+  [15, 'Cmd·Ctrl 누름으로 새 탭에 열어도 누름 기록 1건', {modifiers: ['ControlOrMeta']}],
+  [16, '가운데 단추로 새 탭에 열어도 누름 기록 1건', {button: 'middle'}],
+]) await row(number, title, async () => {
+  const context = await visitor();
+  const sent = [];
+  await context.route('**/api/events', async (route) => {
+    sent.push(route.request().postData() ?? '');
+    await route.fulfill({status: 204});
+  });
+  const page = await open(context, fromInstagram());
+  await check(page, 'large');
+  const opened = context.waitForEvent('page');
+  await large(page).click(press);
+  const tab = await opened;
+  await tab.waitForURL(/\/login\?/, {timeout: 60_000});
+  assert.match(page.url(), /\/elina/);
+  const pressed = sent.filter((body) => body.includes('creator_first_action_cta')).length;
+  console.log(`      new tab: ${new URL(tab.url()).pathname} creator_first_action_cta sent=${pressed}`);
+  assert.equal(pressed, 1);
+  await context.close();
+});
+if (process.env.FIRST_LIKE_SAVE) await row(17, '큰 좋아요 → 로그인 → 좋아요 1건 저장·칩 완료·누름 1건·로그인 시작 1건', async () => {
+  const [account, slug] = process.env.FIRST_LIKE_SAVE.split(':');
+  const context = await visitor();
+  const events = [];
+  const saves = [];
+  context.on('response', async (response) => {
+    const request = response.request();
+    if (request.method() !== 'POST') return;
+    if (response.url().endsWith('/api/events')) {
+      const {eventName, properties} = request.postDataJSON();
+      if (/first_action|login_started/.test(eventName)) events.push({eventName, entryAction: properties.entryAction, status: response.status()});
+    } else if (response.url().endsWith(`/api/celebrities/${slug}/reactions`)) saves.push({status: response.status(), created: (await response.json()).created});
+  });
+  const page = await open(context, fromInstagram(slug));
+  await check(page, 'large');
+  await large(page).click();
+  await page.waitForURL(/\/login\?/);
+  const loginUrl = page.url();
+  // Google 로 시작한다. 로컬에는 Google 이 없어 그 뒤 세션은 로컬 시험 로그인 API 가 같은 브라우저에 만든다.
+  await page.getByRole('button', {name: /Google/}).or(page.getByRole('link', {name: /Google/})).first().click();
+  await expect.poll(() => events.filter((event) => event.eventName === 'login_started').length, {timeout: 30_000}).toBe(1);
+  const returnTo = new URL(loginUrl).searchParams.get('returnTo');
+  const signedIn = await context.request.post(`${root}/api/auth/local-test/session`, {headers: {origin: root}, data: {account, password: process.env.FIRST_LIKE_SAVE_PASSWORD}});
+  assert.ok(signedIn.ok(), `local sign-in ${signedIn.status()}`);
+  await page.goto(`${root}${returnTo}`);
+  await expect(page.locator('#first-reaction[data-reaction-complete="true"]')).toBeVisible({timeout: 60_000});
+  await expect(large(page)).toHaveCount(0);
+  console.log(`      saved=${JSON.stringify(saves)} events=${JSON.stringify(events)} chip=${(await page.locator('#first-reaction').innerText()).trim()}`);
+  assert.deepEqual(saves, [{status: saves[0]?.status, created: true}]);
+  assert.ok(saves[0].status < 300);
+  assert.deepEqual(events.map((event) => event.eventName).sort(), ['creator_first_action_cta', 'login_started']);
+  assert.equal(events.find((event) => event.eventName === 'login_started').entryAction, 'reaction');
+  assert.ok(events.every((event) => event.status < 300));
   await context.close();
 });
 

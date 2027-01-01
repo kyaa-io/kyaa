@@ -85,7 +85,7 @@ export function AuthIntentLink({
   pendingHref?: string;
   /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
   figmaNode?: string;
-  /** 이 누름이 로그인 이동을 실제로 시작할 때만 부른다(세션 확인 중·이동 중 다시 누름은 제외). */
+  /** 이 누름이 목적지를 실제로 열 때만 부른다. 새 탭·새 창으로 여는 누름도 센다(세션 확인 중·이동 중 다시 누름은 제외). */
   onBegin?: () => void;
 }) {
   const router = useRouter();
@@ -107,9 +107,14 @@ export function AuthIntentLink({
     if (event.defaultPrevented) return;
     if (!sessionReady) {
       if (waitingForSession) event.preventDefault();
+      else onBegin?.();
       return;
     }
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      // The browser opens the href itself in a new tab or window. Alt alone downloads it.
+      if (event.metaKey || event.ctrlKey || event.shiftKey) onBegin?.();
+      return;
+    }
 
     event.preventDefault();
     if (beginningRef.current) return;
@@ -129,6 +134,11 @@ export function AuthIntentLink({
     if (destination) untypedRouter(router).push(destination as Route);
   }
 
+  /** The middle button opens the href in a new tab without a `click` event. */
+  function beginInNewTab(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button === 1 && href && !event.defaultPrevented) onBegin?.();
+  }
+
   return (
     <a
       className={className}
@@ -142,6 +152,7 @@ export function AuthIntentLink({
       data-overlay-focus-key={focusKey}
       data-figma-node={figmaNode}
       onClick={begin}
+      onAuxClick={onBegin ? beginInNewTab : undefined}
     >
       {children}
     </a>

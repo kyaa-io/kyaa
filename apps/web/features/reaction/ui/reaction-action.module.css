@@ -24,3 +24,4 @@
 .event[data-pending]{visibility:hidden}
 /* 첫 방문 큰 좋아요는 눌림 색·호버를 바로 바꾸고 전환은 transform·opacity 만 둔다(루브릭 A6). */
 .event[data-first]>a{transition-property:transform,opacity}
+@media (prefers-reduced-motion:reduce){.event[data-first]>a{transition:none}}

@@ -208,4 +208,46 @@ describe("AuthIntentLink", () => {
     expect(onBegin).toHaveBeenCalledTimes(1);
     expect(push).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["Cmd", { metaKey: true }],
+    ["Ctrl", { ctrlKey: true }],
+    ["Shift", { shiftKey: true }],
+  ])("reports a %s press that the browser opens in a new tab or window", (_name, keys) => {
+    const onBegin = vi.fn();
+    render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    // `true`: the link leaves the browser's own new-tab opening alone.
+    expect(fireEvent.click(screen.getByRole("link", { name: "좋아요" }), keys)).toBe(true);
+    expect(onBegin).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("reports a middle-button press but not a right-button press or a download", () => {
+    const onBegin = vi.fn();
+    render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    const link = screen.getByRole("link", { name: "좋아요" });
+    fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 2 }));
+    fireEvent.click(link, { altKey: true });
+    expect(onBegin).not.toHaveBeenCalled();
+    fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }));
+    expect(onBegin).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not report new-tab presses while the session is still being checked", () => {
+    const onBegin = vi.fn();
+    session.ready = false;
+    render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    const link = screen.getByRole("link", { name: "좋아요" });
+    fireEvent.click(link, { metaKey: true });
+    fireEvent(link, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }));
+    expect(onBegin).not.toHaveBeenCalled();
+  });
+
+  it("reports a press that follows the plain sign-in address before sign-in has loaded", () => {
+    ready = false;
+    const onBegin = vi.fn();
+    render(<AuthIntentLink locale="ko" input={input} onBegin={onBegin}>좋아요</AuthIntentLink>);
+    fireEvent.click(screen.getByRole("link", { name: "좋아요" }));
+    expect(onBegin).toHaveBeenCalledTimes(1);
+  });
 });
