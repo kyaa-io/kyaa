@@ -60,10 +60,11 @@ export function snsArrivalOfRequest(input: { userAgent: string; search: string; 
 
 /**
  * Runs in the server HTML of a signed-out creator page, before anything is painted. It gives `enterCreatorPage`'s answer for
- * this document (the request's part is passed in, the browser's storage is read here), writes it as the tab's answer so the
- * hook reads the same one after hydration, and marks `<html>` so the large like's place is in the first paint or not at all.
+ * this document (the request's part is passed in, the browser's storage is read here). A first visit is written as the tab's
+ * answer, so the hook reads the same one after hydration, and marks `<html>` so the large like's place is in the first paint.
+ * Anything else is left for the hook to settle: a request that reached the server without its referrer says nothing about the visit.
  */
 export function creatorFirstLikePrepaintScript(arrival: { app: boolean; channel: boolean }): string {
   const key = (value: string) => JSON.stringify(value);
-  return `(()=>{try{var t=sessionStorage,v=t.getItem(${key(VISIT_KEY)}),f;if(v)f=v==="first";else{var s=${arrival.app}||t.getItem(${key(SNS_ENTRY_KEY)})!==null;if(!s){var a=t.getItem(${key(ACQUISITION_TOUCH_STORAGE_KEY)});if(a){try{s=JSON.parse(a).channel==="social"}catch(e){}}else s=${arrival.channel}&&!t.getItem(${key(ACQUISITION_ENTRY_EVALUATED_KEY)})}f=s&&localStorage.getItem(${key(SEEN_KEY)})===null;t.setItem(${key(VISIT_KEY)},f?"first":"return")}if(f)document.documentElement.setAttribute(${key(CREATOR_FIRST_LIKE_ATTRIBUTE)},"")}catch(e){}})();`;
+  return `(()=>{try{var t=sessionStorage,v=t.getItem(${key(VISIT_KEY)}),f;if(v)f=v==="first";else{var s=${arrival.app}||t.getItem(${key(SNS_ENTRY_KEY)})!==null;if(!s){var a=t.getItem(${key(ACQUISITION_TOUCH_STORAGE_KEY)});if(a){try{s=JSON.parse(a).channel==="social"}catch(e){}}else s=${arrival.channel}&&!t.getItem(${key(ACQUISITION_ENTRY_EVALUATED_KEY)})}f=s&&localStorage.getItem(${key(SEEN_KEY)})===null;if(f)t.setItem(${key(VISIT_KEY)},"first")}if(f)document.documentElement.setAttribute(${key(CREATOR_FIRST_LIKE_ATTRIBUTE)},"")}catch(e){}})();`;
 }

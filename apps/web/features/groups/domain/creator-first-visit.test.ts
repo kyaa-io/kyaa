@@ -109,6 +109,15 @@ it.each(arrivals)("answers before the first paint as the hook does after it: %s"
   expect(window.sessionStorage.getItem("byus.creator-page.visit.v1")).toBe(expected ? "first" : "return");
 });
 
+it("leaves the visit to the browser when the request told the server nothing about how it came", () => {
+  // The browser knows an SNS referrer that the request did not carry to the server.
+  new Function(creatorFirstLikePrepaintScript({ app: false, channel: false }))();
+  expect(document.documentElement.hasAttribute(CREATOR_FIRST_LIKE_ATTRIBUTE)).toBe(false);
+  expect(window.sessionStorage.getItem("byus.creator-page.visit.v1")).toBeNull();
+  expect(enter({ channel: "social" })).toBe(true);
+  expect(window.sessionStorage.getItem("byus.creator-page.visit.v1")).toBe("first");
+});
+
 it("marks nothing before the first paint when storage is blocked", () => {
   document.documentElement.removeAttribute(CREATOR_FIRST_LIKE_ATTRIBUTE);
   const blocked = vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => { throw new Error("blocked"); });
