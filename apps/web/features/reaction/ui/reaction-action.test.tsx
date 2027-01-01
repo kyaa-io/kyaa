@@ -47,6 +47,29 @@ describe("ReactionAction", () => {
     expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
   });
 
+  it("saves a like clicked the moment the button becomes enabled", async () => {
+    const saved = { ...existing(), created: true, passportExists: false };
+    const fetch = vi.fn(async (_: RequestInfo | URL, init?: RequestInit) => response(init?.method === "POST" ? saved : { reaction: null }));
+    vi.stubGlobal("fetch", fetch);
+    // The observer runs right after the DOM commit, before React flushes passive effects.
+    let clicks = 0;
+    const observer = new MutationObserver(() => {
+      const button = screen.queryByText("좋아요 남기기", { selector: "button:enabled" });
+      if (clicks || !button) return;
+      clicks += 1;
+      button.click();
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    try {
+      render(<ReactionAction slug="gggi" locale="ko" variant="compact" showRewardDialog={false} />);
+      expect(await screen.findByRole("button", { name: "좋아요 완료" })).toBeDisabled();
+    } finally {
+      observer.disconnect();
+    }
+    expect(clicks).toBe(1);
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+  });
+
   it("restores a Fan Action like with no legacy blockchain job", async () => {
     const fetch = vi.fn(async () => response({ reaction: { ...existing("minted"), blockchainJobId: null } }));
     vi.stubGlobal("fetch", fetch);

@@ -12,7 +12,7 @@ import { withRequestDeadline } from "@/features/reliability/client/request-deadl
 import { useAccountSettledAuth as usePrivy } from "@/features/auth/client/account-settled-auth";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AuthIntentLink } from "../../../components/auth-intent-link";
 import { consumeAuthIntent, readAuthIntent } from "../../../components/auth-intent";
 import { notifyFanActivityUpdated, subscribeFanActivityUpdates } from "../../../components/fan-ui/fan-activity-updates";
@@ -83,7 +83,7 @@ function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardD
     tokenProvider.current = getAccessToken;
   }, [getAccessToken]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     checkStateRef.current = checkState;
   }, [checkState]);
 
