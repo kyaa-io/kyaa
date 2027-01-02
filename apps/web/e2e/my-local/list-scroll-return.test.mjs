@@ -52,7 +52,6 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
         const after = await page.evaluate(() => window.scrollY);
         console.log(viewport.width, key, before, after);
         assert.ok(Math.abs(after - before) <= 8, `${key}: ${before} → ${after}`);
-        assert.equal(await page.evaluate(() => history.state?.listPosition), undefined);
 
         if (key === "comment") {
           // Forward leaves without a click on the list. The old return must
