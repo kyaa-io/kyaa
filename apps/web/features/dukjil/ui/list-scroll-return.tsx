@@ -31,11 +31,21 @@ export function ListScrollReturn() {
     const { minHeight, overflowAnchor } = root.style;
     root.style.overflowAnchor = "none";
     root.style.minHeight = `${saved.y + root.clientHeight}px`;
-    window.scrollTo({ top: saved.y, behavior: "instant" });
+    const restore = () => window.scrollTo({ top: saved.y, behavior: "instant" });
+    restore();
+    // Native history traversal can finish after the layout effect, using a
+    // position shifted by content that loaded between the click and departure.
+    const frame = window.requestAnimationFrame(() => {
+      if (window.scrollY !== saved.y) restore();
+    });
 
     const inputs = ["wheel", "touchstart", "pointerdown", "keydown", "popstate", "pagehide"];
     const timeout = window.setTimeout(release, 5000);
+    let released = false;
     function release() {
+      if (released) return;
+      released = true;
+      window.cancelAnimationFrame(frame);
       window.clearTimeout(timeout);
       for (const name of inputs) window.removeEventListener(name, release, true);
       root.style.minHeight = minHeight;

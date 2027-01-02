@@ -56,3 +56,15 @@ it("releases the temporary height even if the list request fails", () => {
   expect(document.documentElement.style.overflowAnchor).toBe("");
   back.unmount();
 });
+
+it("corrects native traversal once when the outgoing page grew after the click", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("scrollTo", vi.fn());
+  vi.stubGlobal("scrollY", 614);
+  history.replaceState({ listPosition: { path: "/benefits", y: 570 } }, "", "/benefits");
+  const back = render(<ListScrollReturn />);
+  vi.advanceTimersByTime(100);
+  expect(window.scrollTo).toHaveBeenCalledTimes(2);
+  expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 570, behavior: "instant" });
+  back.unmount();
+});
