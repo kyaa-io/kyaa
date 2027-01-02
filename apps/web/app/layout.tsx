@@ -1,3 +1,4 @@
+import { goodsMenuEnabled } from "@/features/groups/goods-menu-availability";
 import { MileageDisplayProvider } from "@/i18n/mileage-display";
 import { mileageDisplayEnabled } from "@/i18n/mileage-env";
 import { DeferredMemberEventPopup } from "@/components/banner-slot/deferred-member-event-popup";
@@ -121,7 +122,7 @@ export default async function RootLayout({
         <ChemiReleaseProvider enabled={process.env.CHEMI_TAB === "true"}>
         <DailyReleaseProvider enabled={dailyTabEnabled()} creatorInput={dailyCreatorInputEnabled()}>
         <MileageDisplayProvider value={mileageDisplayEnabled()}>
-        <GoodsMenuProvider enabled={process.env.KYAA_GOODS_MENU === "true"}>
+        <GoodsMenuProvider enabled={goodsMenuEnabled()}>
         <AdRewardReleaseProvider enabled={process.env.KYAA_AD_CLICK_REWARD_ENABLED === "true"}>
         <AccountSwitchReleaseProvider enabled={accountSwitchEnabled({ APP_ENV: process.env.APP_ENV, NODE_ENV: process.env.NODE_ENV })}>
         <LuckyDrawPreviewProvider preview={luckyDrawEntryPreview(process.env)}>

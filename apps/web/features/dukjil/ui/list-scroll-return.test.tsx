@@ -1,0 +1,58 @@
+import { fireEvent, render } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { ListScrollReturn, rememberListPosition } from "./list-scroll-return";
+
+afterEach(() => {
+  history.replaceState(null, "", "/");
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+it("restores only the matching history entry before delayed rows mount and yields to input", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("scrollTo", vi.fn());
+  vi.stubGlobal("scrollY", 920);
+  history.replaceState({ tree: 1 }, "", "/my?locale=ko");
+  const page = render(<main onClickCapture={rememberListPosition}>
+    <a href="/chemi" onClick={event => event.preventDefault()}><span>go</span></a>
+  </main>);
+  fireEvent.click(page.getByText("go"), { ctrlKey: true });
+  expect(history.state).toEqual({ tree: 1 });
+  fireEvent.click(page.getByText("go"));
+  const entry = history.state;
+  expect(entry.tree).toBe(1);
+  page.unmount();
+  history.replaceState(entry, "", "/benefits");
+  render(<ListScrollReturn />).unmount();
+  expect(window.scrollTo).not.toHaveBeenCalled();
+  history.replaceState(entry, "", "/my?locale=ko");
+  const back = render(<ListScrollReturn />);
+  expect(window.scrollTo).toHaveBeenCalledWith({ top: 920, behavior: "instant" });
+  expect(document.documentElement.style.minHeight).toBe("920px");
+  fireEvent.wheel(window);
+  expect(document.documentElement.style.minHeight).toBe("");
+  vi.runAllTimers();
+  expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  back.unmount();
+});
+
+it("leaves explicit passport fragments and fresh visits alone", () => {
+  vi.stubGlobal("scrollTo", vi.fn());
+  history.replaceState({ listPosition: { path: "/my", y: 920 } }, "", "/my#my-passport");
+  render(<ListScrollReturn />).unmount();
+  history.pushState(null, "", "/my");
+  render(<ListScrollReturn />).unmount();
+  expect(window.scrollTo).not.toHaveBeenCalled();
+});
+
+it("releases the temporary height even if the list request fails", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("scrollTo", vi.fn());
+  history.replaceState({ listPosition: { path: "/benefits", y: 1317 } }, "", "/benefits");
+  const back = render(<ListScrollReturn />);
+  expect(document.documentElement.style.overflowAnchor).toBe("none");
+  vi.advanceTimersByTime(5000);
+  expect(document.documentElement.style.minHeight).toBe("");
+  expect(document.documentElement.style.overflowAnchor).toBe("");
+  back.unmount();
+});
