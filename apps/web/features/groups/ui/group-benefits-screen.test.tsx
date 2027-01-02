@@ -5,7 +5,8 @@ import {beforeEach,expect,it,vi} from 'vitest';
 import {APP_LOCALES} from '@/i18n/locales';
 import {signupRaffleHomeBanner} from '@/features/home/domain/signup-raffle-home-banner';
 import {GoodsMenuProvider} from '@/features/groups/goods-menu';
-import {MyHeartExchange,GroupBenefitsScreen,BenefitsCatalog,BenefitsComingSoon} from './group-benefits-screen';
+import {ChemiReleaseProvider} from '@/features/chemi/ui/chemi-release';
+import {MyDailyMissions,MyHeartExchange,GroupBenefitsScreen,BenefitsCatalog,BenefitsComingSoon} from './group-benefits-screen';
 import {useGroupRequest} from './use-group-resource';
 import type {AppLocale} from '@/i18n/locales';
 import {groupBenefitsCopy} from './group-benefits-copy';
@@ -25,7 +26,7 @@ const auth=vi.hoisted(()=>({ready:true,authenticated:true,user:{id:'owner-a'},ge
 const session=vi.hoisted(()=>({ready:true,ownerId:'owner-a',generation:0}));
 vi.mock('@/features/auth/client/cognito-auth',()=>({useByUsAuth:()=>auth}));
 vi.mock('@/components/byus-session-provider',()=>({useByUsSession:()=>session}));
-vi.mock('@/components/fan-shell/fan-app-shell',()=>({FanAppFrame:({children}:any)=><div>{children}</div>,FanContentContainer:({children,id,'data-dukjil-side':side}:any)=><main id={id} data-dukjil-side={side}>{children}</main>}));
+vi.mock('@/components/fan-shell/fan-app-shell',()=>({fixedMenuLabel:{chemi:'케미'},FanAppFrame:({children}:any)=><div>{children}</div>,FanContentContainer:({children,id,'data-dukjil-side':side}:any)=><main id={id} data-dukjil-side={side}>{children}</main>}));
 const id='10000000-0000-4000-8000-000000000001',second='10000000-0000-4000-8000-000000000002';
 const wallet={sequence:1,points:137,tickets:7,policyVersion:'group-wallet-v1',pointCost:100,writeFenced:false,attendance:{date:'2026-11-01',checkedIn:true,streak:1,nextBonusIn:6}};
 const raffle={id,pageId:id,pageName:'Actual page',title:'First raffle',description:'Original description',imageUrl:null,href:`/pages/groups/${id}/raffles/${id}`,status:'open',closesAt:'2100-12-31T00:00:00Z'};
@@ -425,6 +426,31 @@ it('labels preparing entries and preserves raffle errors',async()=>{const origin
 it('hides 오늘의 덕질 while the attendance policy is off',async()=>{
  catalogOn=false;render(<GroupBenefitsScreen locale='ko'/>);await screen.findAllByText(goodsMileageBalance('ko',137));
  await waitFor(()=>expect(screen.queryByRole('region',{name:'오늘의 덕질'})).toBeNull());expect(requests.some(url=>url.includes('/api/me/attendance'))).toBe(false);
+});
+
+const missionScreens:[string,()=>React.JSX.Element][]=[['/benefits',()=><GroupBenefitsScreen locale='ko'/>],['MY',()=><GoodsMenuProvider enabled><MyDailyMissions locale='ko'/></GoodsMenuProvider>]];
+const pickFavorite=(slug:string)=>{const item={...favorite,slug};bias.value={...bias.value,status:'ready',options:[item],selected:item};};
+const missionKeys=()=>[...document.querySelectorAll('li[data-mission]')].map(row=>row.getAttribute('data-mission'));
+it.each(missionScreens.flatMap(([name,screenOf])=>['changha','elina','yuna'].map(slug=>[name,slug,screenOf] as const)))('%s keeps only the 케미 row, with no reward, for %s while the mileage policy is off',async(_,slug,screenOf)=>{
+ catalogOn=false;pickFavorite(slug);render(<ChemiReleaseProvider enabled>{screenOf()}</ChemiReleaseProvider>);
+ await waitFor(()=>expect(missionKeys()).toEqual(['chemi']));
+ const row=document.querySelector('li[data-mission="chemi"]')!,list=document.querySelector('[data-fan-missions]')!;
+ expect(row.textContent).toBe('케미');
+ expect(row.querySelector('a')).toHaveAttribute('href','/chemi?locale=ko');
+ expect(within(list as HTMLElement).getByRole('heading',{name:'오늘의 덕질'})).toBeInTheDocument();
+ expect(list.querySelector('[data-point-pill],[role=progressbar],[data-mission-stamp],button')).toBeNull();
+});
+it.each(missionScreens.flatMap(([name,screenOf])=>([['another creator','bias-x',true],['the 케미 switch off','changha',false]] as const).map(([why,slug,enabled])=>[name,why,slug,enabled,screenOf] as const)))('%s stays without a list for %s while the mileage policy is off',async(_,_why,slug,enabled,screenOf)=>{
+ catalogOn=false;pickFavorite(slug);render(<ChemiReleaseProvider enabled={enabled}>{screenOf()}</ChemiReleaseProvider>);
+ await waitFor(()=>expect(document.querySelector('[data-missions-section]')).not.toBeNull());
+ await waitFor(()=>expect(document.querySelector('[data-missions-pending]')).toBeNull());
+ expect(document.querySelector('[data-fan-missions]')).toBeNull();
+});
+it.each(missionScreens)('%s lists 케미 with +3 among the other missions while the mileage policy is on',async(_,screenOf)=>{
+ pickFavorite('changha');render(<ChemiReleaseProvider enabled>{screenOf()}</ChemiReleaseProvider>);
+ await waitFor(()=>expect(document.querySelector('li[data-mission="chemi"]')).toHaveTextContent('+3'));
+ expect(missionKeys().filter(key=>key==='chemi')).toHaveLength(1);
+ expect(missionKeys()).toEqual(expect.arrayContaining(['checkin','post','comment','share']));
 });
 
 it('V12: holds the missions section in place while the policy is still loading', () => {
