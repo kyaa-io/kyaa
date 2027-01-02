@@ -1,0 +1,1 @@
+{"tool":"local-login","url":"http://localhost:3002/my","mode":"login","capturedAt":"2027-01-02T03:41:16.268Z","sha256":"a3a4366b9443eef1efc38c5115c5d5fc8adf11b2bb011845697750defccd36de","appFlags":{"CHEMI_ASK_AI":"false","CHEMI_TAB":"true","KYAA_GOODS_MENU":"true"},"allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}

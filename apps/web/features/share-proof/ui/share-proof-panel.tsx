@@ -89,7 +89,8 @@ export function ShareProofDialog({ slug, locale, onClose }: { slug: string; loca
     } finally { setBusy(false); }
   }
   const returnTo = `${pathname}?${params?.toString() ?? ""}`;
-  return <FanDialog open onOpenChange={value => { if (!value) onClose(); }} responsive size="md" title={c.title} closeLabel={c.close}
+  // The link already pushed ?share=1. A second overlay entry would reopen the dialog on Back.
+  return <FanDialog open trackHistory={false} onOpenChange={value => { if (!value) onClose(); }} responsive size="md" title={c.title} closeLabel={c.close}
     primary={!ready ? undefined : authenticated ? { label: c.submit, onClick: () => void submit(), loading: busy } : { label: c.login, onClick: () => untypedRouter(router).push(fanLoginHref(locale, returnTo) as Route) }} secondary={{ label: c.close, onClick: onClose }}>
     <div className={styles.body} data-share-proof="">
       <FanAction className={styles.postLink} variant="text" size="sm" href={`/c/${slug}/proofs?type=sns_post&locale=${locale}`}>{c.postLink}</FanAction>

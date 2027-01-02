@@ -1,3 +1,4 @@
+import { goodsMenuEnabled } from "@/features/groups/goods-menu-availability";
 import { inRaffleWindow, rafflePolicySchema } from "@/features/benefit/domain/signup-event";
 import { readHomeCarouselBanners, signupRaffleBanner } from "@/server/home/home-carousel-banners";
 import { GroupBenefitsScreen } from "@/features/groups/ui/group-benefits-screen";
@@ -19,7 +20,7 @@ async function dukjilBanners(locale: BenefitLocale) {
 }
 /** 굿즈 탭 맨 아래 공지(대표 11/30 "허전해서 컨텐츠를"): 홈 공지 카드와 같은 최신 5건. 굿즈 메뉴가 꺼졌거나 못 읽으면 빈 목록(구역 없음). */
 async function goodsNotices(locale: BenefitLocale) {
-  if (process.env.KYAA_GOODS_MENU !== "true") return [];
+  if (!goodsMenuEnabled()) return [];
   try {
     const environment = loadServerEnv();
     const repository = createHomeNoticeRepository({ url: environment.SUPABASE_URL, serviceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY });
@@ -28,7 +29,7 @@ async function goodsNotices(locale: BenefitLocale) {
   } catch { return []; }
 }
 async function goodsHotBanner(locale: BenefitLocale) {
-  if (process.env.KYAA_GOODS_MENU !== "true") return undefined;
+  if (!goodsMenuEnabled()) return undefined;
   try {
     const environment = loadServerEnv();
     const repository = createHomeBannerRepository({ url: environment.SUPABASE_URL, serviceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY });
