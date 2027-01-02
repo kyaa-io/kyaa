@@ -268,6 +268,8 @@
     "release-notes/2026-12-01-stamp-record-tier-marks.json"
   ],
   "goods-menu": [
+    "release-notes/2027-01-02-my-scroll-short-list.json",
+    "release-notes/2027-01-02-my-scroll-keep.json",
     "release-notes/2027-01-02-my-scroll-revisit.json",
     "release-notes/2027-01-02-my-scroll-return.json",
     "release-notes/2026-11-25-goods-menu.json",
