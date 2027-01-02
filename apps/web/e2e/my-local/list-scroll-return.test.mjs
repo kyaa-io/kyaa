@@ -14,13 +14,17 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     const browser = await chromium.launch();
     try {
       const page = await browser.newPage({ viewport, storageState: MY_STORAGE_STATE });
-      // Only the favorite slug changes. The local fixture has no Chemi creator.
-      await page.route("**/api/me/summary**", async route => {
-        const response = await route.fetch();
-        await route.fulfill({ response, body: (await response.text()).replaceAll("local-test-creator", "elina") });
-      });
-      await page.goto(new URL(`${MY_LIST_PATH}?locale=ko`, origin).href);
-      for (const key of ["chemi", "share", "comment"]) {
+      const listUrl = new URL(`${MY_LIST_PATH}?locale=ko`, origin).href;
+      await page.goto(listUrl);
+      for (const key of ["share", "comment", "chemi"]) {
+        if (key === "chemi") {
+          // Keep the real local fan page for share and comment. Only Chemi requires a different favorite.
+          await page.route("**/api/me/summary**", async route => {
+            const response = await route.fetch();
+            await route.fulfill({ response, body: (await response.text()).replaceAll("local-test-creator", "elina") });
+          });
+          await page.goto(listUrl);
+        }
         const link = page.locator(`li[data-mission="${key}"]:visible a`).first();
         await link.waitFor();
         await page.evaluate(() => document.fonts.ready);
@@ -28,8 +32,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
         const before = await page.evaluate(() => window.scrollY);
         assert.ok(before > 0);
         await link.click();
-        await page.waitForURL(url => url.pathname === (key === "chemi" ? "/chemi" : "/elina"));
+        await page.waitForURL(url => url.pathname === (key === "chemi" ? "/chemi" : "/local-test-creator"));
+        if (key === "share") await page.getByRole("dialog").waitFor();
         await page.waitForTimeout(1800);
+        assert.equal(await page.getByText("페이지를 찾을 수 없어요", { exact: false }).count(), 0);
         await page.goBack();
         await page.waitForURL(url => url.pathname === MY_LIST_PATH);
         await link.waitFor();
