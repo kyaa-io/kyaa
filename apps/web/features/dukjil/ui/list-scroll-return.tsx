@@ -1,13 +1,11 @@
 "use client";
 
 import { useLayoutEffect } from "react";
+import { takeListVisit, userInputs, type ListPosition } from "./list-visit";
 
-const userInputs = ["wheel", "touchstart", "pointerdown", "keydown"];
 const settleMs = 3000;
 const quietMs = 500;
 const giveUpMs = 30000;
-
-type Position = { path: string; y: number; height?: number };
 
 // Keep the position on its own history entry. A new visit to the same URL
 // must start normally, and Next's own router tree must survive the update.
@@ -16,7 +14,7 @@ type Position = { path: string; y: number; height?: number };
 function savePosition(path: string, y: number, height: number) {
   // An open dialog pins the body, which reports the scroll position as 0.
   if (location.hash || location.pathname !== path || document.body.style.position === "fixed") return;
-  const listPosition: Position = { path, y, height };
+  const listPosition: ListPosition = { path, y, height };
   try {
     history.replaceState({ ...history.state, listPosition }, "");
   } catch {
@@ -31,9 +29,12 @@ export function ListScrollReturn() {
     const path = location.pathname;
     const root = document.documentElement;
     const contentHeight = () => document.body.offsetHeight;
-    const state: Position | undefined = history.state?.listPosition;
+    const kept = takeListVisit();
+    const state: ListPosition | null = history.state?.listPosition ?? kept;
     const saved = state && !location.hash && state.path === path && Number.isFinite(state.y) && state.y > 0
       ? state : null;
+    // Give the key back to the entry, for the list that follows a loading route.
+    if (saved && saved === kept) savePosition(path, saved.y, saved.height ?? 0);
 
     // The height the list had when it was left. Until it is back, a save must
     // not replace it with the height of a skeleton.
@@ -75,7 +76,7 @@ export function ListScrollReturn() {
     // delay drops a slow list to the end of its skeleton. A list that finished
     // loading shorter than before, or a user who takes over, ends the
     // reservation at once: nobody may be left below the end of the page.
-    function hold({ y, height = 0 }: Position) {
+    function hold({ y, height = 0 }: ListPosition) {
       const { minHeight, overflowAnchor } = root.style;
       const reserved = y + root.clientHeight;
       root.style.overflowAnchor = "none";

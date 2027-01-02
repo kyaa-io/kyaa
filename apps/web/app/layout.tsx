@@ -20,6 +20,7 @@ import { ChemiReleaseProvider } from "@/features/chemi/ui/chemi-release";
 import { AccountSwitchReleaseProvider } from "@/features/auth/client/account-switch-release";
 import { accountSwitchEnabled } from "@/features/auth/domain/account-switch-availability";
 import { DocumentLocale } from "../components/document-locale";
+import { ListVisit } from "@/features/dukjil/ui/list-visit";
 import { FanNavigationProgress } from "@/components/fan-ui/fan-navigation-progress";
 import { AuthRoot } from "@/features/auth/client/auth-root";
 import { privySdkWantedByServer } from "@/features/auth/client/privy-sdk-demand";
@@ -116,6 +117,7 @@ export default async function RootLayout({
         {ga4MeasurementId ? <script dangerouslySetInnerHTML={{ __html: ANALYTICS_CONSENT_PREPAINT_SCRIPT }} /> : null}
         {rewardedExchange.enabled && <meta name="kyaa-rewarded-ad-unit" content={rewardedExchange.adUnit} />}
         <CreatorNameSeed names={creatorNames} />
+        <ListVisit />
         <LocaleProvider initialLocale={locale}>
         <LocalePackBoundary locale={locale}>
         <GroupsReleaseProvider enabled={process.env.KYAA_GROUPS_ENABLED === "true"}>
