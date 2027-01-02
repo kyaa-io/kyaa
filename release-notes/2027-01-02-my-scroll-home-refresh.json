@@ -1,4 +1,5 @@
 {
-  "changes": ["MY를 보다가 HOME으로 옮겨 새로 고침한 뒤 뒤로 가면 MY가 맨 위부터 나오던 문제를 바로잡았어요. 이제 떠나기 전에 보던 위치가 나와요."],
-  "path": "/my"
+  "changes": ["MY를 보다가 HOME으로 옮겨 새로 고침한 뒤 뒤로 가면 MY가 맨 위부터 나오던 문제를 바로잡았어요. 이제 떠나기 전에 보던 위치가 나와요.", "예시 데이터로 만든 로컬 화면입니다."],
+  "path": "/my",
+  "images": ["release-notes/images/2027-01-02-my-scroll-home-refresh.png"]
 }
