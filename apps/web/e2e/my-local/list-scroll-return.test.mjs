@@ -29,9 +29,17 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
         await link.waitFor();
         await page.evaluate(() => document.fonts.ready);
         await link.evaluate(node => node.scrollIntoView({ block: "center" }));
-        const before = await page.evaluate(() => window.scrollY);
-        assert.ok(before > 0);
+        // A late section can move the link while Playwright waits for it to
+        // settle. Compare against the actual click, not the earlier scroll.
+        await page.evaluate(() => {
+          sessionStorage.removeItem("mission-click-y");
+          document.addEventListener("click", () => {
+            sessionStorage.setItem("mission-click-y", String(window.scrollY));
+          }, { capture: true, once: true });
+        });
         await link.click();
+        const before = await page.evaluate(() => Number(sessionStorage.getItem("mission-click-y")));
+        assert.ok(before > 0);
         await page.waitForURL(url => url.pathname === (key === "chemi" ? "/chemi" : "/local-test-creator"));
         if (key === "share") await page.getByRole("dialog").waitFor();
         await page.waitForTimeout(1800);
