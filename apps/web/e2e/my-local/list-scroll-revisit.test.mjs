@@ -188,7 +188,7 @@ async function shorter(browser, cookies, list, api, input) {
   }));
   // Loaded, and the height has not changed for 1.5 s.
   const settled = () => page.waitForFunction(() => {
-    const height = document.querySelector('[aria-busy="true"]') ? 0 : document.body.offsetHeight;
+    const height = document.querySelector('[aria-busy="true"]') ? 0 : document.body?.offsetHeight ?? 0;
     if (height < 1000 || window.settledHeight !== height) { window.settledHeight = height; window.settledAt = performance.now(); }
     return performance.now() - window.settledAt > 1500;
   });
@@ -238,5 +238,74 @@ test("a list that came back shorter shows its real end", { skip: skip || Boolean
       () => shorter(browser, cookies, list, api, input)))));
   } finally {
     await Promise.all(browsers.map(browser => browser.close()));
+  }
+});
+
+// The router can rewrite the entry it returns to without our key, before the
+// list mounts. Drop the key from its first write after popstate every time.
+async function dropped(browser, origin, list, viewport) {
+  const label = `${list} ${viewport.width} ${browser.browserType().name()} dropped`;
+  const page = await browser.newPage({ viewport });
+  page.setDefaultTimeout(30000);
+  await page.addInitScript(() => {
+    const write = history.replaceState.bind(history);
+    let drop = false;
+    window.droppedKeys = 0;
+    addEventListener("popstate", () => { drop = true; });
+    history.replaceState = (state, unused, url) => {
+      if (drop && state?.listPosition) { state = { ...state, listPosition: undefined }; window.droppedKeys += 1; }
+      drop = false;
+      write(state, unused, url);
+    };
+  });
+  const at = path => page.waitForURL(url => url.pathname === path, { waitUntil: "commit" });
+  const shown = () => page.locator(list === "/my" ? "li[data-mission]:visible" : "#benefits-main section:visible").first().waitFor();
+  const top = () => page.evaluate(() => Math.round(window.scrollY));
+  const open = async path => {
+    await page.evaluate(to => [...document.querySelectorAll("a")]
+      .find(link => link.pathname === to && link.getBoundingClientRect().width > 0).click(), path);
+    await at(path);
+    await page.waitForTimeout(1500);
+  };
+  try {
+    await page.goto(`${origin}${list}?locale=ko`);
+    await shown();
+    await page.waitForTimeout(5000 + Number(LIST_API_DELAY) * 2);
+    await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+    await page.waitForTimeout(500);
+    const before = await top();
+    assert.ok(before > 400, label);
+    await open("/");
+    await page.goBack({ waitUntil: "commit" });
+    await at(list);
+    await shown();
+    await page.waitForTimeout(2300);
+    const after = await top();
+    const saved = await page.evaluate(() => history.state?.listPosition?.y);
+    const count = await page.evaluate(() => window.droppedKeys);
+    await open("/");
+    await open(list);
+    await shown();
+    const fresh = await top();
+    console.log([label, before, after, `saved ${saved}`, `dropped ${count}`, `new visit ${fresh}`].join(" | "));
+    assert.equal(count, 1, label);
+    assert.ok(Math.abs(after - before) <= 24 && Math.abs(saved - before) <= 24, `${label}: ${before} → ${after}, saved ${saved}`);
+    // A new visit starts at the top, below the header on phones.
+    assert.ok(fresh < 100, `${label}: new visit ${fresh}`);
+  } finally {
+    await page.close();
+  }
+}
+
+test("lists return after the router drops the position from the entry", { skip, concurrency: true }, async t => {
+  const proxy = await startProxy(MY_TEST_URL, JSON.parse(await readFile(MY_STORAGE_STATE, "utf8")).cookies);
+  const browsers = await Promise.all([chromium.launch(), webkit.launch()]);
+  try {
+    await Promise.all(browsers.flatMap(browser => (MY_LIST_PATH ? [MY_LIST_PATH] : ["/my", "/benefits"]).flatMap(list =>
+      [{ width: 390, height: 844 }, { width: 1440, height: 900 }].map(viewport =>
+        t.test(`${list} ${viewport.width} ${browser.browserType().name()}`, () => dropped(browser, proxy.origin, list, viewport))))));
+  } finally {
+    await Promise.all(browsers.map(browser => browser.close()));
+    proxy.close();
   }
 });

@@ -231,3 +231,44 @@ it("never writes to the destination entry or while a dialog pins the page", () =
   list.unmount();
   expect(history.state).toEqual({ tree: 2 });
 });
+
+// Next rewrites the entry it returns to without keys it does not know.
+function goBackTo(state: unknown, path = "/my") {
+  history.replaceState(state, "", path);
+  fireEvent.popState(window);
+  history.replaceState({ tree: 1 }, "", path);
+}
+
+it("restores the same visit after the router drops the position, once", () => {
+  contentHeight = 1562;
+  goBackTo(entry(1900));
+  const loading = render(<ListScrollReturn />);
+  expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 1900, behavior: "instant" });
+  expect(root.style.minHeight).toBe("1900px");
+  // The loading route hands over to the list through the entry.
+  expect(history.state).toEqual(entry(1900));
+  loading.unmount();
+  history.replaceState({ tree: 1 }, "", "/my");
+  vi.mocked(window.scrollTo).mockClear();
+  render(<ListScrollReturn />).unmount();
+  expect(window.scrollTo).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["a new visit to the same address", () => history.pushState({ tree: 2 }, "", "/my")],
+  ["another entry of the same address", () => goBackTo({ tree: 2 })],
+  ["another list", () => history.replaceState({ tree: 1 }, "", "/benefits")],
+  ...["wheel", "touchstart", "pointerdown", "keydown"].map(name =>
+    [name, () => { fireEvent(window, new Event(name)); }] as const),
+] as const)("forgets the dropped position on %s", (_name, leave) => {
+  goBackTo(entry(1900));
+  leave();
+  const list = render(<ListScrollReturn />);
+  expect(window.scrollTo).not.toHaveBeenCalled();
+  expect(root.style.minHeight).toBe("");
+  // The user's own move to the top is still saved.
+  scrollToY(0);
+  vi.advanceTimersByTime(150);
+  expect(history.state.listPosition.y).toBe(0);
+  list.unmount();
+});
