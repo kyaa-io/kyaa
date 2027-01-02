@@ -1,5 +1,5 @@
 "use client";
-import { ListScrollReturn, rememberListPosition } from "@/features/dukjil/ui/list-scroll-return";
+import { ListScrollReturn } from "@/features/dukjil/ui/list-scroll-return";
 
 import { useOwnEmblem } from "@/features/selected-bias/ui/own-emblem";
 import { MyOperatorLinks } from "@/components/operator/operator-entry-links";
@@ -257,7 +257,7 @@ export function MyScreen({ locale, signedOutHint = false }: { locale: FanLocale;
 
   const heading = <header className={styles.pageHeading}><FanHeading as="h1" variant="personal-page">{t.title}</FanHeading></header>;
   const skeleton = groupsEnabled ? <MyDashboardSkeleton locale={locale} /> : <>{heading}<LegacyDashboardSkeleton locale={locale} /></>;
-  return <FanAppFrame locale={locale} className={fanUtilityCanvasClassName} mainId="my-content" currentPath="/my"><FanContentContainer as="main" onClickCapture={rememberListPosition} className={`${styles.main} ${groupsEnabled?styles.groupsMain:""}`} id="my-content" tabIndex={-1}>
+  return <FanAppFrame locale={locale} className={fanUtilityCanvasClassName} mainId="my-content" currentPath="/my"><FanContentContainer as="main" className={`${styles.main} ${groupsEnabled?styles.groupsMain:""}`} id="my-content" tabIndex={-1}>
     <ListScrollReturn />
     {guest ? <MyGuest locale={locale} />
       : !settled ? skeleton

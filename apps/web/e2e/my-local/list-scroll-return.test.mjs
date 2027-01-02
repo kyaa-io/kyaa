@@ -52,6 +52,26 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
         const after = await page.evaluate(() => window.scrollY);
         console.log(viewport.width, key, before, after);
         assert.ok(Math.abs(after - before) <= 8, `${key}: ${before} → ${after}`);
+        assert.equal(await page.evaluate(() => history.state?.listPosition), undefined);
+
+        if (key === "comment") {
+          // Forward leaves without a click on the list. The old return must
+          // not override the browser's new position on the second Back.
+          await page.mouse.move(180, 350);
+          await page.mouse.wheel(0, -300);
+          await page.waitForFunction(y => window.scrollY < y - 100, after);
+          await page.waitForTimeout(300);
+          const moved = await page.evaluate(() => window.scrollY);
+          await page.goForward();
+          await page.waitForURL(url => url.pathname === "/local-test-creator");
+          await page.goBack();
+          await page.waitForURL(url => url.pathname === MY_LIST_PATH);
+          await link.waitFor();
+          await page.waitForTimeout(1800);
+          const returned = await page.evaluate(() => window.scrollY);
+          console.log(viewport.width, "forward/back", moved, returned);
+          assert.ok(Math.abs(returned - moved) <= 8, `second return: ${moved} → ${returned}`);
+        }
       }
     } finally {
       await browser.close();

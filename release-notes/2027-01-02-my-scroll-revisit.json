@@ -1,0 +1,5 @@
+{
+  "changes": ["MY나 덕질 목록으로 돌아와 다른 줄까지 스크롤한 뒤 다시 나갔다 와도 처음 눌렀던 줄로 끌려가지 않아요.", "예시 데이터로 만든 로컬 화면입니다."],
+  "path": "/my",
+  "images": ["release-notes/images/2027-01-02-my-scroll-revisit.png"]
+}
