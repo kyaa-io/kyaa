@@ -6,9 +6,10 @@ import { chromium, webkit } from "playwright";
 
 // 32 returns: two lists, two widths, two engines and four ways back. Each is
 // read 2.3 s and 6 s after the list appears. Run a built local app with
-// CHEMI_TAB=true and a local fan storage state; set KYAA_GOODS_MENU either way.
+// CHEMI_TAB=true, KYAA_GOODS_MENU=true and a local fan storage state. With the
+// goods menu off MY has no mission list: set MY_LIST_PATH=/benefits.
 // LIST_API_DELAY (ms) slows every API so the list outlives the route skeleton.
-const { MY_TEST_URL, MY_STORAGE_STATE, LIST_API_DELAY = "3500", LIST_VIDEO_DIR, LIST_CREATOR } = process.env;
+const { MY_TEST_URL, MY_STORAGE_STATE, LIST_API_DELAY = "3500", LIST_VIDEO_DIR, LIST_CREATOR, MY_LIST_PATH } = process.env;
 const skip = !MY_TEST_URL || !MY_STORAGE_STATE;
 
 // WebKit does not send Secure cookies to http://localhost. The proxy attaches
@@ -135,7 +136,7 @@ test("lists return to the latest position", { skip, concurrency: true }, async t
   const proxy = await startProxy();
   const browsers = await Promise.all([chromium.launch(), webkit.launch()]);
   try {
-    await Promise.all(browsers.flatMap(browser => ["/my", "/benefits"].flatMap(list =>
+    await Promise.all(browsers.flatMap(browser => (MY_LIST_PATH ? [MY_LIST_PATH] : ["/my", "/benefits"]).flatMap(list =>
       [{ width: 390, height: 844 }, { width: 1440, height: 900 }].map(viewport =>
         t.test(`${list} ${viewport.width} ${browser.browserType().name()}`, () => returns(browser, proxy.origin, list, viewport))))));
   } finally {

@@ -28,6 +28,12 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
         const link = page.locator(`li[data-mission="${key}"]:visible a`).first();
         await link.waitFor();
         await page.evaluate(() => document.fonts.ready);
+        // Sections that load above the link after the click move it to another
+        // scrollY while it stays put on screen, so compare a settled list.
+        await page.evaluate(() => new Promise(resolve => {
+          let timer = setTimeout(resolve, 1500);
+          new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(resolve, 1500); }).observe(document.body);
+        }));
         await link.evaluate(node => node.scrollIntoView({ block: "center" }));
         // A late section can move the link while Playwright waits for it to
         // settle. Compare against the actual click, not the earlier scroll.
