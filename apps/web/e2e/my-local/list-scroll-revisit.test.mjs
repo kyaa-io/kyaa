@@ -8,26 +8,31 @@ import { chromium, webkit } from "playwright";
 // read 2.3 s and 6 s after the list appears. Run a built local app with
 // CHEMI_TAB=true, KYAA_GOODS_MENU=true and a local fan storage state. With the
 // goods menu off MY has no mission list: set MY_LIST_PATH=/benefits.
+// LIST_SHOT_DIR keeps a picture of every list that came back shorter.
 // LIST_API_DELAY (ms) slows every API so the list outlives the route skeleton.
-const { MY_TEST_URL, MY_STORAGE_STATE, LIST_API_DELAY = "3500", LIST_VIDEO_DIR, LIST_CREATOR, MY_LIST_PATH } = process.env;
+const { MY_TEST_URL, MY_STORAGE_STATE, LIST_API_DELAY = "3500", LIST_VIDEO_DIR, LIST_SHOT_DIR, LIST_CREATOR, MY_LIST_PATH } = process.env;
 const skip = !MY_TEST_URL || !MY_STORAGE_STATE;
 
 // WebKit does not send Secure cookies to http://localhost. The proxy attaches
 // the local test account itself, so both engines see the same signed-in app.
-async function startProxy() {
-  const upstream = new URL(MY_TEST_URL);
+// `broken` names an API that fails from now on, after `broken.wait` ms.
+async function startProxy(app, cookies, delay = Number(LIST_API_DELAY), broken = {}) {
+  const upstream = new URL(app);
   assert.ok(["localhost", "127.0.0.1"].includes(upstream.hostname));
-  const { cookies } = JSON.parse(await readFile(MY_STORAGE_STATE, "utf8"));
   const jar = new Map(cookies.map(item => [item.name, item.value]));
   const server = http.createServer((request, response) => {
+    // "//host/path" and absolute URLs resolve away from the app: no cookies.
+    const target = URL.canParse(request.url, upstream) ? new URL(request.url, upstream) : null;
+    if (target?.origin !== upstream.origin) { response.writeHead(403); response.end(); return; }
+    if (target.pathname === broken.api) { setTimeout(() => { response.writeHead(500); response.end("{}"); }, broken.wait); return; }
     const local = `http://${request.headers.host}`;
-    const isApi = request.url.startsWith("/api/");
-    const rename = LIST_CREATOR && request.url.startsWith("/api/me/summary");
+    const isApi = target.pathname.startsWith("/api/");
+    const rename = LIST_CREATOR && target.pathname.startsWith("/api/me/summary");
     const headers = { ...request.headers, host: upstream.host, cookie: [...jar].map(pair => pair.join("=")).join("; ") };
     for (const name of ["origin", "referer"]) if (headers[name]) headers[name] = headers[name].replace(local, upstream.origin);
     if (rename) delete headers["accept-encoding"];
     setTimeout(() => {
-      const forwarded = http.request(new URL(request.url, upstream), { method: request.method, headers }, async answer => {
+      const forwarded = http.request(target, { method: request.method, headers }, async answer => {
         for (const cookie of answer.headers["set-cookie"] ?? []) {
           const [, name, value] = cookie.match(/^([^=]+)=([^;]*)/) ?? [];
           if (value) jar.set(name, value);
@@ -45,7 +50,7 @@ async function startProxy() {
       });
       forwarded.on("error", () => { response.writeHead(502); response.end(); });
       request.pipe(forwarded);
-    }, isApi ? Number(LIST_API_DELAY) : 0);
+    }, isApi ? delay : 0);
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   return { origin: `http://localhost:${server.address().port}`, close: () => { server.closeAllConnections(); server.close(); } };
@@ -132,8 +137,30 @@ async function returns(browser, origin, list, viewport) {
   }
 }
 
+test("the proxy sends the test account only to the app", async () => {
+  const seen = [];
+  const listen = async name => {
+    const server = http.createServer((request, response) => { seen.push([name, request.url, request.headers.cookie]); response.end(); });
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    return { host: `127.0.0.1:${server.address().port}`, close: () => server.close() };
+  };
+  const [app, other] = await Promise.all([listen("app"), listen("other")]);
+  const proxy = await startProxy(`http://${app.host}`, [{ name: "session", value: "test" }]);
+  const status = path => new Promise((resolve, reject) => http.get(
+    { host: "127.0.0.1", port: new URL(proxy.origin).port, path, agent: false },
+    answer => { answer.resume(); resolve(answer.statusCode); },
+  ).on("error", reject));
+  try {
+    for (const path of [`//${other.host}/my`, `http://${other.host}/my`, `/\\${other.host}/my`]) assert.equal(await status(path), 403, path);
+    assert.equal(await status("/my"), 200);
+    assert.deepEqual(seen, [["app", "/my", "session=test"]]);
+  } finally {
+    for (const server of [proxy, app, other]) server.close();
+  }
+});
+
 test("lists return to the latest position", { skip, concurrency: true }, async t => {
-  const proxy = await startProxy();
+  const proxy = await startProxy(MY_TEST_URL, JSON.parse(await readFile(MY_STORAGE_STATE, "utf8")).cookies);
   const browsers = await Promise.all([chromium.launch(), webkit.launch()]);
   try {
     await Promise.all(browsers.flatMap(browser => (MY_LIST_PATH ? [MY_LIST_PATH] : ["/my", "/benefits"]).flatMap(list =>
@@ -142,5 +169,74 @@ test("lists return to the latest position", { skip, concurrency: true }, async t
   } finally {
     await Promise.all(browsers.map(browser => browser.close()));
     proxy.close();
+  }
+});
+
+// A failed response leaves less content than the saved position needs. "input"
+// takes over while the list is still loading instead.
+async function shorter(browser, cookies, list, api, input) {
+  const label = `${list} ${api.split("/").pop()}${input ? " input" : ""} ${browser.browserType().name()}`;
+  const broken = {};
+  const proxy = await startProxy(MY_TEST_URL, cookies, 0, broken);
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(30000);
+  const at = path => page.waitForURL(url => url.pathname === path, { waitUntil: "commit" });
+  const read = () => page.evaluate(() => ({
+    y: Math.round(window.scrollY),
+    blank: Math.max(0, Math.round(window.scrollY + innerHeight - document.body.offsetHeight)),
+    heldHeight: document.documentElement.style.minHeight,
+  }));
+  // Loaded, and the height has not changed for 1.5 s.
+  const settled = () => page.waitForFunction(() => {
+    const height = document.querySelector('[aria-busy="true"]') ? 0 : document.body.offsetHeight;
+    if (height < 1000 || window.settledHeight !== height) { window.settledHeight = height; window.settledAt = performance.now(); }
+    return performance.now() - window.settledAt > 1500;
+  });
+  try {
+    await page.goto(`${proxy.origin}${list}?locale=ko`);
+    await settled();
+    await page.evaluate(() => window.scrollTo({ top: document.body.offsetHeight, behavior: "instant" }));
+    await page.waitForTimeout(500);
+    const before = await read();
+    await page.evaluate(() => [...document.querySelectorAll("a")]
+      .find(link => link.pathname === "/" && link.textContent.trim() === "HOME" && link.getBoundingClientRect().width > 0).click());
+    await at("/");
+    Object.assign(broken, { api, wait: input ? 9000 : 0 });
+    // A new document: the list cannot come from memory.
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(2500);
+    await page.goBack({ waitUntil: "commit" });
+    await at(list);
+    if (input) {
+      await page.waitForFunction(y => Math.round(window.scrollY) === y && document.documentElement.style.minHeight, before.y);
+      await page.waitForTimeout(1000);
+      const held = await read();
+      assert.ok(held.heldHeight && held.blank > 0, `${label}: ${JSON.stringify(held)}`);
+      await page.mouse.move(200, 400);
+      await page.mouse.wheel(0, 1);
+      await page.waitForFunction(() => !document.documentElement.style.minHeight, null, { timeout: 1000 });
+    } else await settled();
+    const after = await read();
+    console.log([label, before.y, after.y, `blank ${after.blank}`].join(" | "));
+    if (LIST_SHOT_DIR) await page.screenshot({ path: `${LIST_SHOT_DIR}/${label.slice(1).replaceAll(" ", "-")}-390.png` });
+    assert.deepEqual([after.blank, after.heldHeight], [0, ""], label);
+    assert.ok(after.y < before.y, label);
+  } finally {
+    await page.close();
+    proxy.close();
+  }
+}
+
+test("a list that came back shorter shows its real end", { skip: skip || Boolean(MY_LIST_PATH), concurrency: true }, async t => {
+  const { cookies } = JSON.parse(await readFile(MY_STORAGE_STATE, "utf8"));
+  const browsers = await Promise.all([chromium.launch(), webkit.launch()]);
+  try {
+    await Promise.all(browsers.flatMap(browser => [
+      ["/my", "/api/me/summary"], ["/my", "/api/dukjil/catalog"], ["/benefits", "/api/past-events"],
+      ["/my", "/api/me/summary", true],
+    ].map(([list, api, input]) => t.test(`${list} ${api}${input ? " input" : ""} ${browser.browserType().name()}`,
+      () => shorter(browser, cookies, list, api, input)))));
+  } finally {
+    await Promise.all(browsers.map(browser => browser.close()));
   }
 });

@@ -4,6 +4,7 @@ import { useLayoutEffect } from "react";
 
 const userInputs = ["wheel", "touchstart", "pointerdown", "keydown"];
 const settleMs = 3000;
+const quietMs = 500;
 const giveUpMs = 30000;
 
 type Position = { path: string; y: number; height?: number };
@@ -37,11 +38,17 @@ export function ListScrollReturn() {
     // The height the list had when it was left. Until it is back, a save must
     // not replace it with the height of a skeleton.
     let expectedHeight = saved?.height ?? 0;
+    // Where the page ended up when its list came back too short to reach the
+    // saved position. The user did not choose it, so it must not be saved.
+    let clamped: number | null = null;
     let pending: { y: number; timer: number } | null = null;
     const save = (y: number) => {
       window.clearTimeout(pending?.timer);
       pending = null;
-      savePosition(path, y, Math.max(contentHeight(), expectedHeight));
+      const current = contentHeight();
+      const keep = saved && y === clamped && current < saved.y + root.clientHeight;
+      if (keep) savePosition(path, saved.y, Math.max(current, saved.height ?? 0));
+      else savePosition(path, y, Math.max(current, expectedHeight));
     };
     const saveNow = () => save(window.scrollY);
     // Forward has no click, and popstate already belongs to the destination.
@@ -65,7 +72,9 @@ export function ListScrollReturn() {
     const release = saved ? hold(saved) : undefined;
 
     // Reserve the height until the list has grown back. Releasing on a fixed
-    // delay drops a slow list to the end of its skeleton.
+    // delay drops a slow list to the end of its skeleton. A list that finished
+    // loading shorter than before, or a user who takes over, ends the
+    // reservation at once: nobody may be left below the end of the page.
     function hold({ y, height = 0 }: Position) {
       const { minHeight, overflowAnchor } = root.style;
       const reserved = y + root.clientHeight;
@@ -77,34 +86,54 @@ export function ListScrollReturn() {
       // position shifted by content that loaded between the click and departure.
       const frame = window.requestAnimationFrame(() => { if (window.scrollY !== y) restore(); });
 
-      let touched = false;
-      let settle = 0;
+      const isLoading = () => document.body.querySelector('[aria-busy="true"]') !== null;
+      let loading = isLoading();
+      let timer = 0;
       const check = () => {
-        window.clearTimeout(settle);
+        window.clearTimeout(timer);
         const current = contentHeight();
-        if (current < reserved || (!touched && current < height)) return;
-        if (touched) finish();
-        else settle = window.setTimeout(finish, settleMs);
+        if (current < reserved) {
+          if (!loading && clamped === null) timer = window.setTimeout(showEnd, quietMs);
+          return;
+        }
+        // A section without a skeleton can still arrive after showEnd.
+        if (clamped !== null) {
+          clamped = null;
+          restore();
+        }
+        if (current >= height) timer = window.setTimeout(finish, settleMs);
       };
-      const onInput = () => {
-        touched = true;
+      // The browser moves the page to its real end once the height is gone.
+      function showEnd() {
         window.cancelAnimationFrame(frame);
-        check();
+        root.style.minHeight = minHeight;
+        if (window.scrollY < y) clamped = window.scrollY;
+      }
+      const onInput = () => {
+        finish();
+        if (contentHeight() < reserved) showEnd();
       };
-      const observer = new ResizeObserver(check);
+      const resize = new ResizeObserver(check);
+      const busy = new MutationObserver(() => {
+        if (isLoading() === loading) return;
+        loading = !loading;
+        check();
+      });
       const giveUp = window.setTimeout(finish, giveUpMs);
       function finish() {
         expectedHeight = 0;
         window.cancelAnimationFrame(frame);
-        window.clearTimeout(settle);
+        window.clearTimeout(timer);
         window.clearTimeout(giveUp);
-        observer.disconnect();
+        resize.disconnect();
+        busy.disconnect();
         for (const name of userInputs) window.removeEventListener(name, onInput, true);
         root.style.minHeight = minHeight;
         root.style.overflowAnchor = overflowAnchor;
       }
       for (const name of userInputs) window.addEventListener(name, onInput, { capture: true, passive: true });
-      observer.observe(document.body);
+      resize.observe(document.body);
+      busy.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-busy"] });
       check();
       return finish;
     }

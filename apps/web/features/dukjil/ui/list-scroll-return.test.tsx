@@ -16,6 +16,19 @@ function scrollToY(y: number) {
 }
 const entry = (y: number, height = 3000, path = "/my") => ({ tree: 1, listPosition: { path, y, height } });
 
+// jsdom has no layout: keep the page inside its content or the reserved height.
+function layOut(y: number) {
+  let top = y;
+  vi.stubGlobal("scrollY", 0);
+  Object.defineProperty(window, "scrollY", {
+    configurable: true,
+    get: () => (top = Math.min(top, Math.max(contentHeight, parseInt(root.style.minHeight) || 0) - 800)),
+    set: value => { top = value; },
+  });
+  vi.spyOn(root, "clientHeight", "get").mockReturnValue(800);
+  vi.stubGlobal("scrollTo", vi.fn((to: { top: number }) => { top = to.top; }));
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
   contentHeight = 3000;
@@ -70,7 +83,7 @@ it("leaves explicit passport fragments and fresh visits alone", () => {
 it("keeps the height reserved until a slow list has grown back and settled", () => {
   contentHeight = 1562;
   history.replaceState(entry(1290), "", "/my");
-  const back = render(<ListScrollReturn />);
+  const back = render(<><ListScrollReturn /><div aria-busy="true" /></>);
   vi.stubGlobal("scrollY", 1290);
   vi.advanceTimersByTime(12000);
   expect(root.style.minHeight).toBe("1290px");
@@ -88,12 +101,37 @@ it("keeps the height reserved until a slow list has grown back and settled", () 
   back.unmount();
 });
 
-it("releases the reserved height eventually if the list never comes back", () => {
+it("releases the reserved height eventually if the list never finishes loading", () => {
   contentHeight = 800;
   history.replaceState(entry(1317), "", "/my");
-  const back = render(<ListScrollReturn />);
-  vi.advanceTimersByTime(30000);
+  const back = render(<><ListScrollReturn /><div aria-busy="true" /></>);
+  vi.advanceTimersByTime(29999);
+  expect(root.style.minHeight).toBe("1317px");
+  vi.advanceTimersByTime(1);
   expect(root.style.minHeight).toBe("");
+  back.unmount();
+});
+
+it("shows the real end when the list comes back shorter", async () => {
+  contentHeight = 1562;
+  layOut(0);
+  history.replaceState(entry(1900), "", "/my");
+  const view = (loading: boolean) => <><ListScrollReturn /><div aria-busy={loading} /></>;
+  const back = render(view(true));
+  vi.advanceTimersByTime(5000);
+  expect(window.scrollY).toBe(1900);
+  contentHeight = 1400;
+  back.rerender(view(false));
+  await vi.advanceTimersByTimeAsync(500);
+  expect(root.style.minHeight).toBe("");
+  expect(window.scrollY).toBe(600);
+  // The user did not choose this place, so the entry keeps the one they left.
+  fireEvent.scroll(window);
+  vi.advanceTimersByTime(150);
+  expect(history.state).toEqual(entry(1900));
+  // A section without a skeleton arrives late.
+  grow(3000);
+  expect(window.scrollY).toBe(1900);
   back.unmount();
 });
 
@@ -112,15 +150,25 @@ it("corrects native traversal once, unless the user has taken over", () => {
 });
 
 it.each(["wheel", "touchstart", "pointerdown", "keydown"])(
-  "does not drop the page under the user when %s arrives before the list",
+  "gives the page back at once when %s arrives before the list",
   signal => {
     contentHeight = 1562;
+    layOut(0);
     history.replaceState(entry(1700), "", "/my");
-    const back = render(<ListScrollReturn />);
+    const back = render(<><ListScrollReturn /><div aria-busy="true" /></>);
+    expect(window.scrollY).toBe(1700);
     fireEvent(window, new Event(signal));
-    expect(root.style.minHeight).toBe("1700px");
-    grow(2494);
     expect(root.style.minHeight).toBe("");
+    expect(root.style.overflowAnchor).toBe("");
+    expect(window.scrollY).toBe(762);
+    // Leaving right away keeps the place; the list growing no longer moves it.
+    fireEvent(window, new Event("beforeunload"));
+    expect(history.state).toEqual(entry(1700));
+    grow(3000);
+    vi.advanceTimersByTime(31000);
+    expect(window.scrollY).toBe(762);
+    fireEvent(window, new Event("beforeunload"));
+    expect(history.state).toEqual(entry(762));
     back.unmount();
   },
 );
