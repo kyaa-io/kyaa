@@ -2,6 +2,8 @@
 
 import { useLayoutEffect } from "react";
 
+const userInputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+
 type Position = { path: string; y: number };
 
 // Keep the position on the entry we are leaving. A new visit to the same URL
@@ -29,11 +31,25 @@ function savePosition() {
 export function ListScrollReturn({ loading = false }: { loading?: boolean }) {
   useLayoutEffect(() => {
     if (loading) return;
+    // Forward has no click, and popstate already belongs to the destination.
+    // Record a completed scroll, never the scroll caused by restoring this entry.
+    const path = location.pathname + location.search;
+    let userScrolled = false;
+    const onInput = () => { userScrolled = true; };
+    const onScrollEnd = () => {
+      if (!userScrolled || location.pathname + location.search !== path) return;
+      userScrolled = false;
+      savePosition();
+    };
     // The header and bottom tabs live outside main. Listen only while the
     // eligible list is mounted, including full-document departures on reload.
+    for (const name of userInputs) window.addEventListener(name, onInput, { capture: true, passive: true });
+    document.addEventListener("scrollend", onScrollEnd);
     document.addEventListener("click", rememberListPosition, true);
     window.addEventListener("beforeunload", savePosition);
     return () => {
+      for (const name of userInputs) window.removeEventListener(name, onInput, true);
+      document.removeEventListener("scrollend", onScrollEnd);
       document.removeEventListener("click", rememberListPosition, true);
       window.removeEventListener("beforeunload", savePosition);
     };
@@ -71,7 +87,7 @@ export function ListScrollReturn({ loading = false }: { loading?: boolean }) {
       if (!loading) consume();
     });
 
-    const inputs = ["wheel", "touchstart", "pointerdown", "keydown", "popstate", "pagehide"];
+    const inputs = [...userInputs, "popstate", "pagehide"];
     const timeout = window.setTimeout(release, 5000);
     let released = false;
     function release(event?: Event) {

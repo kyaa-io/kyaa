@@ -124,3 +124,22 @@ it("records the latest position on a navigation outside main and on reload", () 
   fireEvent(window, new Event("beforeunload"));
   expect(history.state.listPosition.y).toBe(720);
 });
+
+it("tracks a deeper scroll for Forward without re-saving the automatic restoration", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("scrollTo", vi.fn());
+  vi.stubGlobal("scrollY", 444);
+  history.replaceState({ tree: 1, listPosition: { path: "/benefits", y: 444 } }, "", "/benefits");
+  const list = render(<ListScrollReturn />);
+  vi.advanceTimersByTime(50);
+  fireEvent(document, new Event("scrollend"));
+  expect(history.state).toEqual({ tree: 1 });
+  fireEvent.wheel(window);
+  vi.stubGlobal("scrollY", 944);
+  fireEvent(document, new Event("scrollend"));
+  expect(history.state).toEqual({ tree: 1, listPosition: { path: "/benefits", y: 944 } });
+  history.pushState({ tree: 2 }, "", "/chemi");
+  fireEvent(document, new Event("scrollend"));
+  expect(history.state).toEqual({ tree: 2 });
+  list.unmount();
+});

@@ -58,9 +58,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
           // Forward leaves without a click on the list. The old return must
           // not override the browser's new position on the second Back.
           await page.mouse.move(180, 350);
-          await page.mouse.wheel(0, -300);
-          await page.waitForFunction(y => window.scrollY < y - 100, after);
-          await page.waitForTimeout(300);
+          await page.mouse.wheel(0, 500);
+          await page.waitForFunction(y => window.scrollY > y + 100, after);
+          await page.waitForFunction(() => history.state?.listPosition?.y === window.scrollY);
           const moved = await page.evaluate(() => window.scrollY);
           await page.goForward();
           await page.waitForURL(url => url.pathname === "/local-test-creator");
