@@ -17,7 +17,7 @@ import type {Route} from 'next';
 import {ChevronRight,Ticket} from 'lucide-react';
 import {FanAppFrame,FanContentContainer} from '@/components/fan-shell/fan-app-shell';
 import {FanAction} from '@/components/fan-ui/fan-action';
-import {FanMissions} from '@/features/dukjil/ui/fan-missions';
+import {FanMissions,useChemiMission} from '@/features/dukjil/ui/fan-missions';
 import {StanMissionStrip} from './stan-mission-strip';
 import {StanPassportBook} from './stan-passport-book';
 import {CreatorAttendanceEntry} from '@/features/dukjil/ui/creator-attendance-entry';
@@ -138,7 +138,7 @@ function BenefitsLucky({locale,bias,signedOut,wallet}:{locale:AppLocale;bias:Sel
 }
 /** 덕질 미션 section (대표 11/13 09:39): its header, the stamps → heart swap line, the mission book strip, then 오늘의 덕질 — every catalog
  *  activity for the viewer's favorite or first joined fan page; its rows lead to that page. Guests and viewers without a page see the same
- *  list and go to the login or the page directory. The header, swap line and strip stay when the attendance policy is off. */
+ *  list and go to the login or the page directory. The header, swap line and strip stay when the attendance policy is off, and the list keeps only its 케미 row. */
 export function MyDailyMissions({locale,signedOut=false}:{locale:AppLocale;signedOut?:boolean}){
  const live=useStanBias(locale,null,signedOut);
  const bias={...live,selected:live.selected??live.options[0]??null};
@@ -153,10 +153,10 @@ function BenefitsDailyMissions({locale,bias,signedOut}:{locale:AppLocale;bias:Se
  const pending=status==='loading'||!auth.ready||(auth.authenticated&&(joined.loading||bias.status==='loading'));
  // H6: the rows lead to the favorite chosen in the header (its passport first), then a followed creator, then the first joined creator page.
  const first=(joined.data?.items??[]).find(item=>item.celebrityId&&item.slug),chosen=bias.selected??bias.unverified;
- const page=chosen?{slug:chosen.slug,name:chosen.name}:first?{slug:first.slug,name:first.name}:null,slug=page?.slug??'',title=dukjilText(locale,'missionsTitle'),directory=`/pages/groups?locale=${locale}`;
+ const page=chosen?{slug:chosen.slug,name:chosen.name}:first?{slug:first.slug,name:first.name}:null,slug=page?.slug??'',title=dukjilText(locale,'missionsTitle'),hasChemi=useChemiMission(slug),directory=`/pages/groups?locale=${locale}`;
  const favoriteAvatar=chosen?<CreatorAvatar slug={chosen.slug} src={chosen.image} photos={undefined} size={24}/>:null;
  const favorite=bias.status!=='guest'&&(stanFavorite(bias)||bias.options.length>0)?<span className={styles.favorite}><span aria-hidden="true">·</span>{bias.options.length?<FavoritePickMenu locale={locale} bias={bias} className={styles.favoritePick}>{favoriteAvatar}<span className={styles.favoriteName}>{stanFavorite(bias)?.name??dukjilText(locale,'heartPick')}</span><span aria-hidden="true">▾</span></FavoritePickMenu>:<>{favoriteAvatar}<span className={styles.favoriteName}>{stanFavorite(bias)?.name}</span></>}</span>:null;
- const list=pending?<div className={styles.missionsPending} aria-busy='true' data-missions-pending=''><FanHeading as='h3'>{title}</FanHeading><FanSkeletonRows rows={5}/></div>:status==='on'?<FanMissions all locale={locale} slug={slug} title={title} loginReturn={`${goodsMenu?"/my":"/benefits"}?locale=${locale}`} titleSuffix={favorite} passportHref={`/passports?locale=${locale}`} proofHref={`/${slug}?tab=certifications&locale=${locale}`} noPage={slug?undefined:directory} onAttendance={()=>setAttendance(true)}/>:null;
+ const list=pending?<div className={styles.missionsPending} aria-busy='true' data-missions-pending=''><FanHeading as='h3'>{title}</FanHeading><FanSkeletonRows rows={5}/></div>:status==='on'?<FanMissions all locale={locale} slug={slug} title={title} loginReturn={`${goodsMenu?"/my":"/benefits"}?locale=${locale}`} titleSuffix={favorite} passportHref={`/passports?locale=${locale}`} proofHref={`/${slug}?tab=certifications&locale=${locale}`} noPage={slug?undefined:directory} onAttendance={()=>setAttendance(true)}/>:hasChemi?<FanMissions chemiOnly locale={locale} slug={slug} title={title} passportHref={`/passports?locale=${locale}`} proofHref={`/${slug}?tab=certifications&locale=${locale}`} onAttendance={()=>setAttendance(true)}/>:null;
  return <section className={`${styles.pMissions} ${styles.missionsSection}`} hidden={allFailed} aria-label={goodsMenu?title:undefined} aria-labelledby={goodsMenu?undefined:headingId} data-missions-section=''>{!goodsMenu&&head}<DukjilProvider key={slug} slug={slug||undefined} accountToday={!slug&&!pending} locale={locale}>{goodsMenu?null:bias.selected?<StanPassportBook locale={locale} option={bias.selected}/>:<StanMissionStrip locale={locale} slots={stripSlots} href={stripHref}/>}{list}{attendance&&page&&<CreatorAttendanceEntry slug={slug} pageName={page.name} locale={locale} reviewHref={`/c/${encodeURIComponent(slug)}/verify?locale=${locale}`} onClose={()=>setAttendance(false)}/>}</DukjilProvider></section>;
 }
 /** 내역 (#wallet-history): the signed-in member's own point/ticket ledger; a guest never reaches it (the screen does not render it), so no request is made. */

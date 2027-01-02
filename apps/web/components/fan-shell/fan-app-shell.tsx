@@ -48,7 +48,7 @@ import { FanHeaderActionContext, FanLayoutContext } from "./fan-layout-context";
 export type FanLocale = AppLocale;
 /** 사용자 결정(11/24 MENU-LANG-1124·11/25): 메뉴 이름은 모든 언어에서 HOME·모임·케미·굿즈·MY 그대로 쓴다. 언어마다 번역하지 않는다. */
 // hangul-ok: 메뉴 이름은 모든 언어에서 한국어 낱말로 고정한다(사용자 결정 MENU-LANG-1124)
-const fixedMenuLabel = { community: "모임", daily: "일상", chemi: "케미", stan: "덕질", goods: "굿즈" } as const;
+export const fixedMenuLabel = { community: "모임", daily: "일상", chemi: "케미", stan: "덕질", goods: "굿즈" } as const;
 export type FanSection = "home" | "community" | "daily" | "chemi" | "favorites" | "my";
 
 function useBrowserHash(pathname: string, query: string) {

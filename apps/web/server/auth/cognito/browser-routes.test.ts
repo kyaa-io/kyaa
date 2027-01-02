@@ -76,6 +76,22 @@ it.each(["email_in_use","inactive","ambiguous"] as const)("creates no session an
  expect(mock.writeSession).not.toHaveBeenCalled();
 });
 
+it("brings a sign-in started from the 케미 mission row back to the login page with the row's return path",async()=>{
+ // The row sends a signed-out fan to /login?returnTo=/chemi?locale=<locale>; the login page hands the same value to start.
+ for(const locale of ["ko","en","mn"]){
+  const returnTo=`/chemi?locale=${locale}`;
+  const started=await start(new Request(`https://kyaa.io/api/auth/cognito/start?${new URLSearchParams({provider:"google",returnTo,locale})}`));
+  expect(started.status).toBe(303);
+  const flowCookie=started.headers.get("set-cookie")!.split(";")[0],state=new URL(started.headers.get("location")!).searchParams.get("state")!;
+  mock.tokenRequest.mockResolvedValue({access_token:"secret-access",id_token:"secret-id",refresh_token:"secret-refresh",expires_in:600});
+  mock.verify.mockResolvedValue({issuer:mock.config.issuer,subject:"subject",email:"fan@example.test",tokenId:"id",provider:{name:"google",issuer:"https://accounts.google.com",subject:"g-1"}});
+  mock.signIn.mockResolvedValue({appUserId:"00000000-0000-4000-8000-000000000001",identityKey:"did:privy:old"});
+  const finished=await callback(new Request(`https://kyaa.io/api/auth/cognito/callback?code=one-time-code&state=${state}`,{headers:{cookie:flowCookie}}));
+  expect(finished.status).toBe(303);
+  expect(finished.headers.get("location")).toBe(`https://kyaa.io/login?${new URLSearchParams({returnTo,locale})}`);
+  expect(finished.headers.get("set-cookie")).toContain(`${SESSION_COOKIE}=`);
+ }
+});
 it("starts Kakao only when Cognito Kakao login is enabled",async()=>{
  expect((await start(new Request("https://kyaa.io/api/auth/cognito/start?provider=kakao"))).status).toBe(401);
  mock.kakao=true;
