@@ -439,6 +439,8 @@ it.each(missionScreens.flatMap(([name,screenOf])=>['changha','elina','yuna'].map
  expect(row.querySelector('a')).toHaveAttribute('href','/chemi?locale=ko');
  expect(within(list as HTMLElement).getByRole('heading',{name:'오늘의 덕질'})).toBeInTheDocument();
  expect(list.querySelector('[data-point-pill],[role=progressbar],[data-mission-stamp],button')).toBeNull();
+ // The 케미 row shows no attendance, so the list does not read it.
+ expect(requests.some(url=>url.includes('/api/me/attendance'))).toBe(false);
 });
 it.each(missionScreens.flatMap(([name,screenOf])=>([['another creator','bias-x',true],['the 케미 switch off','changha',false]] as const).map(([why,slug,enabled])=>[name,why,slug,enabled,screenOf] as const)))('%s stays without a list for %s while the mileage policy is off',async(_,_why,slug,enabled,screenOf)=>{
  catalogOn=false;pickFavorite(slug);render(<ChemiReleaseProvider enabled={enabled}>{screenOf()}</ChemiReleaseProvider>);
